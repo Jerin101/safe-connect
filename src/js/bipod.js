@@ -18,6 +18,9 @@ export function helpPath(pos, at, situation = '') {
   const acc = Number.isFinite(metres) && metres > 0 && metres < 10000000 ? `,a${Math.min(9999999, Math.round(metres))}` : '';
   return `help/${pos.lat.toFixed(6)},${pos.lon.toFixed(6)},${Math.floor(at / 1000)}${sit}${acc}`;
 }
+// The live tracking page (js/live.js #/track/<id>). Same id shape as js/track.js SHARE_ID; anything else gives '' (no link).
+const SHARE_ID = /^[A-Za-z0-9]{24,40}$/;
+export const trackLink = (id) => (SHARE_ID.test(String(id || '')) ? `${SITE_URL}#/track/${id}` : '');
 export const helpLink = (pos, at, situation) => `${SITE_URL}#/${helpPath(pos, at, situation)}`;
 
 // The part after "#/help/". Returns the GPS point and optional device accuracy, or an error.
@@ -52,11 +55,14 @@ const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in 
 // texts: { urgent, area, call999, police, link, noLoc } from js/lang/*.json ("bipod.sms" and "noLoc").
 // area: "হাতিয়া, নোয়াখালী" or '' (outside our data); police: a number with normal digits or '';
 // link: the help link, or '' when there is no location yet.
-export function buildSms({ texts, situation, area = '', police = '', link = '' }) {
+// trackLink: the live tracking link, added only when a live share really exists (see js/live.js sosState); it is ADDED to the
+// snapshot link, never in its place, so the family still has the point, its time and its accuracy if the live page is down.
+export function buildSms({ texts, situation, area = '', police = '', link = '', trackLink = '' }) {
   const lines = [`${texts.urgent} ${situation}`];
   if (area) lines.push(fill(texts.area, { a: area }));
   lines.push(police ? `${texts.call999} ${fill(texts.police, { p: police })}` : texts.call999);
   lines.push(link ? fill(texts.link, { l: link }) : texts.noLoc);
+  if (trackLink && texts.track) lines.push(fill(texts.track, { l: trackLink }));
   return lines.join('\n');
 }
 

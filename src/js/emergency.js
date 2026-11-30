@@ -187,6 +187,60 @@ export function initEmergency(ctx) {
     box.replaceChildren(el('h2', null, X.title), row, note, el('p', 'small muted', X.sirenNote));
   }
 
+  // "Share my live location" on the SOS page (Phase 1). It starts ONLY when the person taps the button; the tap is the consent
+  // (the text above the button says what is shared, with whom and for how long). It reuses the Live location page's share, so the
+  // family sees the same map. "On" is shown only while a share really exists on this phone (ctx.liveShare.state), and a failure
+  // is shown as a failure. The SMS is never sent from here: the link only goes into the message the person sends themselves.
+  let liveTimer = null, repaintLive = null;
+  addEventListener('sc-live', () => { if (repaintLive) repaintLive(); });   // one listener for the page's whole life
+  function liveShare(box) {
+    const api = ctx.liveShare, L = () => T().sosLive;
+    if (!api) { box.hidden = true; return; }
+    box.hidden = false;
+    let note = '', busy = false, failed = '';
+    const clock = (ms) => new Intl.DateTimeFormat(ctx.lang() === 'bn' ? 'bn-BD' : 'en-GB', { hour: 'numeric', minute: '2-digit' }).format(ms);
+    const say = (text) => { note = text; };
+    function paint() {
+      clearInterval(liveTimer); liveTimer = null;
+      const X = L(), st = api.state();
+      const h = el('h2', null, X.title); h.id = 'sosLiveTitle';
+      const status = el('p', 'small', note); status.setAttribute('role', 'status');
+      if (st.active) {
+        const kids = [h, el('p', 'live-on', X.on), el('p', 'small', ctx.fill(X.endsIn, { t: clock(st.expiresAt) }))];
+        kids.push(el('p', st.stale ? 'small warn' : 'small', st.stale ? X.stale : ctx.fill(X.lastSent, { t: clock(st.lastSent) })));
+        kids.push(el('p', 'small live-link', st.link), el('p', 'small muted', X.smsNote));
+        const row = el('div', 'pills');
+        const cp = el('button', 'btn', X.copy); cp.type = 'button'; cp.prepend(icon('copy', { size: 'sm' }));
+        cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(st.link); say(X.copied); } catch { say(X.copyFailed); } paint(); });
+        const stop = el('button', 'btn red', X.stop); stop.type = 'button'; stop.disabled = busy;
+        stop.addEventListener('click', async () => {
+          busy = true; paint();
+          let deleted = false; try { deleted = await api.stop(); } catch { deleted = false; }
+          busy = false; say(deleted ? X.stopped : X.stoppedLocal); paint();
+        });
+        row.append(cp, stop); kids.push(row, status);
+        box.replaceChildren(...kids);
+        liveTimer = setInterval(() => { if (!box.isConnected) { clearInterval(liveTimer); liveTimer = null; return; } paint(); }, 10000);
+        return;
+      }
+      const start = el('button', 'btn violet', busy ? X.starting : X.start); start.type = 'button'; start.disabled = busy; start.prepend(icon('locate', { size: 'sm' }));
+      start.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true; failed = ''; say(X.finding); paint();
+        let r; try { r = await api.start(); } catch { r = { ok: false, reason: 'failed' }; }
+        busy = false;
+        if (r.ok) { say(''); } else { failed = r.reason; say(X.err[r.reason] || X.err.failed); }
+        paint();
+      });
+      const kids = [h, el('p', 'muted', X.intro), start];
+      if (failed === 'signin' && ctx.signIn) { const si = el('button', 'btn', X.signIn); si.type = 'button'; si.prepend(icon('user', { size: 'sm' })); si.addEventListener('click', () => ctx.signIn(si)); kids.push(si); }
+      kids.push(status, el('p', 'small muted', X.keep));
+      box.replaceChildren(...kids);
+    }
+    repaintLive = () => { if (box.isConnected) paint(); };
+    paint();
+  }
+
   // Emergency readiness check (guide section 6): are my family numbers and the offline pack ready BEFORE I need them?
   // It reads only what is already on this phone. Nothing is sent and the location is not read.
   let readyBox = null;   // the box on the page, so it can be drawn again
@@ -246,8 +300,9 @@ export function initEmergency(ctx) {
   }
 
   return {
-    show({ call, sit, steps: stepsBox, area: areaBox, lines, extras: extrasBox, ready: readyBox }) {
+    show({ call, sit, steps: stepsBox, area: areaBox, lines, extras: extrasBox, ready: readyBox, live: liveBox }) {
       if (extrasBox) extras(extrasBox);
+      if (liveBox) liveShare(liveBox);
       if (readyBox) readiness(readyBox).catch(() => {});
       call999(call); steps(stepsBox, sit); area(areaBox); helplines(lines);
       const dz = lines.previousElementSibling; if (dz && dz.id === 'sosDisaster') disaster(dz);
