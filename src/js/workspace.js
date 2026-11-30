@@ -7,7 +7,12 @@
 // a user lists only their own (uid == their uid); "check" is shown only to admins, and the rules check admins/{uid} again.
 // Admins also get "Users and roles" and "Audit log" (P44, issue #65, js/admin.js).
 import { STATUSES, REPORT_DISTRICTS, auditFields } from './reports.js';
+// "My activity" (issue #372): one honest list of my Dakun requests, reports, unsent items and live share.
+import { buildActivity, countOpen } from './activity.js';
+import { listQueue } from './reportqueue.js';
 // Admin parts (P44, issue #65): dashboard cards, users and roles, audit log. Only for admins (the rules check again).
+import { initVolunteer, volunteerCard, volunteersSection, resetVolunteer, loadMyApp } from './volunteer.js';   // volunteer application (#376)
+import { initAdminRides, ridesSection, resetAdminRides, loadCounts } from './adminrides.js';   // service requests and counts (#374)
 import { initAdmin, openAdmin, adminOnline, clearAdminMsg, resetAdmin, dashCards, usersSection, auditSection, ADMIN_ICON } from './admin.js';
 
 const WORK = ['dash', 'family', 'places', 'reports'];
@@ -29,6 +34,8 @@ const ICON = {
   check: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z',
   users: ADMIN_ICON.users,
   audit: ADMIN_ICON.audit,
+  rides: ADMIN_ICON.check,
+  volunteers: ADMIN_ICON.users,
 };
 
 let ctx = null;        // helpers from auth.js / preview.js
@@ -43,6 +50,8 @@ let want = null;       // the section to open next (e.g. "reports" after sending
 // Reports are kept only in memory while the workspace is open; null = not loaded yet.
 let mine = null, mineBusy = false, mineErr = null;
 let all = null, allBusy = false, allErr = null;
+// My Dakun requests (as the rider) and the unsent items on this phone; null = not loaded yet.
+let rides = null, ridesBusy = false, ridesErr = null, ridesAt = null, queue = [];
 let filter = { status: '', district: '' };
 let choice = {};       // admin: the status picked in each row, not saved yet
 let rowMsg = null;     // admin: { id, key } under one row
@@ -54,7 +63,7 @@ const online = () => navigator.onLine;
 const visible = () => acct && !$('ws').hidden;
 export const syncOn = (store) => store.get(SYNC) === '1';
 const isAdmin = () => acct && acct.role === 'admin';
-const sections = () => (isAdmin() ? [...WORK, 'check', 'users', 'audit', 'settings'] : [...WORK, 'settings']);
+const sections = () => (isAdmin() ? [...WORK, 'check', 'rides', 'volunteers', 'users', 'audit', 'settings'] : [...WORK, 'settings']);
 
 function icon(d) {
   const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -326,6 +335,68 @@ function reportsSub() {
   if (mine) { const n = mine.filter((r) => r.status === 'open' || r.status === 'review').length; return n ? ctx.fill(W().statOpen, { n: ctx.digits(n) }) : W().noneYet; }
   return online() ? ctx.texts().auth.wait : W().statNet;
 }
+/* ---------- my activity (issue #372) ---------- */
+// Shortcuts to the existing pages. Each one opens a real page; nothing here is a status.
+function serviceStrip() {
+  const P = ctx.texts().page;
+  const strip = ctx.el('div', 'help-strip');
+  strip.append(
+    withIcon(button(null, 'ws-help', () => ctx.go('dakun')), ICON.send, P.dakun.title),
+    withIcon(button(null, 'ws-help', () => ctx.go('live')), ICON.places, P.live.title),
+    withIcon(button(null, 'ws-help', () => ctx.go('provide')), ICON.check, P.provide.title));
+  return strip;
+}
+const clock = (ms) => new Intl.DateTimeFormat(ctx.lang() === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(ms);
+// One row: its own kind, its own status, and where the time comes from (server or this phone).
+function activityRow(r) {
+  const w = W(), D = ctx.texts().page.dakun, row = ctx.el('div', 'act-row');
+  const main = ctx.el('div'), lines = [];
+  let title = '', tag = null;
+  if (r.kind === 'ride') {
+    title = (D.short && D.short[r.type]) || D.title;
+    tag = ctx.el('span', 'tag', r.status === 'paid' ? w.actPaid : (D.status && D.status[r.status]) || r.status);
+    if (r.provider) lines.push(ctx.fill(w.actWith, { name: r.provider }));
+    if (r.fare !== null) lines.push(ctx.fill(w.actBill, { n: ctx.digits(r.fare) }));
+    if (r.cancelledBy && w.actCancel[r.cancelledBy]) lines.push(w.actCancel[r.cancelledBy]);
+  } else if (r.kind === 'report') {
+    title = ctx.fill(w.actReport, { what: (R().problems && R().problems[r.problem]) || R().title || '' });
+    tag = statusTag(r.status);
+  } else if (r.kind === 'queued') {
+    title = r.what === 'vote' ? w.actVote : w.actReportQ;
+    tag = ctx.el('span', 'tag', w.actNotSent);
+    lines.push(w.actQueued);
+  } else {
+    title = w.actShare;
+    tag = ctx.el('span', 'tag', r.status === 'stale' ? w.actShareStale : w.actShareOn);
+    lines.push(ctx.fill(w.actShareEnds, { t: clock(r.expiresAt) }));
+  }
+  if (r.time) lines.push(r.phoneTime ? ctx.fill(w.actPhoneTime, { t: clock(r.time) }) : ctx.fill(w.actServerTime, { t: clock(r.time) }));
+  main.append(ctx.el('b', null, title), ...lines.map((t) => ctx.el('small', null, t)));
+  row.append(main, tag);
+  return row;
+}
+function activityRows() {
+  const w = W(), out = [];
+  if (ridesErr) { const m = ctx.el('p', 'err wpad', w[ridesErr]); m.setAttribute('role', 'alert'); out.push(m); }
+  if (!rides && !online()) out.push(ctx.el('p', 'wempty', w.actOffline));
+  else if (!rides && ridesBusy) out.push(ctx.el('p', 'wempty', ctx.texts().auth.wait));
+  else if (rides && !online()) out.push(ctx.el('p', 'offline-note', ctx.fill(w.actStale, { t: ridesAt ? clock(ridesAt) : '' })));
+  const list = buildActivity({ rides: rides || [], reports: mine || [], queue, share: ctx.liveState ? ctx.liveState() : null });
+  if (!list.length && (rides || !online()) && !ridesBusy) out.push(ctx.el('p', 'wempty', w.actEmpty));
+  out.push(...list.map(activityRow));
+  if (rides) { const c = countOpen({ rides, reports: mine || [] }); if (c.rides || c.reports) out.push(ctx.el('p', 'small wpad', ctx.fill(w.actOpen, { r: ctx.digits(c.rides), p: ctx.digits(c.reports) }))); }
+  return out;
+}
+async function loadRides() {
+  if (!acct || ridesBusy) return;
+  try { queue = await listQueue(); } catch { queue = []; }
+  if (!online()) { if (visible()) render(); return; }
+  ridesBusy = true; if (visible()) render();
+  const a = acct;
+  try { const list = await a.fb.myRides('rider'); if (acct === a) { rides = list; ridesErr = null; ridesAt = Date.now(); } } catch { if (acct === a) ridesErr = 'actLoadErr'; }
+  ridesBusy = false;
+  if (visible()) render();
+}
 async function loadMine() {
   if (!acct || !online() || mineBusy) { if (visible()) render(); return; }
   mineBusy = true; if (visible()) render();
@@ -469,7 +540,8 @@ const SECTION = {
       stat('places', ctx.digits(places.length), w.onPhone),
       stat('reports', mine ? ctx.digits(mine.length) : '—', reportsSub()));
     const admin = isAdmin() ? [dashCards(ICON.reports)] : [];
-    return [strip, ...admin, stats, card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true)))];
+    return [strip, serviceStrip(), ...admin, stats, card(w.actTitle, activityRows(), reloadBtn('wsActReload', loadRides, ridesBusy)),
+      card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true))), ...[volunteerCard()].filter(Boolean)];
   },
   family() {
     const w = W();
@@ -478,6 +550,8 @@ const SECTION = {
   places() { return [card(W().nav.places, placeRows()), ...placeActions()]; },
   reports() { return [card(W().nav.reports, mineRows(), reloadBtn('wsMineReload', loadMine, mineBusy))]; },
   check() { return [filters(), card(W().checkTitle, checkRows(), reloadBtn('wsAllReload', loadAll, allBusy))]; },
+  rides() { return ridesSection(); },
+  volunteers() { return volunteersSection(); },
   users() { return usersSection(); },
   audit() { return auditSection(); },
   settings() {
@@ -517,10 +591,12 @@ export function initWorkspace(helpers) {
   ctx = helpers;
   $('wsOut').addEventListener('click', ctx.askSignOut);
   initAdmin({ ctx, acct: () => acct, render, visible, card, button, icon, select, note, stateNotes, reloadBtn, show, reports: () => all });
+  initAdminRides({ ctx, acct: () => acct, render, visible, card, button, select, stateNotes, reloadBtn });
+  initVolunteer({ ctx, acct: () => acct, render, visible, card, button, stateNotes, reloadBtn });
   const onNet = () => {
     if (!visible()) return;
     render();
-    if (online()) { checkCloud(); if (!mine) loadMine(); if (isAdmin()) { if (!all) loadAll(); adminOnline(); } }
+    if (online()) { checkCloud(); if (!mine) loadMine(); if (!rides) loadRides(); if (isAdmin()) { if (!all) loadAll(); adminOnline(); loadCounts(); } }
   };
   window.addEventListener('online', onNet);
   window.addEventListener('offline', onNet);
@@ -529,11 +605,11 @@ export function initWorkspace(helpers) {
     open(state) {
       const first = !acct || acct.user !== state.user;
       acct = state;
-      if (first) { section = 'dash'; syncMsg = null; mine = null; mineErr = null; all = null; allErr = null; choice = {}; rowMsg = null; }
+      if (first) { section = 'dash'; syncMsg = null; mine = null; mineErr = null; rides = null; ridesErr = null; ridesAt = null; queue = []; all = null; allErr = null; choice = {}; rowMsg = null; }
       if (want) { section = want; want = null; }
       if (!sections().includes(section)) section = 'dash';
       render();
-      if (first) { resetAdmin(); checkCloud(); loadMine(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
+      if (first) { resetAdmin(); resetAdminRides(); resetVolunteer(); checkCloud(); loadMine(); loadRides(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
     },
     // Open this section the next time the workspace opens (e.g. "My reports" after sending a report).
     want(key) { want = key; },
@@ -541,6 +617,6 @@ export function initWorkspace(helpers) {
     reportsChanged() { mine = null; if (visible()) loadMine(); },
     render() { if (acct) render(); },
     // Sign-out: nothing of this account stays in memory.
-    close() { acct = null; section = 'dash'; syncMsg = null; formErr = null; placeMsg = null; mine = null; all = null; choice = {}; rowMsg = null; resetAdmin(); },
+    close() { acct = null; section = 'dash'; syncMsg = null; formErr = null; placeMsg = null; mine = null; rides = null; ridesErr = null; ridesAt = null; queue = []; all = null; choice = {}; rowMsg = null; resetAdmin(); resetAdminRides(); resetVolunteer(); },
   };
 }

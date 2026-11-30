@@ -8,7 +8,7 @@ import {
   createUserWithEmailAndPassword, sendEmailVerification, updateProfile, reload, sendPasswordResetEmail, signOut, verifyPasswordResetCode, confirmPasswordReset,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {
-  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, collection, getDocs, writeBatch, query, where, orderBy, limit,
+  getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, collection, getDocs, writeBatch, query, where, orderBy, limit, startAfter, getCountFromServer,
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
 import { firebaseConfig } from './firebase-config.js';
 
@@ -195,14 +195,39 @@ export async function setUserRole(uid, audit, role) {
 }
 // The newest 100 audit entries, filtered on the server. Type and person use the indexes in firestore.indexes.json;
 // the date range is on "at", the field the list is ordered by. from / to: times in milliseconds (to is not included).
-export async function listAudit({ action, actorUid, from, to } = {}) {
+export async function listAudit({ action, actorUid, from, to, after } = {}) {
   const parts = [];
   if (action) parts.push(where('action', '==', action));
   if (actorUid) parts.push(where('actorUid', '==', actorUid));
   if (from) parts.push(where('at', '>=', new Date(from)));
   if (to) parts.push(where('at', '<', new Date(to)));
-  const snap = await getDocs(query(collection(db, 'audit'), ...parts, orderBy('at', 'desc'), limit(100)));
+  const snap = await getDocs(query(collection(db, 'audit'), ...parts, orderBy('at', 'desc'), ...(after ? [startAfter(new Date(after))] : []), limit(100)));
   return snap.docs.map((d) => { const x = d.data(); return { id: d.id, ...x, at: millis(x.at) }; });
+}
+
+
+// ---------- admin center (issue #374): counts and the service-request list. The rules check admins/{uid} on every query. ----------
+// Counts are server-side aggregates (about one read per 1,000 documents on the free plan), never a download of the lists.
+// specs: { key: [collection, [field, '==', value]?] } -> { key: number | null } (null = that count failed, e.g. no permission).
+export async function adminCounts(specs) {
+  const out = {};
+  await Promise.all(Object.entries(specs).map(async ([key, [name, ...filters]]) => {
+    try { out[key] = (await getCountFromServer(query(collection(db, name), ...filters.map(([f, op, v]) => where(f, op, v))))).data().count; }
+    catch { out[key] = null; }
+  }));
+  return out;
+}
+// The newest service requests, 50 at a time. On the server: at most one of status or district, and the date range
+// (these match the indexes in firestore.indexes.json). Type and the rest are filtered on the loaded page by the caller.
+// after: createdAt (ms) of the last row of the previous page, to get the next page.
+export async function adminRides({ status, district, from, to, after } = {}) {
+  const parts = [];
+  if (status) parts.push(where('status', '==', status));
+  else if (district) parts.push(where('district', '==', district));
+  if (from) parts.push(where('createdAt', '>=', new Date(from)));
+  if (to) parts.push(where('createdAt', '<', new Date(to)));
+  const snap = await getDocs(query(collection(db, 'rides'), ...parts, orderBy('createdAt', 'desc'), ...(after ? [startAfter(new Date(after))] : []), limit(50)));
+  return snap.docs.map(asRide);
 }
 
 // Place status ("এখন কেমন?"): js/community.js builds the next value; here only the server time is added. Public reads.
@@ -438,6 +463,32 @@ export const watchShare = (id, cb, onErr) => onSnapshot(doc(db, 'live_shares', i
   const x = d.data();
   cb({ id: d.id, ...x, startedAt: millis(x.startedAt), updatedAt: millis(x.updatedAt), expiresAt: millis(x.expiresAt) });
 }, (e) => (e && e.code === 'permission-denied' ? cb(null) : onErr && onErr(e)));
+// ---------- volunteer application (issue #376): the application only, no tasks. firestore.rules: volunteerApplications ----------
+const asApp = (d) => { const x = d.data(); return { id: d.id, district: x.district || '', upazila: x.upazila || '', note: x.note || '', status: x.status || 'pending', createdAt: millis(x.createdAt) }; };
+export async function myVolunteerApp() {
+  const snap = await getDoc(doc(db, 'volunteerApplications', me().uid));
+  return snap.exists() ? asApp(snap) : null;
+}
+export const applyVolunteer = ({ district, upazila, note }) => setDoc(doc(db, 'volunteerApplications', me().uid),
+  { district, upazila, ...(note ? { note } : {}), consent: true, status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+export const withdrawVolunteerApp = () => deleteDoc(doc(db, 'volunteerApplications', me().uid));
+// Admins: the waiting applications (50 at most) with the applicant's name and e-mail from users/{uid}.
+export async function pendingVolunteerApps() {
+  const snap = await getDocs(query(collection(db, 'volunteerApplications'), where('status', '==', 'pending'), limit(50)));
+  return Promise.all(snap.docs.map(async (d) => {
+    let u = {}; try { const x = await getDoc(doc(db, 'users', d.id)); u = x.exists() ? x.data() : {}; } catch { /* the row still shows */ }
+    return { ...asApp(d), name: u.name || '', email: u.email || '' };
+  }));
+}
+// Approve or reject: the audit entry and the status change are one batch. The role is NOT changed here.
+export async function reviewVolunteerApp(uid, status) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: status === 'approved' ? 'VOLUNTEER_APPROVED' : 'VOLUNTEER_REJECTED', entity: 'volunteerApplications',
+    entityId: uid, meta: { from: 'pending', to: status }, at: serverTimestamp() });
+  batch.update(doc(db, 'volunteerApplications', uid), { status, updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+
 // Admins: delete shares whose time is over (the rules let an admin list and delete only expired ones).
 export async function cleanExpiredShares() {
   const snap = await getDocs(query(collection(db, 'live_shares'), where('expiresAt', '<', new Date()), limit(100)));

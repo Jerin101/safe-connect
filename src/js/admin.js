@@ -3,9 +3,12 @@
 // the rules check that again on every read and write, so hiding the sections is never the only protection.
 // The top part has no browser code, so tests/rules/firestore.rules.test.mjs can check the exact documents.
 
+import { countStats, loadCounts } from './adminrides.js';
+import { volunteerStat, loadVolunteerApps } from './volunteer.js';   // counts of accounts, providers and requests (#374)
+
 // The only roles the site can set. New admins are added only in the Firebase console (admins/{uid}).
 export const SITE_ROLES = ['user', 'volunteer'];
-export const AUDIT_ACTIONS = ['ROLE_CHANGED', 'REPORT_STATUS_CHANGED', 'PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'RATES_CHANGED'];
+export const AUDIT_ACTIONS = ['ROLE_CHANGED', 'REPORT_STATUS_CHANGED', 'PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'VOLUNTEER_APPROVED', 'VOLUNTEER_REJECTED', 'RATES_CHANGED'];
 const ID_OK = /^[A-Za-z0-9_-]{1,128}$/;   // the same check as firestore.rules
 
 // The audit entry written in the same batch as a role change (js/firebase.js adds "at").
@@ -26,7 +29,7 @@ let uFilter = { role: '', find: '' };
 let uChoice = {};      // the role picked in each row, not saved yet
 let uMsg = null;       // { id, key } under one row
 const uSaving = new Set();
-let audit = null, auditBusy = false, auditErr = null;
+let audit = null, auditBusy = false, auditErr = null, auditMore = false;
 let aFilter = { action: '', actor: '', from: '', to: '' };
 let aMsg = null;       // key in auth.ws under the audit filters
 let recheck;           // undefined: loading; null: could not load; object: tasks() of js/verify.js
@@ -83,13 +86,15 @@ function auditQuery() {
   const from = day(aFilter.from), to = day(aFilter.to);
   return { action: aFilter.action || null, actorUid: aFilter.actor || null, from, to: to === null ? null : to + DAY };
 }
-async function loadAudit() {
+async function loadAudit(append = false) {
   const a = h.acct();
   if (!a || a.role !== 'admin' || !online() || auditBusy) { redraw(); return; }
   const q = auditQuery();
   if (q.from !== null && q.to !== null && q.from >= q.to) { aMsg = 'badDates'; redraw(); return; }
   aMsg = null; auditBusy = true; redraw();
-  try { const list = await a.fb.listAudit(q); if (h.acct() === a) { audit = list; auditErr = null; } } catch { if (h.acct() === a) auditErr = 'auditErr'; }
+  // "Load older entries" (#374): the next 100 after the last one shown (by its time).
+  const last = append && audit && audit.length ? audit[audit.length - 1].at : null;
+  try { const list = await a.fb.listAudit(last ? { ...q, after: last } : q); if (h.acct() === a) { audit = last ? [...audit, ...list] : list; auditMore = list.length >= 100; auditErr = null; } } catch { if (h.acct() === a) auditErr = 'auditErr'; }
   auditBusy = false;
   redraw();
 }
@@ -143,7 +148,7 @@ function appsCard() {
   return card;
 }
 // Volunteers have no collection yet (P38): the cards say so instead of showing a made-up number.
-export function dashCards(reportIcon) {
+export function dashCards(reportIcon) {   // + server counts of accounts, providers and requests (#374)
   const w = W(), c = h.ctx, all = h.reports();
   const grid = c.el('div', 'wstats');
   const open = all ? all.filter((r) => r.status === 'open').length : null;
@@ -153,7 +158,8 @@ export function dashCards(reportIcon) {
   grid.append(
     adminStat(w.openReports, reportIcon, open === null ? '—' : c.digits(open), repSub, 'check'),
     appsCard(),
-    adminStat(w.activeVols, ADMIN_ICON.users, '—', w.notBuilt),
+    ...countStats(adminStat, ADMIN_ICON),
+    volunteerStat(adminStat, ADMIN_ICON.users),   // waiting volunteer applications (#376)
     adminStat(w.recheck, ADMIN_ICON.check, recheck ? c.digits(recheck.due) : '—', recheck ? c.fill(w.recheckSub, { soon: c.digits(recheck.soon), fresh: c.digits(recheck.fresh) }) : recheck === null ? w.lastCheckNone : A().wait),
     adminStat(w.coverage, ADMIN_ICON.check, recheck ? `${c.digits(Math.round(100 * recheck.sourced / (recheck.total || 1)))}%` : '—', recheck ? c.fill(w.coverageSub, { n: c.digits(recheck.sourced), t: c.digits(recheck.total) }) : A().wait),
     adminStat(w.overduePct, ADMIN_ICON.check, recheck ? `${c.digits(Math.round(100 * recheck.due / (recheck.total || 1)))}%` : '—', w.impact),
@@ -246,7 +252,7 @@ function auditRow(e) {
   const row = c.el('div', 'wrow');
   const ic = c.el('span', 'avatar'); ic.append(h.icon(e.action === 'ROLE_CHANGED' ? ADMIN_ICON.users : ADMIN_ICON.check));
   const txt = c.el('div');
-  const about = e.entity === 'users' ? personName(e.entityId) : e.entity === 'reports' ? c.fill(w.aboutReport, { id: shortId(e.entityId) })
+  const about = e.entity === 'volunteerApplications' ? c.fill(w.aboutVolunteer, { id: shortId(e.entityId) }) : e.entity === 'users' ? personName(e.entityId) : e.entity === 'reports' ? c.fill(w.aboutReport, { id: shortId(e.entityId) })
     : e.entity === 'fare_rates' ? c.fill(w.aboutRate, { id: String(e.entityId || '').replace('__', ' · ') }) : c.fill(w.aboutProvider, { id: shortId(e.entityId) });
   txt.append(c.el('b', null, w.actions[e.action] || String(e.action || '')),
     c.el('small', null, [about, metaText(e)].filter(Boolean).join(' · ')),
@@ -278,7 +284,8 @@ function auditRows() {
   const out = h.stateNotes(audit, auditBusy, auditErr, 'auditNet');
   if (!audit) return out;
   if (!audit.length) out.push(h.ctx.el('p', 'wempty', W().auditNone));
-  return [...out, ...audit.map(auditRow)];
+  const more = auditMore ? [h.button(auditBusy ? A().wait : W().auditMore, 'btn sm', () => loadAudit(true))] : [];
+  return [...out, ...audit.map(auditRow), ...more];
 }
 export function auditSection() {
   if (!audit && !auditBusy && !auditErr && !aMsg && online()) queueMicrotask(loadAudit);
@@ -288,11 +295,11 @@ export function auditSection() {
 /* ---------- life cycle ---------- */
 export function initAdmin(helpers) { h = helpers; }
 // The admin workspace opened (admins/{uid} exists): load what the cards and lists need.
-export function openAdmin() { loadUsers(); loadAudit(); loadPending(); if (verify === undefined) loadVerify(); if (recheck === undefined) loadRecheck(); }
+export function openAdmin() { loadUsers(); loadAudit(); loadPending(); loadCounts(); loadVolunteerApps(); if (verify === undefined) loadVerify(); if (recheck === undefined) loadRecheck(); }
 export function adminOnline() { if (!users) loadUsers(); if (!audit) loadAudit(); loadPending(); }
 export function clearAdminMsg() { uMsg = null; }
 // Sign-out: nothing of this account stays in memory.
 export function resetAdmin() {
   pendProv = null; users = null; usersErr = null; admins = new Set(); uFilter = { role: '', find: '' }; uChoice = {}; uMsg = null;
-  audit = null; auditErr = null; aFilter = { action: '', actor: '', from: '', to: '' }; aMsg = null;
+  audit = null; auditErr = null; auditMore = false; aFilter = { action: '', actor: '', from: '', to: '' }; aMsg = null;
 }

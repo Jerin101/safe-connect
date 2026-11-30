@@ -6,6 +6,7 @@
 import { icon } from './icons.js';
 import { createLiveMap, roadRoute } from './routemap.js';
 import { createCallAlert } from './driveralert.js';
+import { buildJobHistory, paidTotals } from './jobhistory.js';   // "My jobs" (#373)
 
 const TYPE_IC = { ambulance: 'amb', cng: 'car', bike: 'bike', technician: 'wrench', help: 'hands', errand: 'basket', pickup: 'bag', towing: 'car' };
 const r5 = (x) => Math.round(x * 1e5) / 1e5;
@@ -117,6 +118,7 @@ export function initProvide(ctx) {
         parts.push(card(el('h2', null, T().newCalls), rm, rb, msgBox()));
       }
       parts.push(card(el('h2', null, T().earnings), earnBox()));
+      parts.push(card(el('h2', null, T().jobsTitle), jobsBox()));
     }
     if (isAdm) parts.splice(1, 0, ...adminCards());   // admins see the approvals first, right under the title
     view.replaceChildren(...parts);
@@ -274,14 +276,34 @@ export function initProvide(ctx) {
   }
   function earnBox() {
     if (!myJobs) return el('div', 'skeleton');
-    const paid = myJobs.filter((r) => r.status === 'paid'), day = new Date(); day.setHours(0, 0, 0, 0);
-    const today = paid.filter((r) => (r.paidAt || 0) >= day.getTime());
-    const sum = (l) => l.reduce((s, r) => s + (r.fare || 0), 0);
+    const day = new Date(); day.setHours(0, 0, 0, 0);
+    const today = paidTotals(myJobs, day.getTime()), all = paidTotals(myJobs);
     const b = el('div', 'bill');
     const row = (a, x) => { const d = el('div'); d.append(el('span', null, a), el('b', null, x)); b.append(d); };
-    row(fill(T().today, { n: num(today.length) }), tk(sum(today)));
-    row(fill(T().allTime, { n: num(paid.length) }), tk(sum(paid)));
+    row(fill(T().today, { n: num(today.n) }), tk(today.sum));
+    row(fill(T().allTime, { n: num(all.n) }), tk(all.sum));
     return b;
+  }
+  // My jobs (#373): finished jobs from the list already loaded (no extra read). No rider name, phone or exact position.
+  function jobsBox() {
+    if (!myJobs) return el('div', 'skeleton');
+    const { rows, total } = buildJobHistory(myJobs, { max: 20 }), box = el('div');
+    if (!rows.length) { box.append(el('p', 'muted', T().jobsEmpty)); return box; }
+    const when = (ms) => new Intl.DateTimeFormat(ctx.lang() === 'bn' ? 'bn-BD' : 'en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }).format(ms);
+    for (const r of rows) {
+      const row = el('div', 'act-row'), main = el('div'), lines = [];
+      if (r.place) lines.push(r.place);
+      if (r.fare !== null) lines.push(fill(T().jobsBill, { n: num(r.fare) }));
+      if (r.cancelledBy && T().jobsBy[r.cancelledBy]) lines.push(T().jobsBy[r.cancelledBy]);
+      if (r.billOk !== null) lines.push(r.billOk ? T().jobsBillOk : T().jobsBillBad);
+      if (r.rating !== null) lines.push(fill(T().jobsRating, { n: num(r.rating) }));
+      if (r.time) lines.push(fill(T().jobsTime, { t: when(r.time) }));
+      main.append(el('b', null, name(r.type) || D().title), ...lines.map((t) => el('small', null, t)));
+      row.append(main, el('span', 'tag', r.status === 'cancelled' ? T().jobsCancelled : r.status === 'paid' ? T().jobsPaid : T().jobsOpen));
+      box.append(row);
+    }
+    if (total > rows.length) box.append(el('p', 'small', fill(T().jobsMore, { n: num(rows.length) })));
+    return box;
   }
 
   /* ---------- following the job: the ride, the rider's live point, our own GPS ---------- */
