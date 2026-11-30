@@ -38,6 +38,10 @@ jobs:
         run: node --test tests/sos-live-test.mjs
       - name: My activity list, honest statuses (#372)
         run: node --test tests/activity-test.mjs
+      - name: Provider job history, no rider data (#373)
+        run: node --test tests/jobhistory-test.mjs
+      - name: Admin service-requests center, filters and counts (#374)
+        run: node --test tests/admincenter-test.mjs
       - name: GPS -> upazila shapes test
         run: node --test tests/locations/upazila-shapes-test.mjs
       - name: GPS best-fix acquisition tests
