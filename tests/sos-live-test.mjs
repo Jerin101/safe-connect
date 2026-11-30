@@ -22,7 +22,8 @@ class FakeEl {
 const events = new EventTarget();
 const heard = [];
 events.addEventListener('sc-live', () => heard.push(Date.now()));
-globalThis.addEventListener = (n, f) => events.addEventListener(n, f);
+const onlineHandlers = [];   // so a new page (makeLive) never hears the 'online' of an old one
+globalThis.addEventListener = (n, f) => { if (n === 'online') onlineHandlers.push(f); events.addEventListener(n, f); };
 globalThis.removeEventListener = (n, f) => events.removeEventListener(n, f);
 globalThis.dispatchEvent = (e) => events.dispatchEvent(e);
 globalThis.document = { addEventListener() {}, visibilityState: 'hidden', createElementNS: (ns, tag) => new FakeEl(tag), createElement: (tag) => new FakeEl(tag) };
@@ -45,23 +46,27 @@ function gps(mode) {
 const pos = () => ({ coords: { latitude: 22.36123, longitude: 91.12987, accuracy: 12, speed: null, heading: null }, timestamp: Date.now() });
 
 /* Firebase stand-in */
-function fakeFirebase({ user = { uid: 'u1' }, verified = true, startError = null, endError = null } = {}) {
-  const log = { start: [], update: 0, end: [], loads: 0 };
+function fakeFirebase({ user = { uid: 'u1' }, verified = true, startError = null, endError = null, refuse = [] } = {}) {
+  let endErr = endError;
+  const log = { start: [], update: 0, end: [], loads: 0, setEndError: (e) => { endErr = e; } };
   return { log, mod: {
     currentUser: async () => user, isVerified: async () => verified,
     startShare: async (...a) => { if (startError) throw startError; log.start.push(a); },
-    updateShare: async () => { log.update++; }, endShare: async (id) => { if (endError) throw endError; log.end.push(id); },
+    updateShare: async () => { log.update++; }, endShare: async (id) => { if (endErr) throw endErr; if (refuse.includes(id)) throw Object.assign(new Error('denied'), { code: 'permission-denied' }); log.end.push(id); },
     setCommute: async () => {}, signIn: () => {},
   } };
 }
 
 const { initLive } = await import('../src/js/live.js');
-function makeLive(fb, { people = [], online = true, geo = 'fix' } = {}) {
+// keep: true = the same phone storage as before (a page reload); the default is a fresh phone.
+function makeLive(fb, { people = [], online = true, geo = 'fix', keep = false } = {}) {
   setNavigator({ onLine: online, geolocation: gps(geo), getBattery: async () => ({ level: 0.8 }), userAgent: 'test' });
-  disk.clear(); watches = 0;
-  const toasts = [], mem = new Map();
+  for (const f of onlineHandlers.splice(0)) events.removeEventListener('online', f);
+  if (!keep) disk.clear();
+  watches = 0;
+  const toasts = [];
   const ctx = {
-    el: (tag, cls, text) => new FakeEl(tag, cls, text), store: { get: (k) => mem.get(k) ?? null, set: (k, v) => mem.set(k, v) },
+    el: (tag, cls, text) => new FakeEl(tag, cls, text), store: { get: (k) => disk.get(k) ?? null, set: (k, v) => disk.set(k, String(v)) },
     digits: (x) => String(x), go() {}, lang: () => 'en', toast: (t) => toasts.push(t), texts: () => EN.page.live, people: () => people, signIn() {},
     modules: { track: TRACK, firebase: fb.mod },
   };
@@ -87,7 +92,7 @@ test('SOS live share: starts only on the call, creates ONE share, reports a real
   const st = live.sosState();
   assert.equal(st.active, true); assert.equal(st.link, r.link); assert.ok(st.expiresAt > Date.now());
   assert.ok(heard.length > before, 'the page is told (sc-live) so the SMS can add the link');
-  assert.equal(JSON.parse(disk.get('sc-live') ?? 'null'), null, 'the page store, not localStorage, keeps only the id');
+  assert.deepEqual(Object.keys(JSON.parse(disk.get('sc-live'))).sort(), ['expiresAt', 'id', 'uid'], 'the phone keeps only the id, the account and the end time, never a position');
   await live.stopSos();
 });
 
@@ -227,4 +232,237 @@ test('regression: Safe Commute from a ride passes the plate and destination; a p
   const v2 = new FakeEl('div'); await live.show(v2); await press(v2, EN.page.live.start);
   assert.equal(fb.log.start[0][3].destination, undefined, 'a phone number is never sent as the destination');
   await live.stopSos();
+});
+
+/* ---------- F1 / F2: a stop that could not reach the server is never forgotten ---------- */
+const UNAVAILABLE = Object.assign(new Error('offline'), { code: 'unavailable' });
+const pending = () => JSON.parse(disk.get('sc-live-del') || '[]');
+const settle = () => new Promise((r) => setTimeout(r, 20));
+const GONE = 'A'.repeat(30);   // a valid-looking share id
+
+test('F1 stop online: deleted at once, nothing waits', async () => {
+  const fb = fakeFirebase(); const { live } = makeLive(fb);
+  const r = await live.startSos();
+  assert.equal(await live.stopSos(), true);
+  assert.deepEqual(fb.log.end, [r.id]);
+  assert.equal(live.pendingCount(), 0);
+  assert.equal(disk.get('sc-live') || '', '', 'the saved share is gone');
+});
+
+test('F1 stop offline: the id is kept for a retry, and the answer says it is not deleted', async () => {
+  const fb = fakeFirebase({ endError: UNAVAILABLE }); const { live } = makeLive(fb, { online: false });
+  setNavigator({ onLine: true, geolocation: gps('fix'), getBattery: async () => ({ level: 0.8 }), userAgent: 'test' });
+  const r = await live.startSos();
+  setNavigator({ onLine: false, geolocation: gps('fix'), userAgent: 'test' });
+  assert.equal(await live.stopSos(), false, 'not confirmed → false, never a success');
+  assert.deepEqual(pending().map((p) => [p.id, p.uid]), [[r.id, 'u1']]);
+  assert.equal(live.sosState().active, false, 'stopped on this phone');
+  assert.deepEqual(fb.log.end, []);
+});
+
+test('F1 the waiting deletion survives a reload, is NOT tried offline, and is tried when the phone is back online', async () => {
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb);
+  const r = await live.startSos();
+  assert.equal(await live.stopSos(), false);
+  fb = fakeFirebase(); ({ live } = makeLive(fb, { online: false, keep: true }));   // reload, still offline
+  await settle();
+  assert.equal(live.pendingCount(), 1, 'survived the reload');
+  assert.deepEqual(fb.log.end, [], 'no attempt while offline');
+  setNavigator({ onLine: true, geolocation: gps('fix'), userAgent: 'test' });
+  globalThis.dispatchEvent(new Event('online'));   // reconnection
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [r.id]);
+  assert.equal(live.pendingCount(), 0, 'cleared only after the server confirmed');
+});
+
+test('F1 a reload while online retries on page load by itself', async () => {
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb);
+  const r = await live.startSos(); await live.stopSos();
+  fb = fakeFirebase(); ({ live } = makeLive(fb, { keep: true }));
+  await live.flushPending(); await settle();
+  assert.deepEqual(fb.log.end, [r.id]); assert.equal(live.pendingCount(), 0);
+});
+
+test('F1 several waiting deletions are all kept and all retried, each exactly once', async () => {
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb);
+  const ids = [];
+  for (let i = 0; i < 3; i++) { ids.push((await live.startSos()).id); await live.stopSos(); }
+  assert.equal(new Set(ids).size, 3);
+  assert.equal(live.pendingCount(), 3);
+  fb.log.setEndError(null);
+  assert.equal(await live.flushPending(), 0);
+  assert.deepEqual(fb.log.end.slice().sort(), ids.slice().sort());
+});
+
+test('F1 retrying again is harmless: no second delete, and two calls at once run once', async () => {
+  const fb = fakeFirebase({ endError: UNAVAILABLE }); const { live } = makeLive(fb);
+  const r = await live.startSos(); await live.stopSos();
+  fb.log.setEndError(null);
+  const [a, b] = await Promise.all([live.flushPending(), live.flushPending()]);
+  assert.deepEqual([a, b], [0, 0]);
+  await live.flushPending(); await live.flushPending();
+  assert.deepEqual(fb.log.end, [r.id], 'one delete only');
+});
+
+test('F1 a share that ran out while the page was closed is deleted on the next load; a long-dead one is just forgotten', async () => {
+  const fb = fakeFirebase(); makeLive(fb);   // fresh phone
+  disk.set('sc-live', JSON.stringify({ id: GONE, uid: 'u1', expiresAt: Date.now() - 60000 }));   // ended a minute ago, never cleaned
+  disk.set('sc-live-del', JSON.stringify([{ id: 'B'.repeat(30), uid: 'u1', until: Date.now() - 1 }]));   // over for more than an hour
+  const again = fakeFirebase(); const { live } = makeLive(again, { keep: true });
+  await live.flushPending(); await settle();
+  assert.deepEqual(again.log.end, [GONE], 'the expired one is deleted, the long-dead one is not even tried');
+  assert.equal(live.pendingCount(), 0);
+  assert.equal(live.sosState().active, false);
+});
+
+test('F1 another account\'s waiting share is left alone, and a refused delete (already gone) stops being retried', async () => {
+  let fb = fakeFirebase(); makeLive(fb);
+  const until = Date.now() + 3600000;
+  disk.set('sc-live-del', JSON.stringify([{ id: GONE, uid: 'someone-else', until }, { id: 'C'.repeat(30), uid: 'u1', until }]));
+  fb = fakeFirebase({ refuse: ['C'.repeat(30)] }); const { live } = makeLive(fb, { keep: true });
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [], 'nothing deleted: the other account\'s share is not touched');
+  assert.deepEqual(pending().map((p) => p.id), [GONE], 'the refused one is dropped, the other account\'s one is kept');
+});
+
+test('F1 nothing is tried while signed out', async () => {
+  let fb = fakeFirebase(); makeLive(fb);
+  disk.set('sc-live-del', JSON.stringify([{ id: GONE, uid: 'u1', until: Date.now() + 3600000 }]));
+  fb = fakeFirebase({ user: null }); const { live } = makeLive(fb, { keep: true });
+  assert.equal(await live.flushPending(), 1);
+  assert.deepEqual(fb.log.end, []);
+});
+
+test('F2 reload with a running share: it is NOT ended, it shows as not updating, and Stop still works (deleting the same share)', async () => {
+  let fb = fakeFirebase(); let { live } = makeLive(fb); own(live);   // the old page's timers are stopped at the end of the run
+  const r = await live.startSos();
+  fb = fakeFirebase(); ({ live } = makeLive(fb, { keep: true }));   // the page was closed and opened again
+  await settle();
+  const st = live.sosState();
+  assert.equal(st.active, true); assert.equal(st.id, r.id); assert.equal(st.stale, true, 'honest: nothing is being sent now');
+  assert.deepEqual(fb.log.end, [], 'not silently terminated');
+  assert.equal(watches, 0, 'no GPS is read just because the page loaded');
+  assert.equal(await live.stopSos(), true);
+  assert.deepEqual(fb.log.end, [r.id]);
+  assert.equal(live.pendingCount(), 0);
+});
+
+test('F2 reload with a waiting deletion and no running share: the SOS page is not "active"', async () => {
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb);
+  await live.startSos(); await live.stopSos();
+  fb = fakeFirebase({ endError: UNAVAILABLE }); ({ live } = makeLive(fb, { keep: true }));
+  await live.flushPending();
+  assert.equal(live.sosState().active, false);
+  assert.equal(live.pendingCount(), 1, 'still waiting: the server was still unreachable');
+});
+
+test('F1 the texts exist in both languages, and "not deleted yet" never claims a deletion', () => {
+  for (const L of [EN, BN]) {
+    assert.ok(L.page.live.endedPending && L.page.live.leaveWarn);
+    assert.ok(L.page.emergency.sosLive.stoppedLocal);
+  }
+  assert.doesNotMatch(EN.page.live.endedPending, /was deleted|are deleted/);
+});
+
+/* ---------- review fixes: a refusal is "already gone" only for the signed-in account's own entry; storage write check; duplicates ---------- */
+const WAIT = (...e) => disk.set('sc-live-del', JSON.stringify(e.map((x) => ({ until: Date.now() + 3600000, ...x }))));
+const KEEP_ID = 'K'.repeat(30);
+async function refusedEntry(entry, endError, user = { uid: 'u1' }) {
+  makeLive(fakeFirebase());
+  WAIT(entry);
+  const fb = fakeFirebase({ user, refuse: endError ? [] : [KEEP_ID], endError }); const { live } = makeLive(fb, { keep: true });
+  await live.flushPending();
+  return { fb, left: pending() };
+}
+
+test('permission-denied + the entry\'s stored account matches the signed-in account: the entry is cleared (it can only be gone)', async () => {
+  const { left } = await refusedEntry({ id: KEEP_ID, uid: 'u1' });
+  assert.deepEqual(left, []);
+});
+test('permission-denied + the entry has NO stored account: the entry is kept (a refusal proves nothing)', async () => {
+  const { fb, left } = await refusedEntry({ id: KEEP_ID });
+  assert.deepEqual(left.map((p) => p.id), [KEEP_ID]); assert.deepEqual(fb.log.end, []);
+});
+test('permission-denied + the entry belongs to ANOTHER account: it is not even tried, and it is kept', async () => {
+  const { fb, left } = await refusedEntry({ id: KEEP_ID, uid: 'someone-else' });
+  assert.deepEqual(left.map((p) => p.id), [KEEP_ID]); assert.deepEqual(fb.log.end, []);
+});
+test('network error: the entry is kept, whatever its account', async () => {
+  for (const e of [{ id: KEEP_ID, uid: 'u1' }, { id: KEEP_ID }]) {
+    const { left } = await refusedEntry(e, UNAVAILABLE);
+    assert.deepEqual(left.map((p) => p.id), [KEEP_ID]);
+  }
+});
+test('account switch A → signed out → B → A: nothing is lost and nothing is deleted with B\'s sign-in', async () => {
+  let fb = fakeFirebase({ endError: UNAVAILABLE, user: { uid: 'A' } }); let { live } = makeLive(fb);
+  const r = await live.startSos(); await live.stopSos();
+  for (const user of [null, { uid: 'B' }]) {
+    fb = fakeFirebase({ user, refuse: [r.id] }); ({ live } = makeLive(fb, { keep: true }));
+    await live.flushPending();
+    assert.deepEqual(fb.log.end, []); assert.equal(live.pendingCount(), 1);
+  }
+  fb = fakeFirebase({ user: { uid: 'A' } }); ({ live } = makeLive(fb, { keep: true }));
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [r.id]); assert.equal(live.pendingCount(), 0);
+});
+
+test('storage full: the saved share stays as the record, the answer is "not deleted", and the share can be stopped again later', async () => {
+  const fb = fakeFirebase({ endError: UNAVAILABLE }); const { live } = makeLive(fb);
+  const r = await live.startSos();
+  const real = disk.set.bind(disk);
+  disk.set = (k, v) => (k === 'sc-live-del' ? disk : real(k, v));   // the page store swallows write errors: nothing is saved
+  assert.equal(await live.stopSos(), false);
+  disk.set = real;
+  assert.equal(JSON.parse(disk.get('sc-live')).id, r.id, 'the active-share record is NOT cleared');
+  assert.equal(live.pendingCount(), 0);
+  assert.equal(live.sosState().active, true, 'still visible, so the person can tap Stop again');
+  fb.log.setEndError(null);
+  assert.equal(await live.stopSos(), true);
+  assert.deepEqual(fb.log.end, [r.id]);
+  assert.equal(disk.get('sc-live'), '', 'cleared once the server confirmed');
+  assert.ok(EN.page.live.endedNotSaved && BN.page.live.endedNotSaved);
+  assert.doesNotMatch(EN.page.live.endedNotSaved, /was deleted|are deleted/);
+});
+test('storage full but the server deletes it: success, nothing left behind', async () => {
+  const fb = fakeFirebase(); const { live } = makeLive(fb);
+  const r = await live.startSos();
+  const real = disk.set.bind(disk);
+  disk.set = (k, v) => (k === 'sc-live-del' ? disk : real(k, v));
+  assert.equal(await live.stopSos(), true);
+  disk.set = real;
+  assert.deepEqual(fb.log.end, [r.id]); assert.equal(disk.get('sc-live'), ''); assert.equal(live.sosState().active, false);
+});
+
+test('duplicate waiting ids: one delete only, and the account id and the later end time are kept', async () => {
+  makeLive(fakeFirebase());
+  const soon = Date.now() + 3600000, later2 = soon + 7200000;
+  WAIT({ id: KEEP_ID, until: soon }, { id: KEEP_ID, uid: 'u1', until: later2 }, { id: KEEP_ID, uid: 'u1', until: soon });
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb, { keep: true });
+  assert.equal(live.pendingCount(), 1, 'three entries, one id');
+  await live.flushPending();   // keeps the entry (network error), and writes nothing different
+  fb = fakeFirebase(); ({ live } = makeLive(fb, { keep: true }));
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [KEEP_ID], 'one Firestore delete');
+  assert.equal(live.pendingCount(), 0);
+  // the merged entry has the account id and the later time
+  WAIT({ id: KEEP_ID, until: soon }, { id: KEEP_ID, uid: 'u1', until: later2 });
+  fb = fakeFirebase({ user: { uid: 'u2' } }); ({ live } = makeLive(fb, { keep: true }));
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [], 'the merged entry has u1\'s account id, so u2 does not touch it');
+});
+
+test('expired share found on load + storage full: the saved record is kept (retried on a later load), never dropped', async () => {
+  makeLive(fakeFirebase());
+  const rec = JSON.stringify({ id: KEEP_ID, uid: 'u1', expiresAt: Date.now() - 60000 });
+  disk.set('sc-live', rec);
+  const real = disk.set.bind(disk);
+  disk.set = (k, v) => (k === 'sc-live-del' ? disk : real(k, v));   // the waiting list cannot be saved
+  let fb = fakeFirebase({ endError: UNAVAILABLE }); let { live } = makeLive(fb, { keep: true });
+  await live.flushPending();
+  disk.set = real;
+  assert.equal(disk.get('sc-live'), rec, 'the record is still there');
+  assert.equal(live.pendingCount(), 0);
+  fb = fakeFirebase(); ({ live } = makeLive(fb, { keep: true }));   // next load, storage works again
+  await live.flushPending();
+  assert.deepEqual(fb.log.end, [KEEP_ID]); assert.equal(disk.get('sc-live'), '', 'now handed over and cleared');
 });
