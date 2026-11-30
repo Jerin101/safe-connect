@@ -22,6 +22,7 @@
 
 ## Test results
 - 34 of 34 Node and browser tests PASS. `validate_data.py`: 0 errors (7 warnings, data age).
+- Browser tests on the integrated branch (1 Dec 2026, local server and Firebase emulators): signed-in 10 of 10, regression 18 of 18 (includes the service worker cache holding every listed file at v93), Emergency categories 13 of 13. These do NOT open the new dashboards (activity, My jobs, admin centre, Volunteers): that is still NOT TESTED.
 - Bangla/English text reviewed for the volunteer texts; wording fixes applied.
 
 ## NOT TESTED (needs a human)
