@@ -288,13 +288,16 @@
       <a class="btn violet sos-live" id="sosLiveLink" href="#/live"></a>
     </section>
     <!-- Phase 1: start live location sharing from the SOS page (only after a tap); filled by js/emergency.js -->
-    <section class="panel glass" aria-labelledby="sitTitle">
+    <!-- the six kinds of help (js/soscats.js): the list, or only the chosen kind (#/sos/<kind>) -->
+    <section class="panel glass sos-list" id="sosCats" aria-labelledby="sosCatsTitle"></section>
+    <section class="panel glass sos-cat-view" id="sosCat" aria-labelledby="sosCatTitle" tabindex="-1" hidden></section>
+    <section class="panel glass sos-list" aria-labelledby="sitTitle">
       <h2 id="sitTitle"></h2>
       <div class="chips" id="situations"></div>
     </section>
     <!-- "এখন যা করবেন" for the chosen situation (R5) -->
-    <section class="panel glass sos-what" id="sitSteps" aria-labelledby="sitStepsTitle" hidden></section>
-    <section class="panel glass" aria-labelledby="locTitle">
+    <section class="panel glass sos-what sos-list" id="sitSteps" aria-labelledby="sitStepsTitle" hidden></section>
+    <section class="panel glass sos-list" aria-labelledby="locTitle">
       <h2 id="locTitle"></h2>
       <p class="locline" id="sosLoc" role="status"></p>
       <button class="btn violet locbtn" id="sosLocBtn" type="button" hidden></button>
@@ -302,9 +305,7 @@
       <div class="demo" id="sosDemo" hidden><p id="sosDemoText"></p><div class="chips" id="sosDemoChips"></div></div>
       <div class="say999"><h3 id="say999Title"></h3><p class="say" id="say999Text"></p></div>
     </section>
-    <!-- Quick help: nearby police/fire, hospital, pharmacy, shelter and the women and children line; built by js/emergency.js -->
-    <section class="panel glass" id="sosQuick" aria-labelledby="sosQuickTitle"></section>
-    <section class="panel glass" aria-labelledby="sendTitle">
+    <section class="panel glass sos-list" aria-labelledby="sendTitle">
       <h2 id="sendTitle"></h2>
       <div id="sendList"></div>
       <div class="tools" id="sendTools"></div>
@@ -312,7 +313,7 @@
       <p class="privacy" id="msgrHint" hidden></p>
       <p class="privacy" id="smsHint"></p>
     </section>
-    <details class="cat" id="msgBox">
+    <details class="cat sos-list" id="msgBox">
       <summary><span id="msgTitle"></span></summary>
       <div class="cat-body">
         <textarea id="sosMsg" rows="5" aria-labelledby="msgTitle"></textarea>
@@ -320,7 +321,7 @@
         <label class="check" id="smsEnBox" hidden><input type="checkbox" id="smsEn"><span id="smsEnLabel"></span></label>
       </div>
     </details>
-    <details class="cat" id="peopleBox">
+    <details class="cat sos-list" id="peopleBox">
       <summary><span id="peopleTitle"></span><span class="count" id="peopleCount"></span></summary>
       <div class="cat-body people-body">
         <div id="savedList"></div>
@@ -345,10 +346,7 @@
         <section class="panel glass" id="sosReady" aria-label="Emergency readiness"></section>
       </div>
     </details>
-    <!-- R5: this area's emergency numbers, then the national helplines by need (disaster lines are one group in there) -->
-    <section class="panel glass" id="sosArea" aria-labelledby="sosAreaTitle"></section>
-    <section class="panel glass" id="sosLines" aria-labelledby="sosLinesTitle"></section>
-    <section class="panel glass" id="sosPack" aria-live="polite"></section>
+    <section class="panel glass sos-list" id="sosPack" aria-live="polite"></section>
   </div>
 
   <!-- HELP PAGE FOR THE FAMILY (#/help/<lat>,<lng>,<time>[,<situation>], বিপদ বার্তা #134): everything comes from the address. -->

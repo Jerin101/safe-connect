@@ -641,9 +641,9 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 .sos-call small { display: block; opacity: 0.92; }
 .sos-ring { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.18); }
 .sos-steps { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
-#sitSteps, #sosArea, #sosLines { display: grid; gap: 10px; }
+#sitSteps, #sosCat { display: grid; gap: 10px; }
 #sitSteps[hidden] { display: none; }
-#sosLines h3 { margin: 6px 0 0; font-size: 1rem; }
+#sosCat h3 { margin: 6px 0 0; font-size: 1rem; }
 .sos-area-near { display: grid; gap: 10px; }
 
 /* লাইভ লোকেশন শেয়ার and the family view (SRS PR-2) */
@@ -683,9 +683,19 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 
 /* জরুরি সাহায্য page, shorter: one 999 source link, quick-help tiles, "what to tell 999" inside the location panel, tools in one accordion */
 .sos-call-src { display: inline-block; margin: -6px 0 12px 4px; font-size: 0.85rem; }
-#sosQuick .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-@media (min-width: 640px) { #sosQuick .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-#sosQuick .cat-tile { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 10px; min-height: 60px; padding: 10px 12px; color: inherit; text-decoration: none; text-align: left; font-weight: 600; }
+#sosCat .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { #sosCat .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#sosCat .cat-tile { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: 10px; min-height: 60px; padding: 10px 12px; color: inherit; text-decoration: none; text-align: left; font-weight: 600; }
 .panel .say999 h3 { font-size: 1rem; margin: 4px 0 2px; }
 .tools-body { display: grid; gap: 14px; }
 .tools-body .panel { background: none; border: 0; box-shadow: none; padding: 0; }
+
+/* Emergency Help: six kinds of help (js/soscats.js). The list shows the kinds; one kind shows only its own help. */
+#sos[data-view="cat"] .sos-list { display: none; }
+#sos[data-view="list"] .sos-cat-view { display: none; }
+#sosCats .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sos-cat { text-decoration: none; color: inherit; text-align: center; }
+.sos-cat small { color: var(--muted); font-size: 0.8rem; }
+.sos-cat-view h3 { margin-top: 6px; }
+.sos-cat-back { justify-self: start; }
+@media (min-width: 720px) { #sosCats .cat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
