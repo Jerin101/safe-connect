@@ -92,3 +92,11 @@ for its hint. Every UI pull request must pass it.
 **Run:** `python -m http.server 8000 -d src` in the project folder, then `node tests/width-sweep.mjs` (about 10 minutes).
 Options: `BASE=http://127.0.0.1:8000/`, `PAGES="#/,#/send"`, `WIDTHS=360,412`. In Git Bash put `MSYS_NO_PATHCONV=1`
 in front when `PAGES` has `#/...`. It stops if less than 5 GB is free, and always removes its temporary Chrome profile.
+
+## Browser tests in real Chrome (playwright-core, dev only)
+
+`tests/browser/sos-categories-test.mjs` (Emergency Help kinds, Back, offline, Bangla/English) and `tests/browser/regression-test.mjs`
+(GPS granted/denied/unavailable/timeout/low accuracy, SMS composer link, Silent SOS, sign-in gate, service worker cache, offline reload).
+They use the Chrome on this computer (`CHROME_PATH` to choose another). Run `npm ci` first, then `node tests/browser/<file>`.
+Add `BASE_URL=https://jerin101.github.io/safe-connect/` to test the live site. Real-phone checks: `docs/DEVICE_CHECKLIST.md`.
+Note: `tests/sos-layout-test.mjs` describes the page before the six kinds (#374) and is out of date; `sos-categories-test.mjs` replaces it.
