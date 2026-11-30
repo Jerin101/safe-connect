@@ -95,7 +95,7 @@ await open('#/sos');
 await ev(`localStorage.setItem('sc-lang', 'bn'); localStorage.setItem('sc-near-area', JSON.stringify({ district: 'Sylhet', upazila: 'Sylhet Sadar' })); true`);
 await send('Page.reload'); await waitFor(`document.querySelectorAll('#sosLines .near-row').length > 0`, 15000);
 check('জরুরি সাহায্য: the big 999 call', await ev(`document.querySelector('#sosCall a')?.getAttribute('href') === 'tel:999' && document.getElementById('sosTitle').textContent === 'জরুরি সাহায্য'`));
-check('জরুরি সাহায্য: "এখন যা করবেন" for the situation', await ev(`!document.getElementById('sitSteps').hidden && document.querySelectorAll('#sitSteps li').length >= 2`));
+check('জরুরি সাহায্য: "এখন যা করবেন" for the situation', await ev(`!document.getElementById('sitSteps').hidden && document.querySelectorAll('#sitSteps li').length === 2`));
 check('জরুরি সাহায্য: 18 helplines (999 is the one big button) with a source each', await ev(`document.querySelectorAll('#sosLines .near-row').length === 18 && document.querySelectorAll('#sosLines .near-row a[href^="https://"]').length === 18 && !document.querySelector('#sosLines a[href="tel:999"]')`));
 check('জরুরি সাহায্য: the area numbers (Sylhet: the nearest police station; no second 999 button)', await waitFor(`/কাছের থানা/.test(document.getElementById('sosArea').textContent) && !document.querySelector('#sosArea a[href="tel:999"]')`, 15000));
 await ev(`[...document.querySelectorAll('#situations button')].find((b) => b.textContent === 'জরুরি চিকিৎসা').click(); true`);

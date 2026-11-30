@@ -11,7 +11,13 @@ import { loadUpazilaCentres, nearestUpazilaCentre } from './location.js';
 
 const SITE = 'https://jerin101.github.io/safe-connect/';
 const ARRIVE = 'sc-arrive';                     // time (ms) when a share ended without "I arrived": the next visit asks once
-const KEY = 'sc-live';                         // { id, expiresAt } of this phone's active share (no position)
+const KEY = 'sc-live';                         // { id, uid, expiresAt } of this phone's active share (no position)
+// Shares that were stopped (or ran out) on this phone but whose deletion on the server is not confirmed yet: [{ id, uid, until }].
+// An id stays here until the server says the delete worked (or the share is over for good); it is retried on every page load and
+// when the phone is back online. Only ids, never a position. Expiry (the rules) stays the safety boundary: until = expiresAt + 1 hour.
+const PENDING = 'sc-live-del';
+const PENDING_MAX = 10;
+const ID_OK = /^[A-Za-z0-9]{24,40}$/;           // the same shape as track.js SHARE_ID (that module is loaded later)
 let centreDataPromise = null;
 async function approximateUpazila(pos) {
   if (!centreDataPromise) centreDataPromise = loadUpazilaCentres().catch(() => []);
@@ -56,7 +62,58 @@ export function initLive(ctx) {
   const errText = (e) => (e && T().err[e.code]) || (navigator.onLine ? T().err.generic : T().err.offline);
   const linkOf = (id) => `${SITE}#/track/${id}`;
   const time = (ms) => new Intl.DateTimeFormat(ctx.lang() === 'bn' ? 'bn-BD' : 'en-GB', { hour: 'numeric', minute: '2-digit', second: '2-digit' }).format(ms);
-  const saved = () => { try { const x = JSON.parse(store.get(KEY) || 'null'); return x && x.id && x.expiresAt > Date.now() ? x : null; } catch { return null; } };
+  const savedRaw = () => { try { const x = JSON.parse(store.get(KEY) || 'null'); return x && ID_OK.test(x.id || '') ? x : null; } catch { return null; } };
+  const saved = () => { const x = savedRaw(); return x && x.expiresAt > Date.now() ? x : null; };
+  const fromSaved = (x) => ({ id: x.id, uid: x.uid, expiresAt: x.expiresAt, resumed: true });
+
+  /* ---------- deletions not confirmed yet (F1) ---------- */
+  const readPending = () => {
+    try {
+      const a = JSON.parse(store.get(PENDING) || '[]'), now = Date.now();
+      if (!Array.isArray(a)) return [];
+      // One entry per share id. If an id is listed twice, keep the account id that is set and the later end time (never lose either).
+      const byId = new Map();
+      for (const p of a) {
+        if (!p || !ID_OK.test(p.id || '') || !(Number(p.until) > now)) continue;
+        const old = byId.get(p.id);
+        byId.set(p.id, old ? { id: p.id, ...((old.uid || p.uid) ? { uid: old.uid || p.uid } : {}), until: Math.max(Number(old.until), Number(p.until)) } : p);
+      }
+      return [...byId.values()].slice(-PENDING_MAX);
+    } catch { return []; }
+  };
+  const writePending = (a) => { try { store.set(PENDING, JSON.stringify(a)); } catch { /* fine: the share still expires by itself */ } };
+  // Returns true only when the id is really on the list afterwards (the page store hides write errors, so it is read back).
+  function addPending(id, uid, expiresAt) {
+    if (!ID_OK.test(id || '')) return true;   // not a share id the server could hold: nothing to remember
+    const until = (Number(expiresAt) || Date.now()) + 3600000;
+    writePending([...readPending().filter((p) => p.id !== id), { id, ...(uid ? { uid } : {}), until }].slice(-PENDING_MAX));
+    return readPending().some((p) => p.id === id);
+  }
+  const dropPending = (id) => writePending(readPending().filter((p) => p.id !== id));
+  // Try to delete every waiting share. Resolves to how many are still waiting. Safe to call at any time and as often as you like:
+  // one run at a time, nothing while offline or signed out, and only shares that this account started are tried.
+  // The server answers permission-denied for a missing share, for another account's share and when signed out alike, so a refusal
+  // proves "already gone" only for an entry whose stored account id equals the signed-in account (that account can always delete its
+  // own share, active or expired). Any other entry stays on the list until its time runs out.
+  let flushing = null;
+  function flushPending() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      const list = readPending();
+      if (!list.length) return 0;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return list.length;
+      try {
+        const [fb] = await load(), user = await fb.currentUser();
+        if (!user) return list.length;
+        for (const p of list) {
+          if (p.uid && p.uid !== user.uid) continue;   // another account's share on this phone: leave it alone
+          try { await fb.endShare(p.id); dropPending(p.id); } catch (e) { if (e && e.code === 'permission-denied' && p.uid && p.uid === user.uid) dropPending(p.id); }
+        }
+      } catch { /* offline or not loaded yet: try again later */ }
+      return readPending().length;
+    })().finally(() => { flushing = null; });
+    return flushing;
+  }
 
   /* ---------- the sharer's page ---------- */
   async function show(v) {
@@ -72,7 +129,7 @@ export function initLive(ctx) {
     // UC-10 2.1: not signed in → sign in first; not verified → verify first
     if (!user) { v.replaceChildren(head, card(note(T().needSignIn), btn('btn solid', T().signIn, 'user', (e) => ctx.signIn(e.currentTarget)))); return; }
     if (!(await fb.isVerified())) { v.replaceChildren(head, card(note(T().needVerify))); return; }
-    if (!share) { const s = saved(); if (s) share = { id: s.id, expiresAt: s.expiresAt, resumed: true }; }
+    if (!share) { const s = saved(); if (s) share = fromSaved(s); }
     if (share) { if (share.resumed && watchId == null) startWatch(); paintActive(head); return; }
     paintStart(head);
   }
@@ -120,10 +177,11 @@ export function initLive(ctx) {
       const fix = await new Promise((done) => getFix((pos) => done({ pos }), (err) => done({ err })));   // UC-10 5.2
       if (!fix.pos) return { ok: false, reason: fix.err && fix.err.code === 1 ? 'denied' : 'nofix' };
       const pos = fix.pos, id = tr.newShareId();
+      let uid = ''; try { uid = (await fb.currentUser())?.uid || ''; } catch { uid = ''; }
       try { await fb.startShare(id, mins, tr.pointFrom(pos.coords, battery?.level), commute, skew); }
       catch (e) { return { ok: false, reason: 'failed', error: e }; }
-      share = { id, expiresAt: Date.now() + mins * 60000 };
-      try { store.set(KEY, JSON.stringify({ id, expiresAt: share.expiresAt })); } catch { /* the share still runs */ }
+      share = { id, uid, expiresAt: Date.now() + mins * 60000 };
+      try { store.set(KEY, JSON.stringify({ id, uid, expiresAt: share.expiresAt })); } catch { /* the share still runs */ }
       last = pos.coords; fixInfo = { accuracy: pos.coords.accuracy, at: Date.now() }; lastSent = Date.now(); denied = 0;
       startWatch();
       announce();
@@ -154,7 +212,7 @@ export function initLive(ctx) {
     try { user = await fb.currentUser(); verified = !!user && await fb.isVerified(); } catch { return { ok: false, reason: 'offline' }; }
     if (!user) return { ok: false, reason: 'signin' };
     if (!verified) return { ok: false, reason: 'verify' };
-    if (!share) { const s = saved(); if (s) { share = { id: s.id, expiresAt: s.expiresAt, resumed: true }; startWatch(); announce(); return { ok: true, id: s.id, link: linkOf(s.id), reused: true }; } }
+    if (!share) { const s = saved(); if (s) { share = fromSaved(s); startWatch(); announce(); return { ok: true, id: s.id, link: linkOf(s.id), reused: true }; } }
     const r = await beginShare({ commute: {}, mins: 60 });
     if (r.ok) return { ok: true, id: r.id, link: linkOf(r.id) };
     const lim = r.reason === 'failed' && r.error && ['limit-wait', 'limit-day'].includes(r.error.code) ? r.error.code : r.reason;   // the rules allow one share a minute, 20 a day
@@ -214,20 +272,29 @@ export function initLive(ctx) {
     clearInterval(sendTimer); clearTimeout(endTimer); sendTimer = endTimer = null;
     removeEventListener('beforeunload', warnLeave);
   }
+  // Ending a share. The id goes on the "waiting for deletion" list BEFORE anything else and leaves it only when the server
+  // confirms the delete (F1). So a phone that is offline, or closed right now, still knows what to delete next time.
+  // Resolves true only if the server really deleted it.
   async function finish(reached, problem = false, byPerson = false) {
-    const id = share?.id; stopWatch(); share = null;
+    const cur = share, id = cur?.id; stopWatch(); share = null;
     let deleted = !id;
-    try { localStorage.removeItem(KEY); if (reached) clearArrive(); else if (!byPerson) store.set(ARRIVE, String(Date.now())); } catch { /* fine */ }
-    if (id) { try { await (await load())[0].endShare(id); deleted = true; } catch { /* the rules let it expire anyway */ } }
+    const kept = id ? addPending(id, cur.uid, cur.expiresAt) : true;   // false = the phone could not save it (storage full)
+    const forget = () => { try { localStorage.removeItem(KEY); store.set(KEY, ''); } catch { /* fine */ } };
+    if (kept) forget();   // the saved share is cleared only once the waiting list holds the id; otherwise it stays as the record
+    try { if (reached) clearArrive(); else if (!byPerson) store.set(ARRIVE, String(Date.now())); } catch { /* fine */ }
+    if (id) { try { await (await load())[0].endShare(id); dropPending(id); deleted = true; forget(); } catch { /* kept: tried again when online and on the next visit */ } }
+    if (id && !deleted && !kept) share = { ...cur, resumed: true };   // nothing can be retried: keep it visible so it can be stopped again
     announce();
     if (byPerson) return deleted;   // the SOS page tells the person itself
-    if (!view?.isConnected) { ctx.toast(reached ? T().endedReached : problem ? T().endedProblem : T().endedTime); return; }
+    const said = !deleted ? (kept ? T().endedPending : T().endedNotSaved) : reached ? T().endedReached : problem ? T().endedProblem : T().endedTime;   // never "deleted" when it is not confirmed
+    if (!view?.isConnected) { ctx.toast(said); return deleted; }
     const h = el('h1', 'page-title', T().title); h.id = 'liveTitle'; h.tabIndex = -1;
-    const kids = [card(h, el('p', 'muted', reached ? T().endedReached : problem ? T().endedProblem : T().endedTime))];
+    const kids = [card(h, el('p', 'muted', said))];
     if (reached) kids.push(card(el('h2', null, T().tellReached), pills(...sendButtons(T().reachedText))));
     if (!reached) kids.push(arrivalCard());
     kids.push(pills(btn('btn solid', T().again, 'locate', () => show(view))));
     view.replaceChildren(...kids.filter(Boolean));
+    return deleted;
   }
   // the link: SMS to the saved family numbers (or any number), WhatsApp, the share sheet, copy
   function sendButtons(text) {
@@ -403,8 +470,23 @@ export function initLive(ctx) {
   }
   function closeTrack() { if (trackUnsub) trackUnsub(); trackUnsub = null; clearInterval(tickTimer); if (map) { map.remove(); map = null; marker = null; pinLayer = null; routeLayer = null; meMarker = null; } aroundKey = ''; aroundItems = []; routeNote = ''; lastS = null; }
 
+  // On every page load (F1, F2). Nothing here reads the GPS or sends a position.
+  // 1) A share still running when the page was closed or reloaded is picked up again, only so it can be seen and stopped
+  //    (the SOS page shows it as "not updating" with a Stop button). It is NOT ended: the person never asked for that.
+  // 2) A share whose time already ran out without a clean end goes on the waiting list, to be deleted from the server.
+  // 3) Deletions that were never confirmed are tried again now, and again whenever the phone comes back online.
+  function recover() {
+    const x = savedRaw();
+    if (x && x.expiresAt > Date.now()) share = fromSaved(x);
+    else if (x && addPending(x.id, x.uid, x.expiresAt)) { try { localStorage.removeItem(KEY); store.set(KEY, ''); } catch { /* fine */ } }   // the saved record is dropped only once the waiting list holds the id
+    flushPending();
+    addEventListener('online', () => { flushPending(); });
+  }
+  recover();
+
   return {
     show, track, close: closeTrack,
+    flushPending, pendingCount: () => readPending().length,
     startSos, stopSos, sosState,
     // from a ride (সেবা ডাকুন): open #/live with the vehicle and destination ready; the person taps Start
     shareRide(commute) { pendingCommute = commute; minutes = 60; ctx.go('live'); },

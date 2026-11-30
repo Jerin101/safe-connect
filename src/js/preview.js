@@ -36,6 +36,7 @@ const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 let lang = store.get('sc-lang') || 'bn';
 let data = null, locations = null, upazilaCentres = [], current = null, areaIndex = [];
+let dataFailed = false;   // the data files could not be loaded (the SOS page then uses the saved copy)
 let near = null;          // categories near the person (js/near.js), created by makeNear() at start-up
 let helpMapInstance = null, helpMapPosition = null, areaMapPosition = null;
 let dakun = null;         // সেবা ডাকুন (js/dakun.js, R3), created by makeNear() too
@@ -1105,6 +1106,7 @@ function makeNear() {
     el, digits, go, near, pickArea, lang: () => lang,
     texts: () => LANG[lang].page.emergency,
     national: () => data?.national || null,
+    dataState: () => (data ? 'ok' : dataFailed ? 'failed' : 'loading'),
     situation: () => sos.situation,
     remembers, fill, fmtDate,
     sendHelp: () => $('bipodBtn').click(),
@@ -2124,7 +2126,9 @@ try {
   if (!$('sos').hidden) showEmergency();   // the helplines need the data
   autoLoc.resume();                     // only when the person turned it on and the browser allows it
 } catch (err) {
+  dataFailed = true;
   msg(`${err.message}. Please reload the page.`);
+  if (!$('sos').hidden) showEmergency();
 }
 if (isPlace()) route();
 

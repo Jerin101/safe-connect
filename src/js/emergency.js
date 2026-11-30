@@ -28,6 +28,8 @@ export function initEmergency(ctx) {
   const T = () => ctx.texts();
   const num = (s) => ctx.digits(s);
   let areaRun = 0;
+  let packCache = null;   // the saved offline copy (js/offlinepack.js), read only when the data files are not there
+  const nat = () => ctx.national() || (packCache && packCache.national) || null;
 
   function call999(box) {
     const a = el('a', 'sos-call'); a.href = 'tel:999';
@@ -38,7 +40,7 @@ export function initEmergency(ctx) {
     // The page cannot know whether the call connected, so the person tells us; the next steps are guided, never automatic.
     a.addEventListener('click', () => { ask.hidden = false; escalate(ask, 'ask'); });
     // the official source of the 999 record (it is no longer repeated as a row in the helpline list below)
-    const rec = (ctx.national() || []).find((r) => r.phones && r.phones.includes('999'));
+    const rec = (nat() || []).find((r) => r.phones && r.phones.includes('999'));
     const src = rec && /^https:\/\//.test(rec.source_url || '') ? el('a', 'linkbtn sos-call-src', T().source) : null;
     if (src) { src.href = rec.source_url; src.target = '_blank'; src.rel = 'noopener noreferrer'; }
     box.replaceChildren(a, ask, ...(src ? [src] : []));
@@ -56,7 +58,7 @@ export function initEmergency(ctx) {
       const li = (txt, node) => { const x = el('li'); x.append(node || txt); ol.append(x); return x; };
       const again = el('a', 'btn red', E.s1); again.href = 'tel:999'; li('', again);
       const sit = ctx.situation && ctx.situation();
-      const hl = sit && SIT_LINE[sit] && (ctx.national() || []).find((r) => r.id === SIT_LINE[sit]);
+      const hl = sit && SIT_LINE[sit] && (nat() || []).find((r) => r.id === SIT_LINE[sit]);
       if (hl && hl.phones && hl.phones.length) { const c = el('a', 'btn', `${E.s2}: ${num(hl.phones[0])}`); c.href = `tel:${hl.phones[0]}`; li('', c); }
       const pol = el('button', 'btn', E.s3); pol.type = 'button'; pol.addEventListener('click', () => ctx.go('c/police')); li('', pol);
       const sms = el('button', 'btn', E.s4); sms.type = 'button'; sms.addEventListener('click', () => ctx.go('send')); li('', sms);
@@ -74,7 +76,7 @@ export function initEmergency(ctx) {
     const ol = el('ol', 'sos-steps');
     for (const x of s.do) ol.append(el('li', null, x));
     const near = el('div', 'pills');
-    const line = SIT_LINE[sit] && (ctx.national() || []).find((r) => r.id === SIT_LINE[sit]);
+    const line = SIT_LINE[sit] && (nat() || []).find((r) => r.id === SIT_LINE[sit]);
     if (line && line.phones && line.phones.length) {
       const c = el('a', 'btn red', `${ctx.lang() === 'en' ? line.name_en || line.name_bn : line.name_bn} ${num(line.phones[0])}`); c.href = `tel:${line.phones[0]}`; c.prepend(icon('phone', { size: 'sm' }));
       near.append(c);
@@ -96,7 +98,7 @@ export function initEmergency(ctx) {
   function quick(box) {
     const h = el('h2', null, T().quick.title); h.id = 'sosQuickTitle';
     const grid = ctx.near.tiles(QUICK);
-    const w = (ctx.national() || []).find((r) => r.id === WOMEN_LINE);
+    const w = (nat() || []).find((r) => r.id === WOMEN_LINE);
     if (w && w.phones && w.phones.length) {
       const a = el('a', 'cat-tile'); a.href = `tel:${w.phones[0]}`; a.dataset.cat = 'women';
       const sq = el('span', 'cat-ic'); sq.append(icon('phone'));
@@ -112,6 +114,18 @@ export function initEmergency(ctx) {
     const a = await ctx.near.area();
     if (run !== areaRun) return;
     const h = el('h2', null, T().areaTitle); h.id = 'sosAreaTitle';
+    if (!a && !ctx.national()) {
+      // The data files are not here (still loading, or they failed). Never say "choose an area" for that.
+      let pack = packCache; if (!pack) { try { pack = await loadPack(); } catch { pack = null; } }
+      if (run !== areaRun) return;
+      const recs = pack && pack.area ? pack.area.records.filter((r) => r.phones && r.phones.length && r.phones[0] !== '999') : [];
+      if (recs.length) {
+        const list = el('div', 'rows'); for (const r of recs) list.append(callRow(r));
+        box.replaceChildren(h, el('p', 'muted', pack.area.label), el('p', 'small muted', ctx.fill(T().pack.copy, { date: ctx.fmtDate(pack.savedAt) })), list);
+      } else if (ctx.dataState && ctx.dataState() === 'failed') box.replaceChildren(h, el('p', 'muted', T().noData));
+      else box.replaceChildren(h, el('div', 'skeleton'));
+      return;
+    }
     if (!a) {
       const b = el('button', 'btn', T().chooseArea); b.type = 'button'; b.prepend(icon('pin', { size: 'sm' }));
       b.addEventListener('click', () => ctx.pickArea());
@@ -120,6 +134,7 @@ export function initEmergency(ctx) {
     }
     const rows = (ctx.officialRows(a) || []).filter((r) => !r.querySelector('a[href="tel:999"]'));   // 999 is the one big button on top
     if (rows && rows.length) {
+      for (const x of rows) for (const alt of x.querySelectorAll('.vfy.bad > small')) alt.remove();   // the "call 999" line of an expired card: 999 is the one big button on top
       const list = el('div', 'first'); list.append(...rows);
       box.replaceChildren(h, el('p', 'muted', ctx.near.label(a)), list);
       return;
@@ -129,7 +144,20 @@ export function initEmergency(ctx) {
     await ctx.near.homeNums(inner, a, { titleId: 'sosAreaNumsTitle', title: false, call: false });
   }
 
-  // the 19 national helplines, grouped by need, each with its call button and source
+  // one number: name, call button, source link
+  function callRow(r) {
+    const row = el('div', 'r near-row');
+    const sq = el('span', 'cat-ic sm'); sq.append(icon(['emergency', 'fire'].includes(r.category) ? 'alert' : r.category === 'health' ? 'health' : 'phone', { size: 'sm' }));
+    const b = el('div'); b.append(el('div', 't', ctx.lang() === 'en' ? r.name_en || r.name_bn : r.name_bn || r.name_en));
+    const acts = el('div', 'acts');
+    const c = el('a', r.category === 'emergency' ? 'btn red' : 'btn', num(r.phones[0])); c.href = `tel:${r.phones[0]}`; c.prepend(icon('phone', { size: 'sm' }));
+    acts.append(c);
+    if (/^https:\/\//.test(r.source_url || '')) { const s = el('a', 'btn ghost', T().source); s.href = r.source_url; s.target = '_blank'; s.rel = 'noopener noreferrer'; acts.append(s); }
+    row.append(sq, b, acts);
+    return row;
+  }
+
+  // the national helplines, grouped by need, each with its call button and source
   function helplines(box, list = ctx.national(), note = '') {
     const all = list;
     const h = el('h2', null, T().linesTitle); h.id = 'sosLinesTitle';
@@ -142,16 +170,7 @@ export function initEmergency(ctx) {
       if (!rs.length) continue;
       kids.push(el('h3', null, T().groups[key]));
       const rows = el('div', 'rows');
-      for (const r of rs) {
-        const row = el('div', 'r near-row');
-        const sq = el('span', 'cat-ic sm'); sq.append(icon(['emergency', 'fire'].includes(r.category) ? 'alert' : r.category === 'health' ? 'health' : 'phone', { size: 'sm' }));
-        const b = el('div'); b.append(el('div', 't', ctx.lang() === 'en' ? r.name_en || r.name_bn : r.name_bn || r.name_en));
-        const acts = el('div', 'acts');
-        const c = el('a', r.category === 'emergency' ? 'btn red' : 'btn', num(r.phones[0])); c.href = `tel:${r.phones[0]}`; c.prepend(icon('phone', { size: 'sm' }));
-        acts.append(c);
-        if (/^https:\/\//.test(r.source_url || '')) { const s = el('a', 'btn ghost', T().source); s.href = r.source_url; s.target = '_blank'; s.rel = 'noopener noreferrer'; acts.append(s); }
-        row.append(sq, b, acts); rows.append(row);
-      }
+      for (const r of rs) rows.append(callRow(r));
       kids.push(rows);
       if (key === 'disaster') {   // cyclone / flood: the shelters are on the map, not in a list of numbers
         const sh = el('button', 'btn', T().disaster.shelters); sh.type = 'button'; sh.prepend(icon('pin', { size: 'sm' })); sh.addEventListener('click', () => ctx.go('c/shelter'));
@@ -189,7 +208,9 @@ export function initEmergency(ctx) {
   // (the text above the button says what is shared, with whom and for how long). It reuses the Live location page's share, so the
   // family sees the same map. "On" is shown only while a share really exists on this phone (ctx.liveShare.state), and a failure
   // is shown as a failure. The SMS is never sent from here: the link only goes into the message the person sends themselves.
-  let liveTimer = null, repaintLive = null;
+  let liveTimer = null, repaintLive = null, revealedFor = '';
+  const revealTools = (box) => { const d = box.closest('details'); if (d) d.open = true; };
+  const toolsBadge = (on, text) => { const s = document.getElementById('toolsState'); if (s) { s.textContent = on ? text : ''; s.hidden = !on; } };   // only "on": never the link
   addEventListener('sc-live', () => { if (repaintLive) repaintLive(); });   // one listener for the page's whole life
   function liveShare(box) {
     const api = ctx.liveShare, L = () => T().sosLive;
@@ -201,6 +222,8 @@ export function initEmergency(ctx) {
     function paint() {
       clearInterval(liveTimer); liveTimer = null;
       const X = L(), st = api.state();
+      toolsBadge(st.active, X.on);
+      if (st.active && st.id !== revealedFor) { revealedFor = st.id; revealTools(box); }   // once per share, so a person who folds it again is left alone
       const h = el('h2', null, X.title); h.id = 'sosLiveTitle';
       const status = el('p', 'small', note); status.setAttribute('role', 'status');
       if (st.active) {
@@ -214,7 +237,7 @@ export function initEmergency(ctx) {
         stop.addEventListener('click', async () => {
           busy = true; paint();
           let deleted = false; try { deleted = await api.stop(); } catch { deleted = false; }
-          busy = false; say(deleted ? X.stopped : X.stoppedLocal); paint();
+          busy = false; say(deleted ? X.stopped : X.stoppedLocal); if (!deleted) revealTools(box); paint();
         });
         row.append(cp, stop); kids.push(row, status);
         box.replaceChildren(...kids);
@@ -227,7 +250,7 @@ export function initEmergency(ctx) {
         busy = true; failed = ''; say(X.finding); paint();
         let r; try { r = await api.start(); } catch { r = { ok: false, reason: 'failed' }; }
         busy = false;
-        if (r.ok) { say(''); } else { failed = r.reason; say(X.err[r.reason] || X.err.failed); }
+        if (r.ok) { say(''); } else { failed = r.reason; say(X.err[r.reason] || X.err.failed); revealTools(box); }
         paint();
       });
       const kids = [h, el('p', 'muted', X.intro), start];
@@ -302,6 +325,7 @@ export function initEmergency(ctx) {
       if (extrasBox) extras(extrasBox);
       if (liveBox) liveShare(liveBox);
       if (readyBox) readiness(readyBox).catch(() => {});
+      if (!ctx.national() && !packCache) loadPack().then((p) => { if (p && !ctx.national() && call.isConnected) { packCache = p; call999(call); if (quickBox) quick(quickBox); } }).catch(() => {});
       call999(call); steps(stepsBox, sit); if (quickBox) quick(quickBox); area(areaBox); helplines(lines);
       const note = lines.nextElementSibling && lines.nextElementSibling.id === 'sosPack' ? lines.nextElementSibling : null;
       if (note) keepPack(lines, note).catch(() => {});
