@@ -1,7 +1,7 @@
 // SafeConnect offline app (P34). After one visit with internet, the site opens with no internet.
 // Change VERSION whenever a file in FILES changes in a way that must reach every phone at once
 // (new data, a new page or script): the old cache is then deleted and everything is saved again.
-const VERSION = 'v90-2026-11-30';
+const VERSION = 'v91-2026-11-30';
 const CACHE = `safeconnect-${VERSION}`;
 
 // Every page, script, data file, font and icon the site needs (paths relative to this file).
@@ -26,7 +26,7 @@ const FILES = [
   'js/provide.js',           // সেবা দিন (R4)
   'js/driveralert.js',
   'js/driverwatch.js',         // new-call sound, vibration and message for an online driver (#365)
-  'js/soscats.js', 'js/sosack.js', 'js/sosqueue.js', 'js/emergency.js',         // জরুরি সাহায্য (R5)
+  'js/soscats.js', 'js/sosack.js', 'js/sosqueue.js', 'js/verification.js', 'js/emergency.js',         // জরুরি সাহায্য (R5)
   'js/live.js',              // লাইভ লোকেশন শেয়ার + family view (SRS PR-2)
   'js/track.js',
   'js/category-words.js',   // everyday-word search, offline (SRS FR03)

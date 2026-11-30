@@ -3,7 +3,7 @@
 // through tools/ and a pull request (CLAUDE.md rule 1).
 // The top part has no browser code, so tests/rules/firestore.rules.test.mjs can check the exact documents.
 import { enqueue, flushQueue } from './reportqueue.js';
-export const PROBLEMS = ['off', 'other_person', 'changed', 'other'];
+export const PROBLEMS = ['off', 'other_person', 'changed', 'wrong_location', 'closed', 'other'];   // wrong_location and closed: P3. A report never marks anything verified.
 export const MISSING = 'missing_place';   // "জায়গাটা যোগ করতে বলুন" (#159)
 export const STATUSES = ['open', 'review', 'fixed', 'same'];
 export const REPORT_DISTRICTS = ['noakhali', 'coxsbazar'];   // districts with official numbers (pilot)

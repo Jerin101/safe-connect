@@ -330,6 +330,8 @@ describe('report form and lists (issue #79)', () => {
     await assertFails(send({ ...written(KARIM), phone: '01712345678' }));
     await assertFails(send({ ...written(KARIM), address: 'house 1' }));
     await assertFails(send({ ...written(KARIM), problem: 'missing' }));
+    await assertFails(send({ ...written(KARIM), problem: 'verified' }));   // a report can never say "verified" (P3)
+    await assertFails(send({ ...written(KARIM), verified: true }));
     await assertFails(send({ ...written(KARIM), district: 'Dhaka 1' }));
     await assertFails(send({ ...written(KARIM), createdAt: new Date() }));
     await assertFails(send({ ...written(KARIM), recordId: 7 }));
