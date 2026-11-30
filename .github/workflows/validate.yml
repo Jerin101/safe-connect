@@ -36,6 +36,8 @@ jobs:
         run: node --test tests/driveralert-test.mjs
       - name: SOS live sharing, live link in the SOS message, Live page regression (Phase 1)
         run: node --test tests/sos-live-test.mjs
+      - name: My activity list, honest statuses (#372)
+        run: node --test tests/activity-test.mjs
       - name: GPS -> upazila shapes test
         run: node --test tests/locations/upazila-shapes-test.mjs
       - name: GPS best-fix acquisition tests

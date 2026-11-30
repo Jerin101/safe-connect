@@ -2133,6 +2133,7 @@ const auth = initAuth({
   $, el, store, fill, digits, lang: () => lang, texts: () => LANG[lang], showView, goHome, openSos, locate, go,
   accountChanged: (on) => { acctOn = on; renderNav(); },
   toast: showToast,
+  liveState: () => live.sosState(),     // "My activity" (#372): a live share only while one really exists on this phone
   people: { get: getPeople, set: setPeople, norm: normPhone, changed: () => { renderHomeSos(); if (!$('sos').hidden) { renderPeople(); renderSend(); } } },
   placeName: (p) => (data && data.docs[p.district] ? { title: placeTitle(p), sub: placeSub(p) } : null),
   autoSwitch,                           // Settings shows the same auto-location switch as home (#105)
