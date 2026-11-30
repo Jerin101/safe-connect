@@ -52,7 +52,7 @@ async function open(lang = 'en', viewport = { width: 1100, height: 900 }) {
   await page.waitForSelector('#sosCats .sos-cat');
   return { ctx, page };
 }
-const tels = (page) => page.$$eval('#sosCat a[href^="tel:"]', (as) => as.map((a) => a.getAttribute('href').slice(4)));
+const tels = async (page) => { await page.waitForSelector('#sosCat a[href^="tel:"]', { timeout: 20000 }); return page.$$eval('#sosCat a[href^="tel:"]', (as) => as.map((a) => a.getAttribute('href').slice(4))); };
 const shot = (page, name, full = false) => (shots ? page.screenshot({ path: path.join(shots, name), fullPage: full }) : null);
 
 await test('list: six kinds, 999 call, kind view hidden', async () => {
