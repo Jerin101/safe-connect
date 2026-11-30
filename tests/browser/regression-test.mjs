@@ -184,6 +184,59 @@ await test('SOS acknowledgement: an unknown or expired confirm link says so and 
   await ctx.close();
 });
 
+const rec = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('sc-sosack') || 'null'));
+await test('P4 offline queue: made offline it is kept (not "saved"), survives a reload, keeps its id and time, and the SMS gets the link', async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(async () => (await caches.keys()).length > 0, null, { timeout: 30000 }).catch(() => {});
+  await page.evaluate(() => { document.getElementById('toolsBox').open = true; });
+  await ctx.setOffline(true);
+  const before = Date.now();
+  await page.getByRole('button', { name: /Ask family to confirm/ }).click();
+  await page.locator('#sosAck').getByText(/Kept on this phone since/).waitFor({ timeout: 10000 });
+  const r1 = await rec(page);
+  assert.equal(r1.state, 'queued');
+  assert.ok(r1.queuedAt >= before - 1000 && r1.queuedAt <= Date.now());
+  assert.ok(!/Saved on the server/.test(await page.locator('#sosAck').innerText()), 'never claims it is on the server');
+  assert.ok((await page.inputValue('#sosMsg')).includes(`#/ack/${r1.id}`), 'the message has the link');
+  assert.ok(!JSON.stringify(r1).match(/lat|lon|phone|name/i), 'no location, phone or name stored');
+  await page.reload();
+  await page.evaluate(() => { document.getElementById('toolsBox').open = true; });
+  await page.locator('#sosAck').getByText(/Kept on this phone since/).waitFor({ timeout: 10000 });
+  const r2 = await rec(page);
+  assert.equal(r2.id, r1.id); assert.equal(r2.queuedAt, r1.queuedAt);
+  assert.ok(await page.locator('a.sos-call[href="tel:999"]').isVisible());
+  await ctx.close();
+});
+await test('P4 offline queue: back online but signed out, it is NOT lost: it asks you to sign in and keeps the same id; Discard is explicit', async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => { document.getElementById('toolsBox').open = true; });
+  await ctx.setOffline(true);
+  await page.getByRole('button', { name: /Ask family to confirm/ }).click();
+  await page.locator('#sosAck').getByText(/Kept on this phone since/).waitFor({ timeout: 10000 });
+  const id = (await rec(page)).id;
+  await ctx.setOffline(false);
+  await page.evaluate(() => window.dispatchEvent(new Event('online')));
+  await page.locator('#sosAck').getByText(/Needs you: sign in/).waitFor({ timeout: 30000 });
+  const r = await rec(page);
+  assert.equal(r.id, id); assert.equal(r.state, 'attention');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await page.locator('#sosAck').getByText(/Discarded. Nothing was sent/).waitFor({ timeout: 5000 });
+  assert.equal(await rec(page), null);
+  await ctx.close();
+});
+await test('P4 offline queue: a damaged saved record is shown as damaged and kept until the person discards it', async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => { localStorage.setItem('sc-sosack', '{broken'); document.getElementById('toolsBox').open = true; });
+  await page.reload();
+  await page.evaluate(() => { document.getElementById('toolsBox').open = true; });
+  await page.locator('#sosAck').getByText(/damaged/).waitFor({ timeout: 10000 });
+  assert.equal(await page.evaluate(() => localStorage.getItem('sc-sosack')), '{broken');
+  await page.getByRole('button', { name: 'Discard' }).click();
+  await page.waitForFunction(() => localStorage.getItem('sc-sosack') === null, null, { timeout: 5000 }).catch(() => {});
+  assert.equal(await page.evaluate(() => localStorage.getItem('sc-sosack')), null);
+  await ctx.close();
+});
 await test('PWA: service worker active; every file in its list is in the cache; cache name has the version', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => navigator.serviceWorker.ready);
