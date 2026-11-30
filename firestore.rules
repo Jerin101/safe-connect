@@ -169,7 +169,9 @@ service cloud.firestore {
           || (incoming().action == 'ROLE_CHANGED' && incoming().entity == 'users')
           || (incoming().action == 'PROVIDER_APPROVED' && incoming().entity == 'providers')
           || (incoming().action == 'PROVIDER_REJECTED' && incoming().entity == 'providers')
-          || (incoming().action == 'RATES_CHANGED' && incoming().entity == 'fare_rates'))
+          || (incoming().action == 'RATES_CHANGED' && incoming().entity == 'fare_rates')
+          || (incoming().action == 'VOLUNTEER_APPROVED' && incoming().entity == 'volunteerApplications')
+          || (incoming().action == 'VOLUNTEER_REJECTED' && incoming().entity == 'volunteerApplications'))
         && incoming().entityId is string
         && incoming().entityId.matches('^[A-Za-z0-9_-]{1,128}$')
         && incoming().at == request.time
@@ -527,6 +529,28 @@ service cloud.firestore {
         && getAfter(sosEvent(incoming().lastEvent)).data.uid == uid
         && (resource == null || request.time >= resource.data.lastAt + duration.value(60, 's'));
       allow delete: if false;
+    }
+
+    // ---------- volunteer application (issue #376): the application only, no tasks ----------
+    // volunteerApplications/{uid}: one per person. Only that person and admins read it. No phone number, no home address:
+    // a district, an upazila name and a short note; the contact is the account's e-mail. The person may withdraw while it is
+    // pending. An admin may mark it approved or rejected (once, with an audit entry). Approving does NOT change the role:
+    // that stays a separate, audited step in "Users and roles".
+    match /volunteerApplications/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow create: if isMe(uid) && verified()
+        && incoming().keys().hasOnly(['district', 'upazila', 'note', 'consent', 'status', 'createdAt', 'updatedAt'])
+        && incoming().district is string && incoming().district.matches('^[a-z]{3,30}$')
+        && placeText(incoming().upazila, 2, 60)
+        && shortText(incoming().get('note', ''), 300) && noPhone(incoming().get('note', ''))
+        && incoming().consent == true && incoming().status == 'pending'
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && uid != request.auth.uid
+        && resource.data.status == 'pending'
+        && changed().hasOnly(['status', 'updatedAt', 'lastAuditId']) && now('updatedAt')
+        && ((incoming().status == 'approved' && audited('volunteerApplications', uid, 'VOLUNTEER_APPROVED'))
+          || (incoming().status == 'rejected' && audited('volunteerApplications', uid, 'VOLUNTEER_REJECTED')));
+      allow delete: if isMe(uid) && resource.data.status in ['pending', 'rejected'];
     }
 
     // Everything else is closed (volunteer collections open in P38).

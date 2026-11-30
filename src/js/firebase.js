@@ -463,6 +463,32 @@ export const watchShare = (id, cb, onErr) => onSnapshot(doc(db, 'live_shares', i
   const x = d.data();
   cb({ id: d.id, ...x, startedAt: millis(x.startedAt), updatedAt: millis(x.updatedAt), expiresAt: millis(x.expiresAt) });
 }, (e) => (e && e.code === 'permission-denied' ? cb(null) : onErr && onErr(e)));
+// ---------- volunteer application (issue #376): the application only, no tasks. firestore.rules: volunteerApplications ----------
+const asApp = (d) => { const x = d.data(); return { id: d.id, district: x.district || '', upazila: x.upazila || '', note: x.note || '', status: x.status || 'pending', createdAt: millis(x.createdAt) }; };
+export async function myVolunteerApp() {
+  const snap = await getDoc(doc(db, 'volunteerApplications', me().uid));
+  return snap.exists() ? asApp(snap) : null;
+}
+export const applyVolunteer = ({ district, upazila, note }) => setDoc(doc(db, 'volunteerApplications', me().uid),
+  { district, upazila, ...(note ? { note } : {}), consent: true, status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+export const withdrawVolunteerApp = () => deleteDoc(doc(db, 'volunteerApplications', me().uid));
+// Admins: the waiting applications (50 at most) with the applicant's name and e-mail from users/{uid}.
+export async function pendingVolunteerApps() {
+  const snap = await getDocs(query(collection(db, 'volunteerApplications'), where('status', '==', 'pending'), limit(50)));
+  return Promise.all(snap.docs.map(async (d) => {
+    let u = {}; try { const x = await getDoc(doc(db, 'users', d.id)); u = x.exists() ? x.data() : {}; } catch { /* the row still shows */ }
+    return { ...asApp(d), name: u.name || '', email: u.email || '' };
+  }));
+}
+// Approve or reject: the audit entry and the status change are one batch. The role is NOT changed here.
+export async function reviewVolunteerApp(uid, status) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: status === 'approved' ? 'VOLUNTEER_APPROVED' : 'VOLUNTEER_REJECTED', entity: 'volunteerApplications',
+    entityId: uid, meta: { from: 'pending', to: status }, at: serverTimestamp() });
+  batch.update(doc(db, 'volunteerApplications', uid), { status, updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+
 // Admins: delete shares whose time is over (the rules let an admin list and delete only expired ones).
 export async function cleanExpiredShares() {
   const snap = await getDocs(query(collection(db, 'live_shares'), where('expiresAt', '<', new Date()), limit(100)));

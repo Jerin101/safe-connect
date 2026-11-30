@@ -21,7 +21,7 @@ const FILES = [
   'js/unioncentre.js',         // M1.2: nearest union centre (never an exact union)
   'js/whereami.js',            // M1.2: the "where the map puts you" card on the area page
   'js/locate.js',              // M1.3: the five location rules on the official boundaries
-  'js/routemap.js', 'js/verify.js', 'js/netstatus.js', 'js/offlinepack.js', 'js/reportqueue.js', 'js/activity.js', 'js/jobhistory.js', 'js/admincenter.js', 'js/adminrides.js', 'js/speak.js', 'js/siren.js',          // directions inside the site: road route and live route map (#309)
+  'js/routemap.js', 'js/verify.js', 'js/netstatus.js', 'js/offlinepack.js', 'js/reportqueue.js', 'js/activity.js', 'js/jobhistory.js', 'js/admincenter.js', 'js/adminrides.js', 'js/volunteer.js', 'js/speak.js', 'js/siren.js',          // directions inside the site: road route and live route map (#309)
   'js/dakun.js',             // সেবা ডাকুন (R3)
   'js/provide.js',           // সেবা দিন (R4)
   'js/driveralert.js',

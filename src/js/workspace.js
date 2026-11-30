@@ -11,6 +11,7 @@ import { STATUSES, REPORT_DISTRICTS, auditFields } from './reports.js';
 import { buildActivity, countOpen } from './activity.js';
 import { listQueue } from './reportqueue.js';
 // Admin parts (P44, issue #65): dashboard cards, users and roles, audit log. Only for admins (the rules check again).
+import { initVolunteer, volunteerCard, volunteersSection, resetVolunteer, loadMyApp } from './volunteer.js';   // volunteer application (#376)
 import { initAdminRides, ridesSection, resetAdminRides, loadCounts } from './adminrides.js';   // service requests and counts (#374)
 import { initAdmin, openAdmin, adminOnline, clearAdminMsg, resetAdmin, dashCards, usersSection, auditSection, ADMIN_ICON } from './admin.js';
 
@@ -34,6 +35,7 @@ const ICON = {
   users: ADMIN_ICON.users,
   audit: ADMIN_ICON.audit,
   rides: ADMIN_ICON.check,
+  volunteers: ADMIN_ICON.users,
 };
 
 let ctx = null;        // helpers from auth.js / preview.js
@@ -61,7 +63,7 @@ const online = () => navigator.onLine;
 const visible = () => acct && !$('ws').hidden;
 export const syncOn = (store) => store.get(SYNC) === '1';
 const isAdmin = () => acct && acct.role === 'admin';
-const sections = () => (isAdmin() ? [...WORK, 'check', 'rides', 'users', 'audit', 'settings'] : [...WORK, 'settings']);
+const sections = () => (isAdmin() ? [...WORK, 'check', 'rides', 'volunteers', 'users', 'audit', 'settings'] : [...WORK, 'settings']);
 
 function icon(d) {
   const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -539,7 +541,7 @@ const SECTION = {
       stat('reports', mine ? ctx.digits(mine.length) : '—', reportsSub()));
     const admin = isAdmin() ? [dashCards(ICON.reports)] : [];
     return [strip, serviceStrip(), ...admin, stats, card(w.actTitle, activityRows(), reloadBtn('wsActReload', loadRides, ridesBusy)),
-      card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true)))];
+      card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true))), ...[volunteerCard()].filter(Boolean)];
   },
   family() {
     const w = W();
@@ -549,6 +551,7 @@ const SECTION = {
   reports() { return [card(W().nav.reports, mineRows(), reloadBtn('wsMineReload', loadMine, mineBusy))]; },
   check() { return [filters(), card(W().checkTitle, checkRows(), reloadBtn('wsAllReload', loadAll, allBusy))]; },
   rides() { return ridesSection(); },
+  volunteers() { return volunteersSection(); },
   users() { return usersSection(); },
   audit() { return auditSection(); },
   settings() {
@@ -589,6 +592,7 @@ export function initWorkspace(helpers) {
   $('wsOut').addEventListener('click', ctx.askSignOut);
   initAdmin({ ctx, acct: () => acct, render, visible, card, button, icon, select, note, stateNotes, reloadBtn, show, reports: () => all });
   initAdminRides({ ctx, acct: () => acct, render, visible, card, button, select, stateNotes, reloadBtn });
+  initVolunteer({ ctx, acct: () => acct, render, visible, card, button, stateNotes, reloadBtn });
   const onNet = () => {
     if (!visible()) return;
     render();
@@ -605,7 +609,7 @@ export function initWorkspace(helpers) {
       if (want) { section = want; want = null; }
       if (!sections().includes(section)) section = 'dash';
       render();
-      if (first) { resetAdmin(); resetAdminRides(); checkCloud(); loadMine(); loadRides(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
+      if (first) { resetAdmin(); resetAdminRides(); resetVolunteer(); checkCloud(); loadMine(); loadRides(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
     },
     // Open this section the next time the workspace opens (e.g. "My reports" after sending a report).
     want(key) { want = key; },
@@ -613,6 +617,6 @@ export function initWorkspace(helpers) {
     reportsChanged() { mine = null; if (visible()) loadMine(); },
     render() { if (acct) render(); },
     // Sign-out: nothing of this account stays in memory.
-    close() { acct = null; section = 'dash'; syncMsg = null; formErr = null; placeMsg = null; mine = null; rides = null; ridesErr = null; ridesAt = null; queue = []; all = null; choice = {}; rowMsg = null; resetAdmin(); resetAdminRides(); },
+    close() { acct = null; section = 'dash'; syncMsg = null; formErr = null; placeMsg = null; mine = null; rides = null; ridesErr = null; ridesAt = null; queue = []; all = null; choice = {}; rowMsg = null; resetAdmin(); resetAdminRides(); resetVolunteer(); },
   };
 }
