@@ -288,9 +288,6 @@
       <a class="btn violet sos-live" id="sosLiveLink" href="#/live"></a>
     </section>
     <!-- Phase 1: start live location sharing from the SOS page (only after a tap); filled by js/emergency.js -->
-    <section class="panel glass" id="sosLiveShare" aria-labelledby="sosLiveTitle" hidden></section>
-    <section class="panel glass" id="sosExtras" aria-label="Siren and silent SOS"></section>
-    <section class="panel glass" id="sosReady" aria-label="Emergency readiness"></section>
     <section class="panel glass" aria-labelledby="sitTitle">
       <h2 id="sitTitle"></h2>
       <div class="chips" id="situations"></div>
@@ -303,11 +300,10 @@
       <button class="btn violet locbtn" id="sosLocBtn" type="button" hidden></button>
       <button class="btn loc-approx" id="sosUseApproxBtn" type="button" hidden></button>
       <div class="demo" id="sosDemo" hidden><p id="sosDemoText"></p><div class="chips" id="sosDemoChips"></div></div>
+      <div class="say999"><h3 id="say999Title"></h3><p class="say" id="say999Text"></p></div>
     </section>
-    <section class="panel glass say999" aria-labelledby="say999Title">
-      <h2 id="say999Title"></h2>
-      <p class="say" id="say999Text"></p>
-    </section>
+    <!-- Quick help: nearby police/fire, hospital, pharmacy, shelter and the women and children line; built by js/emergency.js -->
+    <section class="panel glass" id="sosQuick" aria-labelledby="sosQuickTitle"></section>
     <section class="panel glass" aria-labelledby="sendTitle">
       <h2 id="sendTitle"></h2>
       <div id="sendList"></div>
@@ -316,12 +312,14 @@
       <p class="privacy" id="msgrHint" hidden></p>
       <p class="privacy" id="smsHint"></p>
     </section>
-    <section class="panel glass" aria-labelledby="msgTitle">
-      <label for="sosMsg"><h2 id="msgTitle"></h2></label>
-      <textarea id="sosMsg" rows="5"></textarea>
-      <p class="privacy" id="smsParts"></p>
-      <label class="check" id="smsEnBox" hidden><input type="checkbox" id="smsEn"><span id="smsEnLabel"></span></label>
-    </section>
+    <details class="cat" id="msgBox">
+      <summary><span id="msgTitle"></span></summary>
+      <div class="cat-body">
+        <textarea id="sosMsg" rows="5" aria-labelledby="msgTitle"></textarea>
+        <p class="privacy" id="smsParts"></p>
+        <label class="check" id="smsEnBox" hidden><input type="checkbox" id="smsEn"><span id="smsEnLabel"></span></label>
+      </div>
+    </details>
     <details class="cat" id="peopleBox">
       <summary><span id="peopleTitle"></span><span class="count" id="peopleCount"></span></summary>
       <div class="cat-body people-body">
@@ -338,9 +336,17 @@
         <p class="privacy" id="privacy"></p>
       </div>
     </details>
-    <!-- R5: this area's emergency numbers, then the national helplines by need -->
+    <!-- More safety tools: live location, siren and silent SOS, readiness check (all start only after a tap) -->
+    <details class="cat" id="toolsBox">
+      <summary><span id="toolsTitle"></span></summary>
+      <div class="cat-body tools-body">
+        <section class="panel glass" id="sosLiveShare" aria-labelledby="sosLiveTitle" hidden></section>
+        <section class="panel glass" id="sosExtras" aria-label="Siren and silent SOS"></section>
+        <section class="panel glass" id="sosReady" aria-label="Emergency readiness"></section>
+      </div>
+    </details>
+    <!-- R5: this area's emergency numbers, then the national helplines by need (disaster lines are one group in there) -->
     <section class="panel glass" id="sosArea" aria-labelledby="sosAreaTitle"></section>
-    <section class="panel glass" id="sosDisaster" aria-labelledby="sosDisasterTitle"></section>
     <section class="panel glass" id="sosLines" aria-labelledby="sosLinesTitle"></section>
     <section class="panel glass" id="sosPack" aria-live="polite"></section>
   </div>

@@ -1022,7 +1022,7 @@ function renderMyArea() {
 let toastTimer = 0;
 // জরুরি সাহায্য (R5): the big 999, "এখন যা করবেন", this area's numbers and the helplines by need
 let sosAreaName = '';     // the chosen area's name for the SMS when there is no location
-function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), area: $('sosArea'), lines: $('sosLines'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare') }); }
+function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), area: $('sosArea'), quick: $('sosQuick'), lines: $('sosLines'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare') }); }
 // The pilot place (district key, upazila) of an area from js/near.js, when we have official numbers for it; else null.
 function pilotPlace(a) {
   const key = String(a.district).toLowerCase().replace(/[^a-z]/g, '');
@@ -2010,7 +2010,7 @@ function setText() {
   $('sosBtnTitle').textContent = s.sosBtn;
   { const L = P().live; $('liveBtnTitle').textContent = L.homeBtn; $('liveBtnSub').textContent = L.homeSub; $('sosLiveLink').textContent = L.homeBtn; }
   $('sosBack').textContent = s.back; $('sosTitle').textContent = s.sosTitle;
-  $('sitTitle').textContent = s.sit; $('locTitle').textContent = s.loc; $('sendTitle').textContent = s.send; $('msgTitle').textContent = s.msgT;
+  $('sitTitle').textContent = s.sit; $('locTitle').textContent = s.loc; $('sendTitle').textContent = s.send; $('msgTitle').textContent = s.msgT; $('toolsTitle').textContent = P().emergency.tools;
   $('smsHint').textContent = s.smsHint; $('peopleTitle').textContent = s.people;
   $('lblName').textContent = s.name; $('lblRel').textContent = s.rel; $('lblPhone').textContent = s.phone; $('saveBtn').textContent = s.save;
   $('privacy').textContent = s.privacy;

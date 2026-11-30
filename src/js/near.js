@@ -302,9 +302,10 @@ export function initNear(ctx) {
     head.append(h, searchBox(), areaBar(a, () => ctx.rerender()));
     view.replaceChildren(head, tileGrid());
   }
-  function tileGrid() {
+  function tileGrid(ids) {   // ids: only these categories (the SOS page's quick help); none = all of them
     const grid = el('div', 'cat-grid');
     for (const c of CATS) {
+      if (ids && !ids.includes(c.id)) continue;
       const b = el('button', 'cat-tile'); b.type = 'button'; b.dataset.cat = c.id;
       const sq = el('span', 'cat-ic'); sq.append(icon(c.ic));
       b.append(sq, el('span', null, T().cats[c.id]));
@@ -644,11 +645,12 @@ export function initNear(ctx) {
   // Outside the pilot districts: 999 first, then the nearest police station, fire station and hospital on the map.
   // No phone number is shown for them, because none comes from an official source.
   // titleId: home and জরুরি সাহায্য both show it, so each has its own heading id; title: false when the page has one
-  async function homeNums(box, a, { titleId = 'homeNumsTitle', title = true } = {}) {
+  async function homeNums(box, a, { titleId = 'homeNumsTitle', title = true, call = true } = {}) {
     const H = T().home;
     const h = el('h2', null, H.numsTitle); h.id = titleId;
-    const call = el('a', 'btn red home-999', H.call999); call.href = 'tel:999'; call.prepend(icon('phone', { size: 'sm' }));
-    box.replaceChildren(...[title ? h : null, call, el('p', 'note', H.noOfficial)].filter(Boolean));
+    const callBtn = call ? el('a', 'btn red home-999', H.call999) : null;   // the SOS page has its own big 999 button
+    if (callBtn) { callBtn.href = 'tel:999'; callBtn.prepend(icon('phone', { size: 'sm' })); }
+    box.replaceChildren(...[title ? h : null, callBtn, el('p', 'note', H.noOfficial)].filter(Boolean));
     let all;
     try { all = await placesOf(a.district); } catch { box.append(el('p', 'note', T().loadFailed)); return; }
     if (!box.isConnected) return;
@@ -722,5 +724,5 @@ export function initNear(ctx) {
   const area = async () => { try { await loadBase(); } catch { return null; } return getArea(); };
   // the 64 districts with their keys (for the admin's district rates); empty until the base data is loaded
   const districts = () => (base ? base.districts.map((d) => ({ key: slug(d.en), en: d.en, bn: d.bn })).sort((a, b) => a.en.localeCompare(b.en)) : []);
-  return { show, close: closeMap, home, homeNums, sameUpazila, forget, label, openPicker, here, nearby, around, loadLeaflet, area, districts };
+  return { show, close: closeMap, tiles: tileGrid, home, homeNums, sameUpazila, forget, label, openPicker, here, nearby, around, loadLeaflet, area, districts };
 }

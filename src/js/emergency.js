@@ -17,8 +17,9 @@ const GROUPS = [
   ['disaster', ['disaster', 'coast_river']],
   ['info', ['information']],
 ];
-// the nearest places that help in each situation (category ids of js/near.js)
-const SIT_CATS = { danger: ['police', 'hospital'], followed: ['police'], accident: ['hospital', 'police'], sick: ['hospital', 'pharmacy'], lost: ['police', 'transport'], harassment: ['police'] };
+// the quick-help tiles (category ids of js/near.js); the women and children line is added from the official data
+const QUICK = ['police', 'hospital', 'pharmacy', 'shelter'];
+const WOMEN_LINE = 'women-children-violence-109';
 // a situation's own helpline (SRS FR07: harassment → নারী ও শিশু সহায়তা ১০৯, from data/national_hotlines.json)
 const SIT_LINE = { harassment: 'women-children-violence-109', sick: 'health-call-centre-16263' };
 
@@ -36,7 +37,11 @@ export function initEmergency(ctx) {
     const ask = el('div', 'esc'); ask.hidden = true;
     // The page cannot know whether the call connected, so the person tells us; the next steps are guided, never automatic.
     a.addEventListener('click', () => { ask.hidden = false; escalate(ask, 'ask'); });
-    box.replaceChildren(a, ask);
+    // the official source of the 999 record (it is no longer repeated as a row in the helpline list below)
+    const rec = (ctx.national() || []).find((r) => r.phones && r.phones.includes('999'));
+    const src = rec && /^https:\/\//.test(rec.source_url || '') ? el('a', 'linkbtn sos-call-src', T().source) : null;
+    if (src) { src.href = rec.source_url; src.target = '_blank'; src.rel = 'noopener noreferrer'; }
+    box.replaceChildren(a, ask, ...(src ? [src] : []));
   }
   // Emergency escalation (plan section 2): 999 first, then one step at a time. Nothing is dialled or sent for the person.
   function escalate(box, stage) {
@@ -74,11 +79,6 @@ export function initEmergency(ctx) {
       const c = el('a', 'btn red', `${ctx.lang() === 'en' ? line.name_en || line.name_bn : line.name_bn} ${num(line.phones[0])}`); c.href = `tel:${line.phones[0]}`; c.prepend(icon('phone', { size: 'sm' }));
       near.append(c);
     }
-    for (const c of SIT_CATS[sit] || []) {
-      const b = el('button', 'btn', T().nearest[c]); b.type = 'button'; b.prepend(icon('pin', { size: 'sm' }));
-      b.addEventListener('click', () => ctx.go(`c/${c}`));
-      near.append(b);
-    }
     const tools = el('div', 'pills');
     if (canSpeak()) {   // voice help: read the steps aloud (the phone's own voice; nothing is sent)
       const rd = el('button', 'btn loud', T().speak.read); rd.type = 'button'; rd.setAttribute('aria-pressed', 'false');
@@ -87,8 +87,23 @@ export function initEmergency(ctx) {
       const sp = el('button', 'btn ghost loud', T().speak.stop); sp.type = 'button'; sp.addEventListener('click', () => { stopSpeaking(); idle(); });
       tools.append(rd, sp);
     }
-    box.replaceChildren(h, ol, ...(tools.children.length ? [tools] : []), near);
+    box.replaceChildren(h, ol, ...(tools.children.length ? [tools] : []), ...(near.children.length ? [near] : []));
     box.hidden = false;
+  }
+
+  // Quick help: one row of big tiles. The four map tiles open the existing nearby search for that category; the women and
+  // children tile calls the official line from data/national_hotlines.json (never a number written here).
+  function quick(box) {
+    const h = el('h2', null, T().quick.title); h.id = 'sosQuickTitle';
+    const grid = ctx.near.tiles(QUICK);
+    const w = (ctx.national() || []).find((r) => r.id === WOMEN_LINE);
+    if (w && w.phones && w.phones.length) {
+      const a = el('a', 'cat-tile'); a.href = `tel:${w.phones[0]}`; a.dataset.cat = 'women';
+      const sq = el('span', 'cat-ic'); sq.append(icon('phone'));
+      a.append(sq, el('span', null, `${T().groups.women} ${num(w.phones[0])}`));
+      grid.append(a);
+    }
+    box.replaceChildren(h, grid);
   }
 
   // this area's numbers: the official list (pilot data) or 999 + the nearest police station, fire station and hospital
@@ -103,7 +118,7 @@ export function initEmergency(ctx) {
       box.replaceChildren(h, el('p', 'muted', T().noArea), b);
       return;
     }
-    const rows = ctx.officialRows(a);
+    const rows = (ctx.officialRows(a) || []).filter((r) => !r.querySelector('a[href="tel:999"]'));   // 999 is the one big button on top
     if (rows && rows.length) {
       const list = el('div', 'first'); list.append(...rows);
       box.replaceChildren(h, el('p', 'muted', ctx.near.label(a)), list);
@@ -111,7 +126,7 @@ export function initEmergency(ctx) {
     }
     const inner = el('div', 'sos-area-near');
     box.replaceChildren(h, el('p', 'muted', ctx.near.label(a)), inner);
-    await ctx.near.homeNums(inner, a, { titleId: 'sosAreaNumsTitle', title: false });
+    await ctx.near.homeNums(inner, a, { titleId: 'sosAreaNumsTitle', title: false, call: false });
   }
 
   // the 19 national helplines, grouped by need, each with its call button and source
@@ -123,7 +138,7 @@ export function initEmergency(ctx) {
     const fold = el('details', 'fold'); const sum = el('summary'); sum.append(h);
     const kids = [sum];
     for (const [key, cats] of GROUPS) {
-      const rs = all.filter((r) => cats.includes(r.category) && r.phones && r.phones.length);
+      const rs = all.filter((r) => cats.includes(r.category) && r.phones && r.phones.length && r.phones[0] !== '999');
       if (!rs.length) continue;
       kids.push(el('h3', null, T().groups[key]));
       const rows = el('div', 'rows');
@@ -138,30 +153,13 @@ export function initEmergency(ctx) {
         row.append(sq, b, acts); rows.append(row);
       }
       kids.push(rows);
+      if (key === 'disaster') {   // cyclone / flood: the shelters are on the map, not in a list of numbers
+        const sh = el('button', 'btn', T().disaster.shelters); sh.type = 'button'; sh.prepend(icon('pin', { size: 'sm' })); sh.addEventListener('click', () => ctx.go('c/shelter'));
+        kids.push(sh);
+      }
     }
     fold.replaceChildren(...kids);
     box.replaceChildren(...(note ? [el('p', 'muted', note)] : []), fold);
-  }
-
-  // Disaster mode (plan section 6): cyclone / flood / river danger. Only the official national lines already in
-  // data/national_hotlines.json (with their source), then the nearest shelters. No instruction is written here that is not official.
-  function disaster(box) {
-    const D = T().disaster, all = ctx.national();
-    const h = el('h2', null, D.title); h.id = 'sosDisasterTitle';
-    if (!all) { box.replaceChildren(h, el('p', 'muted', D.none)); return; }
-    const rows = all.filter((r) => ['disaster', 'coast_river'].includes(r.category) && r.phones && r.phones.length);
-    const list = el('div', 'rows');
-    for (const r of rows) {
-      const row = el('div', 'r near-row');
-      const sq = el('span', 'cat-ic sm'); sq.append(icon('alert', { size: 'sm' }));
-      const b = el('div'); b.append(el('div', 't', ctx.lang() === 'en' ? r.name_en || r.name_bn : r.name_bn || r.name_en));
-      const acts = el('div', 'acts');
-      const c = el('a', 'btn', num(r.phones[0])); c.href = `tel:${r.phones[0]}`; c.prepend(icon('phone', { size: 'sm' })); acts.append(c);
-      if (/^https:\/\//.test(r.source_url || '')) { const s = el('a', 'btn ghost', T().source); s.href = r.source_url; s.target = '_blank'; s.rel = 'noopener noreferrer'; acts.append(s); }
-      row.append(sq, b, acts); list.append(row);
-    }
-    const sh = el('button', 'btn', D.shelters); sh.type = 'button'; sh.prepend(icon('pin', { size: 'sm' })); sh.addEventListener('click', () => ctx.go('c/shelter'));
-    box.replaceChildren(h, el('p', 'muted', D.text), list, sh);
   }
 
   // Siren and silent SOS (guide section B). Both start only after a tap. "Quiet mode" hides every button that makes a sound
@@ -300,12 +298,11 @@ export function initEmergency(ctx) {
   }
 
   return {
-    show({ call, sit, steps: stepsBox, area: areaBox, lines, extras: extrasBox, ready: readyBox, live: liveBox }) {
+    show({ call, sit, steps: stepsBox, area: areaBox, quick: quickBox, lines, extras: extrasBox, ready: readyBox, live: liveBox }) {
       if (extrasBox) extras(extrasBox);
       if (liveBox) liveShare(liveBox);
       if (readyBox) readiness(readyBox).catch(() => {});
-      call999(call); steps(stepsBox, sit); area(areaBox); helplines(lines);
-      const dz = lines.previousElementSibling; if (dz && dz.id === 'sosDisaster') disaster(dz);
+      call999(call); steps(stepsBox, sit); if (quickBox) quick(quickBox); area(areaBox); helplines(lines);
       const note = lines.nextElementSibling && lines.nextElementSibling.id === 'sosPack' ? lines.nextElementSibling : null;
       if (note) keepPack(lines, note).catch(() => {});
     },
