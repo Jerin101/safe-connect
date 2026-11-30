@@ -17,7 +17,11 @@ const KEY = 'sc-live';                         // { id, uid, expiresAt } of this
 // when the phone is back online. Only ids, never a position. Expiry (the rules) stays the safety boundary: until = expiresAt + 1 hour.
 const PENDING = 'sc-live-del';
 const PENDING_MAX = 10;
-const ID_OK = /^[A-Za-z0-9]{24,40}$/;           // the same shape as track.js SHARE_ID (that module is loaded later)
+const ID_OK = /^[A-Za-z0-9]{24,40}$/;
+// The Firestore SDK does not fail when the server cannot be reached: a write just waits. So every delete here has a time limit; on
+// the limit it counts as NOT deleted (kept in the waiting list and retried), never as deleted.
+const DELETE_MS = 10000;
+const withLimit = (promise, ms = DELETE_MS) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), ms))]);           // the same shape as track.js SHARE_ID (that module is loaded later)
 let centreDataPromise = null;
 async function approximateUpazila(pos) {
   if (!centreDataPromise) centreDataPromise = loadUpazilaCentres().catch(() => []);
@@ -107,7 +111,7 @@ export function initLive(ctx) {
         if (!user) return list.length;
         for (const p of list) {
           if (p.uid && p.uid !== user.uid) continue;   // another account's share on this phone: leave it alone
-          try { await fb.endShare(p.id); dropPending(p.id); } catch (e) { if (e && e.code === 'permission-denied' && p.uid && p.uid === user.uid) dropPending(p.id); }
+          try { await withLimit(fb.endShare(p.id)); dropPending(p.id); } catch (e) { if (e && e.code === 'permission-denied' && p.uid && p.uid === user.uid) dropPending(p.id); }
         }
       } catch { /* offline or not loaded yet: try again later */ }
       return readPending().length;
@@ -282,7 +286,7 @@ export function initLive(ctx) {
     const forget = () => { try { localStorage.removeItem(KEY); store.set(KEY, ''); } catch { /* fine */ } };
     if (kept) forget();   // the saved share is cleared only once the waiting list holds the id; otherwise it stays as the record
     try { if (reached) clearArrive(); else if (!byPerson) store.set(ARRIVE, String(Date.now())); } catch { /* fine */ }
-    if (id) { try { await (await load())[0].endShare(id); dropPending(id); deleted = true; forget(); } catch { /* kept: tried again when online and on the next visit */ } }
+    if (id) { try { await withLimit((await load())[0].endShare(id)); dropPending(id); deleted = true; forget(); } catch { /* kept: tried again when online and on the next visit */ } }
     if (id && !deleted && !kept) share = { ...cur, resumed: true };   // nothing can be retried: keep it visible so it can be stopped again
     announce();
     if (byPerson) return deleted;   // the SOS page tells the person itself
