@@ -30,16 +30,21 @@ test('names: 1 to 30 characters, no phone-number-like digits', () => {
 });
 test('status lines never claim delivery or seen; "saved" only when saved; "opened" is not "sent"', () => {
   for (const [L, X] of [['en', EN.ack], ['bn', BN.ack]]) {
-    const none = statusRows({ saved: 0, opened: 0, acks: [] }, X, fmt);
+    const none = statusRows({ record: null, opened: 0, acks: [] }, X, fmt);
     assert.equal(none[0].level, 'wait', `${L}: not saved yet is not done`);
     assert.ok(none.every((r) => r.level !== 'done'), `${L}: nothing is done before the server says so`);
     assert.equal(none[2].level, 'unknown', `${L}: delivered/seen is unknown`);
-    const opened = statusRows({ saved: 5, opened: 6, acks: [] }, X, fmt);
+    const opened = statusRows({ record: { state: 'submitted', savedAt: 5 }, opened: 6, acks: [] }, X, fmt);
     assert.equal(opened[0].level, 'done');
     assert.equal(opened[1].level, 'wait', `${L}: opening the messages app is not proof of sending`);
     assert.ok(!opened.some((r) => r.level === 'done' && /Confirmed|নিশ্চিত করেছেন/.test(r.text)), `${L}: no confirmation yet`);
-    const got = statusRows({ saved: 5, opened: 6, acks: [{ name: 'Mom', at: 7 }] }, X, fmt);
+    const got = statusRows({ record: { state: 'submitted', savedAt: 5 }, opened: 6, acks: [{ name: 'Mom', at: 7 }] }, X, fmt);
     assert.equal(got[3].level, 'done');
+    for (const st of ['queued', 'waiting', 'retrying', 'failed', 'attention']) {
+      const q = statusRows({ record: { state: st, queuedAt: 3, reason: 'signin' }, opened: 0, acks: [{ name: 'X', at: 1 }] }, X, fmt);
+      assert.ok(q.every((r) => r.level !== 'done'), `${L}: ${st} is never shown as saved or confirmed`);
+      assert.ok(!q.some((r) => /Confirmed by|নিশ্চিত করেছেন/.test(r.text)), `${L}: ${st} shows no confirmations`);
+    }
     assert.ok(got[3].text.includes('Mom') && got[3].text.includes('T7'));
   }
   assert.ok(!/delivered\.|was delivered|has seen it/i.test(JSON.stringify(EN.ack.s)), 'English text makes no delivery claim');

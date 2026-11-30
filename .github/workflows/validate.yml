@@ -46,6 +46,8 @@ jobs:
         run: node --test tests/bipod-test.mjs
       - name: SOS acknowledgement (P2) helpers
         run: node --test tests/sosack-test.mjs
+      - name: SOS offline queue (P4)
+        run: node --test tests/sosqueue-test.mjs
       - name: Check main browser script syntax
         run: node --check src/js/preview.js
       - name: Colour contrast and icons (A1)

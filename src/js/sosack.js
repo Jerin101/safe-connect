@@ -5,23 +5,30 @@
 // "delivered" and "seen" can never be known, so the page says so. Only a confirmation is proof that someone saw it.
 // The id lives on this phone only to find the record again after a reload. Built with createElement + textContent.
 import { icon } from './icons.js';
+import { ACK_ID, loadRecord, saveRecord, dropRecord, newRecord, isPending, isLive, attempt } from './sosqueue.js';
 
-export const ACK_ID = /^[A-Za-z0-9]{24,40}$/;
+export { ACK_ID };
 const SITE = 'https://jerin101.github.io/safe-connect/';
-const KEY = 'sc-sosack';   // { id, expiresAt } of this phone's open request (no location, no number)
 export const ackLink = (id) => (ACK_ID.test(String(id || '')) ? `${SITE}#/ack/${id}` : '');
 export const parseAck = (hash) => { const m = /^#\/ack\/([A-Za-z0-9]{24,40})$/.exec(hash || ''); return m ? m[1] : null; };
 export const newAckId = () => { const b = new Uint8Array(24); crypto.getRandomValues(b); return [...b].map((x) => 'abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'[x % 62]).join(''); };
 // a name for the acknowledger: 1 to 30 characters and no phone-number-like run of digits (the rules also refuse a phone number)
 export const nameOk = (name) => { const n = String(name || '').trim(); return n.length >= 1 && n.length <= 30 && (n.match(/[0-9০-৯]/g) || []).length < 6; };
 // The honest status lines for the owner. level: done (proven) | wait (not yet) | unknown (cannot be known). Pure, so it is tested without a browser.
-export function statusRows({ saved, opened, acks }, X, fmt) {
-  const rows = [];
-  rows.push(saved ? { level: 'done', text: X.s.saved.replace('{t}', fmt(saved)) } : { level: 'wait', text: X.s.notSaved });
+// record = the saved record (js/sosqueue.js) or null. Only state "submitted" says it reached the server; everything else says it did not.
+export function statusRows({ record, opened, acks }, X, fmt) {
+  const rows = [], r = record || {};
+  if (r.corrupt) rows.push({ level: 'wait', text: X.q.corrupt });
+  else if (r.state === 'submitted') rows.push({ level: 'done', text: X.s.saved.replace('{t}', fmt(r.savedAt)) });
+  else if (r.state === 'queued') rows.push({ level: 'wait', text: X.q.queued.replace('{t}', fmt(r.queuedAt)) });
+  else if (r.state === 'retrying') rows.push({ level: 'wait', text: X.q.retrying });
+  else if (r.state === 'attention') rows.push({ level: 'wait', text: X.q.attention[r.reason] || X.q.attention.failed });
+  else if (r.state === 'failed') rows.push({ level: 'wait', text: X.q.failed });
+  else if (r.state === 'waiting') rows.push({ level: 'wait', text: X.q.waiting.replace('{t}', fmt(r.queuedAt)) });
+  else rows.push({ level: 'wait', text: X.s.notSaved });
   rows.push(opened ? { level: 'wait', text: X.s.opened.replace('{t}', fmt(opened)) } : { level: 'wait', text: X.s.notOpened });
   rows.push({ level: 'unknown', text: X.s.unknown });
-  if (acks && acks.length) rows.push({ level: 'done', text: X.s.by.replace('{n}', acks.map((a) => `${a.name} · ${fmt(a.at)}`).join(', ')) });
-  else rows.push({ level: 'wait', text: X.s.none });
+  if (r.state === 'submitted') rows.push(acks && acks.length ? { level: 'done', text: X.s.by.replace('{n}', acks.map((a) => `${a.name} · ${fmt(a.at)}`).join(', ')) } : { level: 'wait', text: X.s.none });
   return rows;
 }
 
@@ -32,35 +39,65 @@ export function initSosAck(ctx) {
   let FB = null;
   const load = async () => { if (!FB) FB = await import('./firebase.js'); return FB; };
   const announce = () => { try { dispatchEvent(new Event('sc-ack')); } catch { /* no window (tests) */ } };
-  const read = () => { try { const s = JSON.parse(store.get(KEY) || 'null'); return s && ACK_ID.test(s.id) && s.expiresAt > Date.now() ? s : null; } catch { return null; } };
-  const write = (s) => { try { if (s) store.set(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); } catch { /* the request still exists on the server */ } };
-  let acks = [], checkedAt = 0, note = '', busy = false, timer = null;
+  const isOnline = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+  let acks = [], checkedAt = 0, note = '', busy = false, timer = null, flushing = false, repaint = null, retryTimer = null;
 
-  // the link for the SMS: only while a request really exists on this phone
-  const link = () => { const s = read(); return s ? ackLink(s.id) : ''; };
+  const current = () => { const r = loadRecord(); if (r && !r.corrupt && !isLive(r)) { dropRecord(); return null; } return r; };
+  // the link for the SMS: while a request exists on this phone, queued or saved (it works for the family once it is saved on the server)
+  const link = () => { const r = current(); return r && !r.corrupt ? ackLink(r.id) : ''; };
 
+  // Retry every pending record: on page load, when the phone is back online, when the page comes to the front, and on "Retry now".
+  // One attempt at a time. Firebase is loaded only when there is something to send, so a phone with nothing queued never loads it.
+  async function flush() {
+    if (flushing) return;
+    const r = current();
+    if (!isPending(r)) return;
+    flushing = true;
+    try {
+      if (!isOnline()) { if (r.state !== 'queued') saveRecord({ ...r, state: 'queued' }); return; }
+      saveRecord({ ...r, state: 'retrying' }); announce(); if (repaint) repaint();
+      let fb; try { fb = await Promise.race([load(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]); } catch { fb = null; }
+      const done = fb ? await attempt(r, fb, { online: isOnline() }) : { ...r, state: isOnline() ? 'failed' : 'queued' };
+      saveRecord(done);
+      clearTimeout(retryTimer);
+      if (done.state === 'waiting' || done.state === 'failed') retryTimer = setTimeout(flush, done.state === 'waiting' ? 65000 : 30000 * Math.min(done.tries || 1, 6));
+      if (done.state === 'submitted') await refresh();
+      announce();
+    } finally { flushing = false; if (repaint) repaint(); }
+  }
+  addEventListener('online', () => { flush(); });
+  addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flush(); });
+  setTimeout(flush, 1500);   // page load: anything left from last time is retried
+
+  // Make a request. Online and signed in: saved on the server at once. Offline, or a network failure: kept on this phone and retried.
+  // Resolves '' or an error key for the page. Signed out / unverified while online is refused (nothing is queued for a person who cannot send it).
   async function ask() {
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) return 'offline';
-    let fb; try { fb = await Promise.race([load(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]); } catch { return 'offline'; }
-    let user = null, verified = false;
-    try { user = await fb.currentUser(); verified = !!user && await fb.isVerified(); } catch { return 'offline'; }
-    if (!user) return 'signin';
-    if (!verified) return 'verify';
-    const id = newAckId();
-    try { const r = await fb.createSosEvent(id, ctx.situation()); write({ id, expiresAt: r.expiresAt, savedAt: Date.now() }); } catch (e) { return e && e.code === 'limit-wait' ? 'limit-wait' : 'failed'; }
+    const id = newAckId(), online = isOnline();
+    if (online) {
+      let fb; try { fb = await Promise.race([load(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]); } catch { fb = null; }
+      if (fb) {
+        let user = null, verified = false;
+        try { user = await fb.currentUser(); verified = !!user && await fb.isVerified(); } catch { user = undefined; }
+        if (user === null) return 'signin';
+        if (user && !verified) return 'verify';
+      }
+    }
+    const rec = newRecord(id, ctx.situation(), Date.now(), online);
+    if (!saveRecord(rec)) return 'storage';   // never pretend it is kept
     announce();
-    return '';
+    await flush();
+    const r = current();
+    return r && r.state === 'attention' ? (r.reason === 'verify' ? 'verify' : 'signin') : '';
   }
   async function refresh() {
-    const s = read(); if (!s) return;
-    try { const fb = await load(); acks = await fb.listAcks(s.id); checkedAt = Date.now(); if (note === T().err.check) note = ''; } catch { note = T().err.check; }
+    const r = current(); if (!r || r.corrupt || r.state !== 'submitted') return;
+    try { const fb = await load(); acks = await fb.listAcks(r.id); checkedAt = Date.now(); if (note === T().err.check) note = ''; } catch { note = T().err.check; }
   }
 
   function owner(box) {
-    const X = () => T();
     function paint() {
       clearInterval(timer); timer = null;
-      const x = X(), s = read();
+      const x = T(), s = current();
       const h = el('h2', null, x.title); h.id = 'sosAckTitle';
       const status = el('p', 'small', note); status.setAttribute('role', 'status');
       if (!s) {
@@ -69,29 +106,38 @@ export function initSosAck(ctx) {
           if (busy) return;
           busy = true; note = ''; paint();
           const r = await ask(); busy = false; note = r ? x.err[r] || x.err.failed : '';
-          if (!r) await refresh();
           paint();
         });
         const kids = [h, el('p', 'muted', x.intro), b, status];
         if (note === x.err.signin && ctx.signIn) { const si = el('button', 'btn', x.signIn); si.type = 'button'; si.addEventListener('click', () => ctx.signIn(si)); kids.push(si); }
         box.replaceChildren(...kids); return;
       }
-      const rows = statusRows({ saved: s.savedAt, opened: ctx.opened(), acks }, x, clock);
+      const rows = statusRows({ record: s, opened: ctx.opened(), acks }, x, clock);
       const list = el('ul', 'ready-list');
       for (const r of rows) { const li = el('li', r.level === 'done' ? 'ready-ok' : 'ready-no'); li.append(icon(r.level === 'done' ? 'check' : r.level === 'unknown' ? 'info' : 'alert', { size: 'sm' }), el('span', null, r.text)); list.append(li); }
-      const again = el('button', 'btn', x.again); again.type = 'button';
-      again.addEventListener('click', async () => { await refresh(); paint(); });
-      const stop = el('button', 'btn ghost', x.close); stop.type = 'button';
+      const row = el('div', 'pills');
+      if (!s.corrupt && s.state === 'submitted') {
+        const again = el('button', 'btn', x.again); again.type = 'button';
+        again.addEventListener('click', async () => { await refresh(); paint(); });
+        row.append(again);
+      } else if (!s.corrupt) {
+        const retry = el('button', 'btn', x.q.retry); retry.type = 'button'; retry.disabled = flushing;
+        retry.addEventListener('click', async () => { const r = current(); if (r && r.state === 'attention') saveRecord({ ...r, state: 'waiting', reason: '', queuedAt: r.reason === 'old' ? Date.now() : r.queuedAt }); await flush(); paint(); });
+        row.append(retry);
+      }
+      const stop = el('button', 'btn ghost', s.corrupt || s.state !== 'submitted' ? x.q.discard : x.close); stop.type = 'button';
       stop.addEventListener('click', async () => {
-        try { const fb = await load(); await fb.closeSosEvent(s.id); } catch { /* it expires by itself in 24 hours */ }
-        write(null); acks = []; note = x.closed; announce(); paint();
+        if (!s.corrupt && s.state === 'submitted') { try { const fb = await load(); await fb.closeSosEvent(s.id); } catch { /* it expires by itself in 24 hours */ } }
+        dropRecord(); clearTimeout(retryTimer); acks = []; note = s.state === 'submitted' ? x.closed : x.q.discarded; announce(); paint();
       });
-      const row = el('div', 'pills'); row.append(again, stop);
-      box.replaceChildren(h, list, ...(checkedAt ? [el('p', 'small muted', x.checked.replace('{t}', clock(checkedAt)))] : []), row, el('p', 'small muted', x.trust), status);
+      row.append(stop);
+      box.replaceChildren(h, list, ...(checkedAt && s.state === 'submitted' ? [el('p', 'small muted', x.checked.replace('{t}', clock(checkedAt)))] : []), row, el('p', 'small muted', s.state === 'submitted' ? x.trust : x.q.note), status);
       timer = setInterval(async () => { if (!box.isConnected) { clearInterval(timer); timer = null; return; } if (document.visibilityState === 'visible') { await refresh(); paint(); } }, 20000);
     }
+    repaint = () => { if (box.isConnected) paint(); };
     paint();
-    if (read()) refresh().then(() => { if (box.isConnected) paint(); });
+    const c = current();
+    if (c && !c.corrupt && c.state === 'submitted') refresh().then(() => { if (box.isConnected) paint(); });
   }
 
   // #/ack/<id>: a family member's page
