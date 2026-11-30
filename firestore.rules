@@ -482,6 +482,53 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // ---------- SOS acknowledgement (P2) ----------
+    // sos_events/{eventId}: one record per SOS the owner chooses to "ask family to confirm". It holds NO location and no phone number:
+    // only who started it, the kind of situation and the times. Like live_shares, the id is long and random: only a person who got the
+    // link (in the SMS the owner sends) can read it by id, nobody can list. Written by a verified owner, at most one a minute (sosLimits).
+    // sos_events/{id}/acks/{uid}: a verified person's "I have seen this and will help". The document id IS the acknowledger's uid, it can
+    // be created once and never changed or deleted (so no duplicate), never by the owner, and only while the event is open and not expired.
+    // Only the owner (and the acknowledger for their own document) can read acknowledgements.
+    function sosEvent(id) { return /databases/$(database)/documents/sos_events/$(id); }
+    function sosLimitsAfter() { return getAfter(/databases/$(database)/documents/sosLimits/$(request.auth.uid)).data; }
+    match /sos_events/{eventId} {
+      allow get: if resource.data.expiresAt > request.time;
+      allow list: if false;
+      allow create: if signedIn() && verified() && eventId.matches('^[A-Za-z0-9]{24,40}$')
+        && sosLimitsAfter().lastEvent == eventId && sosLimitsAfter().lastAt == request.time
+        && incoming().keys().hasOnly(['uid', 'situation', 'status', 'createdAt', 'expiresAt'])
+        && incoming().uid == request.auth.uid && incoming().status == 'open'
+        && incoming().situation in ['danger', 'followed', 'accident', 'sick', 'lost', 'harassment']
+        && incoming().createdAt == request.time
+        && incoming().expiresAt is timestamp && incoming().expiresAt > request.time
+        && incoming().expiresAt <= request.time + duration.value(24, 'h');
+      allow update: if signedIn() && resource.data.uid == request.auth.uid
+        && changed().hasOnly(['status']) && resource.data.status == 'open' && incoming().status == 'closed';
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+      match /acks/{ackUid} {
+        allow get: if isMe(ackUid) || (signedIn() && get(sosEvent(eventId)).data.uid == request.auth.uid);
+        allow list: if signedIn() && get(sosEvent(eventId)).data.uid == request.auth.uid;
+        allow create: if isMe(ackUid) && verified()
+          && incoming().keys().hasOnly(['uid', 'name', 'at'])
+          && incoming().uid == request.auth.uid && incoming().at == request.time
+          && placeText(incoming().name, 1, 30)
+          && get(sosEvent(eventId)).data.status == 'open'
+          && get(sosEvent(eventId)).data.expiresAt > request.time
+          && get(sosEvent(eventId)).data.uid != request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+    match /sosLimits/{uid} {
+      allow read: if isMe(uid);
+      allow create, update: if isMe(uid) && verified()
+        && incoming().keys().hasOnly(['lastAt', 'lastEvent'])
+        && incoming().lastAt == request.time && incoming().lastEvent is string
+        && !exists(sosEvent(incoming().lastEvent)) && existsAfter(sosEvent(incoming().lastEvent))
+        && getAfter(sosEvent(incoming().lastEvent)).data.uid == uid
+        && (resource == null || request.time >= resource.data.lastAt + duration.value(60, 's'));
+      allow delete: if false;
+    }
+
     // Everything else is closed (volunteer collections open in P38).
   }
 }

@@ -57,12 +57,13 @@ const fill = (text, values) => text.replace(/\{(\w+)\}/g, (all, key) => (key in 
 // link: the help link, or '' when there is no location yet.
 // trackLink: the live tracking link, added only when a live share really exists (see js/live.js sosState); it is ADDED to the
 // snapshot link, never in its place, so the family still has the point, its time and its accuracy if the live page is down.
-export function buildSms({ texts, situation, area = '', police = '', link = '', trackLink = '' }) {
+export function buildSms({ texts, situation, area = '', police = '', link = '', trackLink = '', ackLink = '' }) {
   const lines = [`${texts.urgent} ${situation}`];
   if (area) lines.push(fill(texts.area, { a: area }));
   lines.push(police ? `${texts.call999} ${fill(texts.police, { p: police })}` : texts.call999);
   lines.push(link ? fill(texts.link, { l: link }) : texts.noLoc);
   if (trackLink && texts.track) lines.push(fill(texts.track, { l: trackLink }));
+  if (ackLink && texts.ack) lines.push(fill(texts.ack, { l: ackLink }));   // only while a confirm request really exists (js/sosack.js)
   return lines.join('\n');
 }
 

@@ -44,6 +44,8 @@ jobs:
         run: node --test tests/location-estimate-test.mjs
       - name: SOS location link and accuracy tests
         run: node --test tests/bipod-test.mjs
+      - name: SOS acknowledgement (P2) helpers
+        run: node --test tests/sosack-test.mjs
       - name: Check main browser script syntax
         run: node --check src/js/preview.js
       - name: Colour contrast and icons (A1)

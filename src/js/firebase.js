@@ -386,6 +386,45 @@ export async function startShare(id, minutes, point, commute = {}, skewMs = 0) {
   batch.set(limRef, { day: today, count: old && old.day === today ? old.count + 1 : 1, lastAt: serverTimestamp(), lastShare: id });
   await batch.commit();
 }
+/* ---------- SOS acknowledgement (P2): sos_events/{id} and sos_events/{id}/acks/{uid} ----------
+   The record holds no location and no phone number. Only the owner starts it; a signed-in, verified person who has the link can acknowledge once. */
+export async function createSosEvent(id, situation) {
+  const user = me(), limRef = doc(db, 'sosLimits', user.uid);
+  const snap = await getDoc(limRef);
+  if (snap.exists() && millis(snap.data().lastAt) && Date.now() < millis(snap.data().lastAt) + 60000) throw err('limit-wait');
+  const expiresAt = new Date(Date.now() + 23 * 3600000);   // the rules allow at most 24 h
+  const batch = writeBatch(db);
+  batch.set(doc(db, 'sos_events', id), { uid: user.uid, situation, status: 'open', createdAt: serverTimestamp(), expiresAt });
+  batch.set(limRef, { lastAt: serverTimestamp(), lastEvent: id });
+  await batch.commit();   // resolves only after the server accepted it: that is what "submitted to the server" means
+  return { expiresAt: expiresAt.getTime() };
+}
+// null = closed, expired, or never existed (the rules do not tell these apart)
+export async function readSosEvent(id) {
+  try {
+    const d = await getDoc(doc(db, 'sos_events', id));
+    if (!d.exists()) return null;
+    const x = d.data();
+    return { uid: x.uid, situation: x.situation, status: x.status, createdAt: millis(x.createdAt), expiresAt: millis(x.expiresAt) };
+  } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; }
+}
+export async function myAck(id) {
+  const d = await getDoc(doc(db, 'sos_events', id, 'acks', me().uid));
+  return d.exists() ? { name: d.data().name, at: millis(d.data().at) } : null;
+}
+// Once only: an existing acknowledgement is returned as it is, never written again.
+export async function ackSosEvent(id, name) {
+  const user = me();
+  const old = await myAck(id);
+  if (old) return { ...old, already: true };
+  await setDoc(doc(db, 'sos_events', id, 'acks', user.uid), { uid: user.uid, name, at: serverTimestamp() });
+  return { ...(await myAck(id)), already: false };
+}
+export async function listAcks(id) {
+  const q = await getDocs(collection(db, 'sos_events', id, 'acks'));
+  return q.docs.map((d) => ({ uid: d.id, name: d.data().name, at: millis(d.data().at) })).sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+export const closeSosEvent = (id) => updateDoc(doc(db, 'sos_events', id), { status: 'closed' });
 // A new point (lat, lon, speed, heading, battery); the rules refuse points closer than 4 s apart.
 export const updateShare = (id, point) => updateDoc(doc(db, 'live_shares', id), { ...point, updatedAt: serverTimestamp() });
 // Safe Commute: the vehicle and destination on the active share (FR10).
