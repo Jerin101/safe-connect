@@ -61,7 +61,7 @@ async function open(hash = '#/sos', mode = 'ok') {
   const page = await ctx.newPage();
   const external = [];
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
-  await page.goto(`${base}${hash}`);
+  await page.goto(`${base}${hash}`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#sosCats .sos-cat');
   await page.evaluate((m) => { window.__geo.mode = m; }, mode);
   return { ctx, page, external };
@@ -178,7 +178,7 @@ await test('SOS acknowledgement: signed out, "ask family" does not save anything
 });
 await test('SOS acknowledgement: an unknown or expired confirm link says so and never shows an event', async () => {
   const { ctx, page } = await open();
-  await page.goto(`${base}#/ack/AAAAAAAAAAAAAAAAAAAAAAAA`);
+  await page.goto(`${base}#/ack/AAAAAAAAAAAAAAAAAAAAAAAA`, { waitUntil: 'domcontentloaded' });
   await page.locator('#live').getByText(/ended, expired or does not exist/i).waitFor({ timeout: 25000 });
   assert.equal(await page.locator('#live button:has-text("I saw it")').count(), 0);
   await ctx.close();
@@ -280,7 +280,7 @@ await test('No script error on the Emergency page and one category (both languag
     const page = await ctx.newPage();
     const errs = [];
     page.on('pageerror', (e) => errs.push(e.message));
-    await page.goto(`${base}#/sos/police`);
+    await page.goto(`${base}#/sos/police`, { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('#sosCat a[href^="tel:"]', { timeout: 20000 });
     assert.deepEqual(errs, [], `${lang}: ${errs}`);
     await ctx.close();

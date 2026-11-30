@@ -48,7 +48,7 @@ async function open(lang = 'en', viewport = { width: 1100, height: 900 }) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: 'allow', permissions: [] });
   await ctx.addInitScript((l) => { try { if (!localStorage.getItem('sc-lang')) localStorage.setItem('sc-lang', l); } catch { /* no storage */ } }, lang);
   const page = await ctx.newPage();
-  await page.goto(`${base}#/sos`);
+  await page.goto(`${base}#/sos`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#sosCats .sos-cat');
   return { ctx, page };
 }

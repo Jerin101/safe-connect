@@ -3,6 +3,7 @@
 // official fuel lists) and data/upazila_centres.json. The area is kept on this phone as names only, never as a position;
 // a GPS position stays in memory for distances and is never stored or sent (CLAUDE.md rule 5).
 // Everything is built with createElement + textContent; Leaflet loads only when a map is shown.
+import { verificationOf } from './verification.js';
 import { icon } from './icons.js';
 import { locate } from './geo.js';
 import { roadRoute, drawRoad } from './routemap.js';
@@ -206,9 +207,13 @@ export function initNear(ctx) {
   // SRS FR04: the list shows the approximate road distance (straight line × 1.3, no routing service)
   const ROAD = 1.3;
   const distText = (it) => (exact(it) ? `${T().byRoad} ${dist(it.k * ROAD)}` : it.pt ? T().inUpazila : T().noLocation);
+  // One honest label per place (js/verification.js): official + official link = "Official list"; OpenStreetMap = "not checked", always.
   function badge(p) {
-    const b = el('span', 'badge', p.source === 'official' ? T().officialList : T().osm);
-    b.classList.add(p.source === 'official' ? 'b-ok' : 'b-osm');
+    const v = verificationOf(p), V = T().ver;
+    const text = { verified: T().officialList, unverified: T().osm, 'source-unavailable': V.sourceMissing, unavailable: V.unavailable }[v.state];
+    const b = el('span', 'badge', text);
+    b.classList.add(v.state === 'verified' ? 'b-ok' : 'b-osm');
+    b.dataset.verification = v.state;
     return b;
   }
 
@@ -538,7 +543,8 @@ export function initNear(ctx) {
     card.append(rows.childElementCount ? rows : el('p', 'note', D.none));
     const foot = el('p', 'small');
     if (/^https:\/\//.test(p.source_url || '')) { const a = el('a', null, D.fix); a.href = p.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; foot.append(a); }
-    if (checked) foot.append(` · ${D.checked} ${checked}`);
+    // the date in the data files is when we COPIED it from OpenStreetMap, not a check by a person: say so
+    if (checked) foot.append(` · ${verificationOf(p).state === 'verified' ? D.checked : T().ver.copied} ${checked}`);
     card.append(foot);
     return card;
   }
