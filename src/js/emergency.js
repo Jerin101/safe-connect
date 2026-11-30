@@ -300,9 +300,10 @@ export function initEmergency(ctx) {
   }
 
   return {
-    show({ call, sit, steps: stepsBox, extras: extrasBox, ready: readyBox, live: liveBox, pack: packBox, cats: catsBox, view: viewBox, cat: catId }) {
+    show({ call, sit, steps: stepsBox, extras: extrasBox, ready: readyBox, live: liveBox, ack: ackBox, pack: packBox, cats: catsBox, view: viewBox, cat: catId }) {
       if (extrasBox) extras(extrasBox);
       if (liveBox) liveShare(liveBox);
+      if (ackBox && ctx.ackOwner) ctx.ackOwner(ackBox);
       if (readyBox) readiness(readyBox).catch(() => {});
       if (!ctx.national() && !packCache) loadPack().then((p) => { if (p && !ctx.national() && call.isConnected) { packCache = p; call999(call); if (lastView) view(lastView.catsBox, lastView.viewBox, lastView.id); } }).catch(() => {});
       call999(call); steps(stepsBox, sit);

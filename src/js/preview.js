@@ -18,6 +18,7 @@ import { initProvide } from './provide.js';
 import { initDriverWatch } from './driverwatch.js';
 import { initEmergency } from './emergency.js';
 import { CAT_IDS } from './soscats.js';
+import { initSosAck } from './sosack.js';
 import { initLive } from './live.js';
 
 // Texts shown to people live in js/lang/bn.json and js/lang/en.json (CLAUDE.md); "ui" = buttons, labels and
@@ -574,7 +575,7 @@ function goHome() {
 // #/ home · #/numbers · #/area (search) · #/area/<district>/<upazila>[/<union or town>[/<place id>]] · #/send
 // #/guide · #/about · #/faq · #/account · #/help/<lat>,<lng>,<time>[,<situation>] (বিপদ বার্তা, #134). Anything else opens home. The home sections carry data-pages="..."
 // in index.html: each page shows the sections that list its name, so no content or id is copied.
-const PAGES = ['home', 'numbers', 'area', 'send', 'guide', 'about', 'faq', 'account', 'help', 'prepare', 'c', 'dakun', 'provide', 'live', 'track'];
+const PAGES = ['home', 'numbers', 'area', 'send', 'guide', 'about', 'faq', 'account', 'help', 'prepare', 'c', 'dakun', 'provide', 'live', 'track', 'ack'];
 const HEADING = { home: 'homeTitle', numbers: 'numbersTitle', area: 'areaPageTitle', guide: 'guidePageTitle', about: 'aboutTitle', faq: 'faqTitle' };
 let pending = null;          // what the tap wants (e.g. the place with its name, or "ask for location"), used once
 let firstRoute = true;       // the first page after loading does not move focus
@@ -694,6 +695,17 @@ async function route() {
     if (location.hash !== at) return;
     finish('dakun', () => dakun.title(), 'dakunTitle', intent);
     syncArea();
+    return;
+  }
+  if (name === 'ack') {
+    // #/ack/<id>: a family member confirms they saw an SOS (needs sign-in; js/sosack.js)
+    $('main').dataset.page = 'ack';
+    showView('live');
+    activeTab = null; markTab();
+    const at = location.hash;
+    await sosAck.page($('live'), rest[0]);
+    if (location.hash !== at) return;
+    finish(null, () => sosAck.title(), 'ackTitle', intent);
     return;
   }
   if (name === 'live' || name === 'track') {
@@ -1030,13 +1042,14 @@ function renderMyArea() {
 let toastTimer = 0;
 // জরুরি সাহায্য (R5): the big 999, "এখন যা করবেন", this area's numbers and the helplines by need
 let sosAreaName = '';     // the chosen area's name for the SMS when there is no location
+let sosAck = null;   // SOS acknowledgement (js/sosack.js)
 let sosKind = '';   // the kind of help chosen on #/sos/<kind> ('' = the list)
 // the list of kinds or one kind: everything that is not the call, the SOS message or the safety tools is hidden in a kind's view
 function paintSosView() {
   $('sos').dataset.view = sosKind ? 'cat' : 'list';
   emergency?.view($('sosCats'), $('sosCat'), sosKind);
 }
-function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); $('sos').dataset.view = sosKind ? 'cat' : 'list'; emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare'), pack: $('sosPack'), cats: $('sosCats'), view: $('sosCat'), cat: sosKind }); }
+function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); $('sos').dataset.view = sosKind ? 'cat' : 'list'; emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare'), ack: $('sosAck'), pack: $('sosPack'), cats: $('sosCats'), view: $('sosCat'), cat: sosKind }); }
 // The pilot place (district key, upazila) of an area from js/near.js, when we have official numbers for it; else null.
 function pilotPlace(a) {
   const key = String(a.district).toLowerCase().replace(/[^a-z]/g, '');
@@ -1115,6 +1128,12 @@ function makeNear() {
     people: () => getPeople(),
     signIn: (button) => auth.tap(button),
   });
+  sosAck = initSosAck({
+    el, store, lang: () => lang, go, texts: () => LANG[lang].page.ack,
+    situation: () => sos.situation, opened: () => sos.openedAt,
+    sitLabel: (k) => LANG[lang].ui.sits[k]?.[1] || k, backText: () => LANG[lang].ui.back || '←',
+    signIn: (button) => auth.tap(button),
+  });
   emergency = initEmergency({
     el, digits, go, near, pickArea, lang: () => lang,
     texts: () => LANG[lang].page.emergency,
@@ -1124,6 +1143,7 @@ function makeNear() {
     remembers, fill, fmtDate,
     sendHelp: () => $('bipodBtn').click(),
     signIn: (button) => auth.tap(button),
+    ackOwner: (box) => sosAck.owner(box),
     liveShare: { start: () => live.startSos(), stop: () => live.stopSos(), state: () => live.sosState() },   // Phase 1: the same share as the Live page
     people: () => getPeople(),
     // the SOS message for each situation, in Bangla and English, without place or location (kept in the offline pack)
@@ -1219,7 +1239,7 @@ function sosMessage() {
   return buildSms({ texts, situation: s.sits[sos.situation][1], area: areaText(place, smsLang()) || (sos.pos ? '' : sosAreaName), police: police?.phone || '',
     link: sos.pos && !sos.pos.demo ? helpLink(sos.pos, sos.at, sos.situation) : '',
     // only while a live share really exists on this phone; otherwise the snapshot-only message, as before
-    trackLink: !sos.safe && live ? (() => { const st = live.sosState(); return st.active ? trackLink(st.id) : ''; })() : '' });
+    ackLink: !sos.safe && sosAck ? sosAck.link() : '', trackLink: !sos.safe && live ? (() => { const st = live.sosState(); return st.active ? trackLink(st.id) : ''; })() : '' });
 }
 function refreshMessage() { if (!sos.edited) $('sosMsg').value = sosMessage(); renderSend(); }
 // Live sharing started or ended (js/live.js): the SMS gets the live link, or loses it. A message the person edited is never rewritten,
@@ -1229,6 +1249,8 @@ addEventListener('sc-live', () => {
   if (!sos.edited) { refreshMessage(); return; }
   if (!live?.sosState().active) { $('sosMsg').value = $('sosMsg').value.split('\n').filter((l) => !l.includes('#/track/')).join('\n'); renderSend(); }
 });
+
+addEventListener('sc-ack', () => { if (!$('sos').hidden && !sos.edited) refreshMessage(); });
 
 function renderSituations() {
   $('situations').replaceChildren(...Object.entries(t().sits).map(([k, [label]]) => {

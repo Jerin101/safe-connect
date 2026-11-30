@@ -166,6 +166,24 @@ await test('Sign-in gate: live sharing without an account does not start and say
   assert.ok(await page.locator('a.sos-call[href="tel:999"]').isVisible());
   await ctx.close();
 });
+await test('SOS acknowledgement: signed out, "ask family" does not save anything or add a link; the page says to sign in', async () => {
+  const { ctx, page } = await open();
+  await page.evaluate(() => { document.getElementById('toolsBox').open = true; });
+  await page.getByRole('button', { name: /Ask family to confirm/ }).click();
+  await page.locator('#sosAck').getByText(/Sign in first|No internet|Verify/i).first().waitFor({ timeout: 20000 });
+  assert.ok(!(await page.inputValue('#sosMsg')).includes('#/ack/'), 'no confirm link without a saved request');
+  assert.equal(await page.evaluate(() => localStorage.getItem('sc-sosack')), null);
+  assert.ok(await page.locator('a.sos-call[href="tel:999"]').isVisible());
+  await ctx.close();
+});
+await test('SOS acknowledgement: an unknown or expired confirm link says so and never shows an event', async () => {
+  const { ctx, page } = await open();
+  await page.goto(`${base}#/ack/AAAAAAAAAAAAAAAAAAAAAAAA`);
+  await page.locator('#live').getByText(/ended, expired or does not exist/i).waitFor({ timeout: 25000 });
+  assert.equal(await page.locator('#live button:has-text("I saw it")').count(), 0);
+  await ctx.close();
+});
+
 await test('PWA: service worker active; every file in its list is in the cache; cache name has the version', async () => {
   const { ctx, page } = await open();
   await page.evaluate(() => navigator.serviceWorker.ready);
