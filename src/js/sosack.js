@@ -57,7 +57,10 @@ export function initSosAck(ctx) {
       if (!isOnline()) { if (r.state !== 'queued') saveRecord({ ...r, state: 'queued' }); return; }
       saveRecord({ ...r, state: 'retrying' }); announce(); if (repaint) repaint();
       let fb; try { fb = await Promise.race([load(), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]); } catch { fb = null; }
-      const done = fb ? await attempt(r, fb, { online: isOnline() }) : { ...r, state: isOnline() ? 'failed' : 'queued' };
+      // the SDK waits instead of failing when the server cannot be reached: after 25 s it counts as "failed" (kept, retried); if the server
+      // did get it, the next try finds the same id there and says "submitted" without writing again
+      const late = new Promise((ok) => setTimeout(() => ok({ ...r, state: 'failed', tries: (r.tries || 0) + 1, reason: 'failed' }), 25000));
+      const done = fb ? await Promise.race([attempt(r, fb, { online: isOnline() }), late]) : { ...r, state: isOnline() ? 'failed' : 'queued' };
       saveRecord(done);
       clearTimeout(retryTimer);
       if (done.state === 'waiting' || done.state === 'failed') retryTimer = setTimeout(flush, done.state === 'waiting' ? 65000 : 30000 * Math.min(done.tries || 1, 6));
