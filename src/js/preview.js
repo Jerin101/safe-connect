@@ -17,6 +17,7 @@ import { initDakun } from './dakun.js';
 import { initProvide } from './provide.js';
 import { initDriverWatch } from './driverwatch.js';
 import { initEmergency } from './emergency.js';
+import { CAT_IDS } from './soscats.js';
 import { initLive } from './live.js';
 
 // Texts shown to people live in js/lang/bn.json and js/lang/en.json (CLAUDE.md); "ui" = buttons, labels and
@@ -719,9 +720,15 @@ async function route() {
     return;
   }
   if (name === 'send') {
+    // #/sos shows the six kinds of help; #/sos/<kind> shows only that kind. Moving between them only redraws the part
+    // below the call and SOS buttons: the SOS message, the location and a running live share are left alone.
     $('main').dataset.page = 'send';
-    showSos(intent?.pos || null, Boolean(intent?.ask));
-    finish('send', titleOf('send'), 'sosTitle', intent);
+    const kind = CAT_IDS.includes(rest[0]) ? rest[0] : '';
+    if (rest.length && (rest.length > 1 || !kind)) history.replaceState(null, '', kind ? `#/sos/${kind}` : '#/sos');
+    const redraw = !$('sos').hidden && !intent;
+    sosKind = kind;
+    if (redraw) paintSosView(); else showSos(intent?.pos || null, Boolean(intent?.ask));
+    finish('send', titleOf('send'), kind ? 'sosCatTitle' : 'sosTitle', intent);
     return;
   }
   if (name === 'prepare') {
@@ -1023,7 +1030,13 @@ function renderMyArea() {
 let toastTimer = 0;
 // জরুরি সাহায্য (R5): the big 999, "এখন যা করবেন", this area's numbers and the helplines by need
 let sosAreaName = '';     // the chosen area's name for the SMS when there is no location
-function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), area: $('sosArea'), quick: $('sosQuick'), lines: $('sosLines'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare') }); }
+let sosKind = '';   // the kind of help chosen on #/sos/<kind> ('' = the list)
+// the list of kinds or one kind: everything that is not the call, the SOS message or the safety tools is hidden in a kind's view
+function paintSosView() {
+  $('sos').dataset.view = sosKind ? 'cat' : 'list';
+  emergency?.view($('sosCats'), $('sosCat'), sosKind);
+}
+function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); $('sos').dataset.view = sosKind ? 'cat' : 'list'; emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare'), pack: $('sosPack'), cats: $('sosCats'), view: $('sosCat'), cat: sosKind }); }
 // The pilot place (district key, upazila) of an area from js/near.js, when we have official numbers for it; else null.
 function pilotPlace(a) {
   const key = String(a.district).toLowerCase().replace(/[^a-z]/g, '');
@@ -1119,6 +1132,7 @@ function makeNear() {
       return { situation: sit, label: LANG[lang].ui.sits[sit][1], bn: text('bn'), en: text('en') };
     }),
     openPeople: () => { $('peopleBox').open = true; $('peopleBox').scrollIntoView({ block: 'start' }); $('pName').focus({ preventScroll: true }); },
+    areaContactsFor: (a, ids) => { const p = pilotPlace(a); if (!p) return []; try { const g = areaContacts(data, p); return ids.map((id) => pickContact(g, id)).filter(Boolean); } catch { return []; } },   // the area's contacts of some groups (#/sos/<kind>)
     areaRecords: (a) => { const p = pilotPlace(a); if (!p) return null; try { const g = areaContacts(data, p); return ['police', 'tourist_police', 'local', 'town', 'administration'].map((id) => pickContact(g, id)).filter(Boolean); } catch { return null; } },
     officialRows: (a) => { const p = pilotPlace(a); if (!p) return null; try { return firstRows(p, areaContacts(data, p)); } catch { return null; } },
   });
@@ -1493,7 +1507,7 @@ $('sosUseApproxBtn').addEventListener('click', () => {
   if (candidate) setSosPos(candidate, candidate.at || Date.now());
 });
 $('sosBtn').addEventListener('click', () => openSos(null));
-$('sosBack').addEventListener('click', goHome);
+$('sosBack').addEventListener('click', () => { if (sosKind) go('sos'); else goHome(); });   // inside a kind of help, Back returns to the list
 $('sosMsg').addEventListener('input', () => { sos.edited = true; renderSend(); });
 $('bipodBtn').addEventListener('click', (e) => {
   if (getPeople().length) { markOpened(); return; }
