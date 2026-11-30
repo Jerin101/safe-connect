@@ -9,7 +9,7 @@ import { initAuth, ICON as ROLE_ICON } from './auth.js';
 import { REPORT_DISTRICTS, hasPhone } from './reports.js';
 import { review, isEmergency } from './verify.js';
 import { initNetStatus } from './netstatus.js';
-import { helpLink, parseHelp, buildSms, smsParts, minutesAgo, pickPolice, SITUATIONS } from './bipod.js';
+import { helpLink, trackLink, parseHelp, buildSms, smsParts, minutesAgo, pickPolice, SITUATIONS } from './bipod.js';
 import { BRANDS, LIVE, CHECKED } from './prepare.js';
 import { icon as lineIcon } from './icons.js';
 import { initNear } from './near.js';
@@ -1022,7 +1022,7 @@ function renderMyArea() {
 let toastTimer = 0;
 // জরুরি সাহায্য (R5): the big 999, "এখন যা করবেন", this area's numbers and the helplines by need
 let sosAreaName = '';     // the chosen area's name for the SMS when there is no location
-function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), area: $('sosArea'), lines: $('sosLines'), extras: $('sosExtras'), ready: $('sosReady') }); }
+function showEmergency() { near?.area().then((a) => { const n = a ? near.label(a) : ''; if (n !== sosAreaName) { sosAreaName = n; if (!$('sos').hidden) refreshMessage(); } }).catch(() => {}); emergency?.show({ call: $('sosCall'), sit: sos.situation, steps: $('sitSteps'), area: $('sosArea'), lines: $('sosLines'), extras: $('sosExtras'), ready: $('sosReady'), live: $('sosLiveShare') }); }
 // The pilot place (district key, upazila) of an area from js/near.js, when we have official numbers for it; else null.
 function pilotPlace(a) {
   const key = String(a.district).toLowerCase().replace(/[^a-z]/g, '');
@@ -1108,6 +1108,8 @@ function makeNear() {
     situation: () => sos.situation,
     remembers, fill, fmtDate,
     sendHelp: () => $('bipodBtn').click(),
+    signIn: (button) => auth.tap(button),
+    liveShare: { start: () => live.startSos(), stop: () => live.stopSos(), state: () => live.sosState() },   // Phase 1: the same share as the Live page
     people: () => getPeople(),
     // the SOS message for each situation, in Bangla and English, without place or location (kept in the offline pack)
     smsTemplates: () => SITUATIONS.map((sit) => {
@@ -1199,9 +1201,18 @@ function sosMessage() {
   if (police && !police.thana) texts.police = texts.policeDistrict;   // "পুলিশ:" unless it is the thana's OC
   // UC-08 3.1: no location → the SMS still says the chosen area
   return buildSms({ texts, situation: s.sits[sos.situation][1], area: areaText(place, smsLang()) || (sos.pos ? '' : sosAreaName), police: police?.phone || '',
-    link: sos.pos && !sos.pos.demo ? helpLink(sos.pos, sos.at, sos.situation) : '' });
+    link: sos.pos && !sos.pos.demo ? helpLink(sos.pos, sos.at, sos.situation) : '',
+    // only while a live share really exists on this phone; otherwise the snapshot-only message, as before
+    trackLink: !sos.safe && live ? (() => { const st = live.sosState(); return st.active ? trackLink(st.id) : ''; })() : '' });
 }
 function refreshMessage() { if (!sos.edited) $('sosMsg').value = sosMessage(); renderSend(); }
+// Live sharing started or ended (js/live.js): the SMS gets the live link, or loses it. A message the person edited is never rewritten,
+// except that a live link is taken out once its share has ended, so a dead link is not sent by mistake.
+addEventListener('sc-live', () => {
+  if ($('sos').hidden) return;
+  if (!sos.edited) { refreshMessage(); return; }
+  if (!live?.sosState().active) { $('sosMsg').value = $('sosMsg').value.split('\n').filter((l) => !l.includes('#/track/')).join('\n'); renderSend(); }
+});
 
 function renderSituations() {
   $('situations').replaceChildren(...Object.entries(t().sits).map(([k, [label]]) => {

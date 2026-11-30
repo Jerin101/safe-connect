@@ -33,7 +33,8 @@ export function initLive(ctx) {
   let view = null;
   let pendingCommute = null;                   // from সেবা ডাকুন: the ride's vehicle and destination
 
-  const load = async () => { if (!TR) TR = await import('./track.js'); if (!FB) FB = await import('./firebase.js'); return [FB, TR]; };
+  // ctx.modules lets a test hand in stand-ins for track.js and firebase.js (no network); the page never sets it.
+  const load = async () => { if (!TR) TR = ctx.modules?.track || await import('./track.js'); if (!FB) FB = ctx.modules?.firebase || await import('./firebase.js'); return [FB, TR]; };
   // Real time minus this phone's clock (a wrong phone clock made links "expire" at once). Read from our own site's Date header.
   let clock = null, clockAt = 0;
   async function realTimeOffset() {
@@ -99,30 +100,73 @@ export function initLive(ctx) {
     box.append(el('h2', null, A.q), el('p', 'muted', A.note), pills(yes, no), later);
     return box;
   }
-  async function startShare() {
-    const [fb, tr] = await load();
-    if (!navigator.geolocation) return say(T().noGps);
-    say(T().finding);
-    try { const b = await navigator.getBattery?.(); battery = b ? b : null; } catch { battery = null; }
-    const skew = await realTimeOffset();
-    if (Math.abs(skew) > TR.CLOCK_WARN_MS) ctx.toast(fill(T().clockOff, { m: num(Math.round(Math.abs(skew) / 60000)) }));
-    // GPS first and never an old reading; if GPS cannot fix in 20 s (indoors), the network position is the last resort.
-    const getFix = (ok, bad) => locateBest(ok, (e) => { if (e && e.code === 1) bad(e); else locate(ok, bad, { precise: false, timeout: 10000, maximumAge: 0 }); }, { timeout: 20000, targetAccuracy: 30, maximumAge: 0 });
-    getFix(async (pos) => {
-      const id = tr.newShareId();
-      try {
-        const commute = pendingCommute && tr.plateOk(pendingCommute.vehicleNo) ? pendingCommute : pendingCommute ? { vehicleType: pendingCommute.vehicleType, ...(pendingCommute.destination ? { destination: pendingCommute.destination } : {}) } : {};
-        if (commute.destination && !tr.destinationOk(commute.destination)) delete commute.destination;
-        await fb.startShare(id, minutes, tr.pointFrom(pos.coords, battery?.level), commute, skew);
-        pendingCommute = null;
-        share = { id, expiresAt: Date.now() + minutes * 60000 };
-        store.set(KEY, JSON.stringify({ id, expiresAt: share.expiresAt }));
-        last = pos.coords; fixInfo = { accuracy: pos.coords.accuracy, at: Date.now() }; lastSent = Date.now(); denied = 0;
-        startWatch();
-        paintActive();
-      } catch (e) { say(errText(e)); }
-    }, (e) => say(e && e.code === 1 ? T().allowLocation : T().noFix));   // UC-10 5.2
+  // The one place a share is created (the Live page and the SOS page both use it). It never starts by itself: the caller
+  // runs it only from a tap. Resolves { ok: true, id } or { ok: false, reason } with reason = nogps | denied | nofix | failed | busy.
+  // A second call while one is starting, or while a share is already running, never makes a second share.
+  let starting = false;
+  async function beginShare({ commute = {}, mins = minutes } = {}) {
+    if (share) return { ok: true, id: share.id, reused: true };
+    if (starting) return { ok: false, reason: 'busy' };
+    starting = true;
+    try {
+      const [fb, tr] = await load();
+      if (!navigator.geolocation) return { ok: false, reason: 'nogps' };
+      say(T().finding);
+      try { const b = await navigator.getBattery?.(); battery = b ? b : null; } catch { battery = null; }
+      const skew = await realTimeOffset();
+      if (Math.abs(skew) > TR.CLOCK_WARN_MS) ctx.toast(fill(T().clockOff, { m: num(Math.round(Math.abs(skew) / 60000)) }));
+      // GPS first and never an old reading; if GPS cannot fix in 20 s (indoors), the network position is the last resort.
+      const getFix = (ok, bad) => locateBest(ok, (e) => { if (e && e.code === 1) bad(e); else locate(ok, bad, { precise: false, timeout: 10000, maximumAge: 0 }); }, { timeout: 20000, targetAccuracy: 30, maximumAge: 0 });
+      const fix = await new Promise((done) => getFix((pos) => done({ pos }), (err) => done({ err })));   // UC-10 5.2
+      if (!fix.pos) return { ok: false, reason: fix.err && fix.err.code === 1 ? 'denied' : 'nofix' };
+      const pos = fix.pos, id = tr.newShareId();
+      try { await fb.startShare(id, mins, tr.pointFrom(pos.coords, battery?.level), commute, skew); }
+      catch (e) { return { ok: false, reason: 'failed', error: e }; }
+      share = { id, expiresAt: Date.now() + mins * 60000 };
+      try { store.set(KEY, JSON.stringify({ id, expiresAt: share.expiresAt })); } catch { /* the share still runs */ }
+      last = pos.coords; fixInfo = { accuracy: pos.coords.accuracy, at: Date.now() }; lastSent = Date.now(); denied = 0;
+      startWatch();
+      announce();
+      return { ok: true, id };
+    } finally { starting = false; }
   }
+  async function startShare() {
+    const pc = pendingCommute;
+    const commute = pc && TR.plateOk(pc.vehicleNo) ? pc : pc ? { vehicleType: pc.vehicleType, ...(pc.destination ? { destination: pc.destination } : {}) } : {};
+    if (commute.destination && !TR.destinationOk(commute.destination)) delete commute.destination;
+    const r = await beginShare({ commute });
+    if (r.ok) { pendingCommute = null; paintActive(); return; }
+    if (r.reason === 'busy') return;
+    say(r.reason === 'nogps' ? T().noGps : r.reason === 'denied' ? T().allowLocation : r.reason === 'nofix' ? T().noFix : errText(r.error));
+  }
+  const announce = () => { try { dispatchEvent(new Event('sc-live')); } catch { /* no window (tests) */ } };
+
+  /* ---------- the SOS page (explicit tap only) ---------- */
+  // "Share my live location" inside the SOS flow. Same share, same rules, same family view; this only adds a way to start it from
+  // #/sos. Nothing starts until the person taps; nothing is queued for later; a failure is reported as it is.
+  // Resolves { ok: true, id, link } or { ok: false, reason } with reason = offline | signin | verify | nogps | denied | nofix | failed | busy.
+  async function startSos() {
+    if (share) return { ok: true, id: share.id, link: linkOf(share.id), reused: true };
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return { ok: false, reason: 'offline' };
+    let fb, slow;
+    try { [fb] = await Promise.race([load(), new Promise((_, no) => { slow = setTimeout(() => no(new Error('slow')), 12000); })]); } catch { return { ok: false, reason: 'offline' }; } finally { clearTimeout(slow); }
+    let user = null, verified = false;
+    try { user = await fb.currentUser(); verified = !!user && await fb.isVerified(); } catch { return { ok: false, reason: 'offline' }; }
+    if (!user) return { ok: false, reason: 'signin' };
+    if (!verified) return { ok: false, reason: 'verify' };
+    if (!share) { const s = saved(); if (s) { share = { id: s.id, expiresAt: s.expiresAt, resumed: true }; startWatch(); announce(); return { ok: true, id: s.id, link: linkOf(s.id), reused: true }; } }
+    const r = await beginShare({ commute: {}, mins: 60 });
+    if (r.ok) return { ok: true, id: r.id, link: linkOf(r.id) };
+    const lim = r.reason === 'failed' && r.error && ['limit-wait', 'limit-day'].includes(r.error.code) ? r.error.code : r.reason;   // the rules allow one share a minute, 20 a day
+    return { ok: false, reason: lim, error: r.error };
+  }
+  // What the SOS page may show: active only while a share really exists on this phone and has not expired.
+  function sosState(now = Date.now()) {
+    if (!share || share.expiresAt <= now) return { active: false };
+    return { active: true, id: share.id, link: linkOf(share.id), expiresAt: share.expiresAt, lastSent, stale: !lastSent || now - lastSent > 30000 };
+  }
+  // Stop on purpose: deletes the share and tells the truth about whether the server could be reached.
+  async function stopSos() { return finish(false, false, true); }
   function startWatch() {
     if (watchId != null || !navigator.geolocation) return;
     // A slow GPS fix (timeout) is not an error here: the last good point keeps being sent. Only "denied" is reported.
@@ -170,10 +214,13 @@ export function initLive(ctx) {
     clearInterval(sendTimer); clearTimeout(endTimer); sendTimer = endTimer = null;
     removeEventListener('beforeunload', warnLeave);
   }
-  async function finish(reached, problem = false) {
+  async function finish(reached, problem = false, byPerson = false) {
     const id = share?.id; stopWatch(); share = null;
-    try { localStorage.removeItem(KEY); if (reached) clearArrive(); else store.set(ARRIVE, String(Date.now())); } catch { /* fine */ }
-    if (id) { try { await (await load())[0].endShare(id); } catch { /* the rules let it expire anyway */ } }
+    let deleted = !id;
+    try { localStorage.removeItem(KEY); if (reached) clearArrive(); else if (!byPerson) store.set(ARRIVE, String(Date.now())); } catch { /* fine */ }
+    if (id) { try { await (await load())[0].endShare(id); deleted = true; } catch { /* the rules let it expire anyway */ } }
+    announce();
+    if (byPerson) return deleted;   // the SOS page tells the person itself
     if (!view?.isConnected) { ctx.toast(reached ? T().endedReached : problem ? T().endedProblem : T().endedTime); return; }
     const h = el('h1', 'page-title', T().title); h.id = 'liveTitle'; h.tabIndex = -1;
     const kids = [card(h, el('p', 'muted', reached ? T().endedReached : problem ? T().endedProblem : T().endedTime))];
@@ -358,6 +405,7 @@ export function initLive(ctx) {
 
   return {
     show, track, close: closeTrack,
+    startSos, stopSos, sosState,
     // from a ride (সেবা ডাকুন): open #/live with the vehicle and destination ready; the person taps Start
     shareRide(commute) { pendingCommute = commute; minutes = 60; ctx.go('live'); },
     active: () => !!share,
