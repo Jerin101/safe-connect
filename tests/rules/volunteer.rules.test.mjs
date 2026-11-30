@@ -35,6 +35,13 @@ describe('applying', () => {
     await assertFails(apply(db(RINA), RINA, { note: 'ফোন 01712345678' }));
     await assertFails(apply(db(RINA), RINA, { upazila: '01712345678' }));
   });
+  test('phone numbers in +880 form, with spaces or dashes, and in Bangla digits are refused', async () => {
+    await assertFails(apply(db(RINA), RINA, { note: 'call +8801712345678' }));
+    await assertFails(apply(db(RINA), RINA, { note: 'call +880 1712-345678' }));
+    await assertFails(apply(db(RINA), RINA, { note: 'ফোন ০১৭১২৩৪৫৬৭৮' }));
+    await assertFails(apply(db(RINA), RINA, { note: 'ফোন +৮৮০১৭১২৩৪৫৬৭৮' }));
+    await assertSucceeds(apply(db(RINA), RINA, { note: 'আমি ২০২৪ সাল থেকে কাজ করি' }));   // a year is not a phone number
+  });
   test('no extra fields (for example a home address)', async () => { await assertFails(apply(db(RINA), RINA, { address: 'বাড়ি ১২' })); });
   test('a bad district or a too long note is refused', async () => {
     await assertFails(apply(db(RINA), RINA, { district: 'No akhali' }));
