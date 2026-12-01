@@ -27,10 +27,31 @@
 - Browser tests on the integrated branch (1 Dec 2026, local server and Firebase emulators): signed-in 10 of 10, regression 18 of 18 (includes the service worker cache holding every listed file at v93), Emergency categories 13 of 13. These do NOT open the new dashboards (activity, My jobs, admin centre, Volunteers): that is still NOT TESTED.
 - Bangla/English text reviewed for the volunteer texts; wording fixes applied.
 
+## Dashboard verification (1 Dec 2026): `tests/browser/dashboards-test.mjs`
+Run with `npm run test:dashboards`. It drives the REAL site code in Chrome against the Firebase Emulator Suite with the REAL `firestore.rules` of this repo (the same file that was deployed), using test accounts and test data only. **It does not touch the production project.** Result: **17 of 17 PASS**, run twice in a row. Each screen was tested at 360 px and at 1280 px (desktop), in English.
+
+| Screen | Evidence | Result |
+|---|---|---|
+| User: My activity | Shows own requests only; another rider's ride and place do not appear; provider name and bill show for a completed ride; empty state text; no horizontal overflow at 360 px; no script errors | PASS |
+| User: My activity, error | With the server blocked, no made-up list appears | PASS (weak check: it only proves no list is invented) |
+| Provider: My jobs | Empty state; paid, cancelled ("Cancelled by the rider"), unpaid completed ("Waiting for payment mark") rows; no rider name, e-mail or uid on the page; no overflow | PASS |
+| Provider: not approved | A waiting provider does not get My jobs | PASS |
+| Admin: counts and Service requests | Count cards load; request rows; Details open; the list and details show no rider name, e-mail, uid or exact position; empty state | PASS |
+| Admin: Volunteers | Form validation (missing upazila, missing consent); a note with a phone number is refused and nothing is stored; a clean application is stored with exactly the allowed fields; an admin approves; the audit entry `VOLUNTEER_APPROVED` is written once by that admin; the role stays `user`; the applicant sees "approved" and the text that the role is a separate step | PASS |
+| Role restrictions | A normal user and an approved provider see no admin navigation, and the admin queries (ride list, counts, audit list, volunteer list) are refused by the rules. A second user cannot approve or list an application | PASS |
+
+What this does **not** prove:
+- **Bangla** screens were not driven (only English).
+- **Loading and error states** were checked only as far as listed above. A real slow network or a real server error was not tested.
+- **Production data and rules:** the tests ran on emulators. Reads and writes against the deployed project were NOT tested.
+- **Indexes:** the two `rides` indexes are in the deployed list (`firebase firestore:indexes`), but their build state is NOT CHECKED (the CLI does not show it and `gcloud` is not logged in). The emulator does not need indexes, so this test cannot prove the filtered admin list works on the live project.
+- **Real phone:** NOT TESTED. Nothing here claims it.
+
+One test-data lesson, not a defect: a provider whose service type is unknown to the app (`ride`) sees the generic error page on the provider screen. Real types are the ids in `src/js/ride.js` (`cng`, `bike`, ...), and the test uses a real one.
+
 ## NOT TESTED (needs a human)
-- [ ] Signed-in screens at 360 px and on desktop (user "My activity", provider "My jobs", admin counts, requests list, "Volunteers")
+- [ ] The two `rides` indexes show "Enabled" in the Firebase Console (Firestore → Indexes)
+- [ ] The screens on the live site with a real test account
 - [ ] A real phone
-- [x] The live site serves service worker `v93-2026-12-01` (only the version was checked, not the screens)
-- [ ] A real test-account flow: apply as a volunteer, admin approves, audit entry appears
-- [ ] Test data deleted afterwards
-- Phone-number detection (`+880`, spaces/dashes, Bangla digits) in the volunteer note: PASS in the rules test. The form's own message in the browser: NOT TESTED
+- [ ] Bangla screens
+- [ ] Test data deleted afterwards (the emulator tests leave nothing in production)
