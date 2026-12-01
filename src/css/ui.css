@@ -14,13 +14,14 @@ body { margin: 0; background:
 header.site { background: var(--glass); backdrop-filter: blur(16px) saturate(1.5); -webkit-backdrop-filter: blur(16px) saturate(1.5);
   border-bottom: 1px solid var(--line); box-shadow: none; }
 header.site::before { content: ""; display: block; height: 3px; background: linear-gradient(90deg, var(--c-indigo), var(--accent), var(--c-sky), var(--c-coral)); }
-.bar1 { flex-wrap: nowrap; gap: 10px; padding-block: 8px; }
+/* The header row may wrap: when the logo, the area chip and the buttons do not fit side by side, the chip goes to its own line instead of overlapping or being cut (issue: header layout). */
+.bar1 { flex-wrap: wrap; gap: 6px 10px; padding-block: 8px; }
 .bar2 { display: none; }                                   /* the search pill: the round search button does the same */
 .hpill.hsearch { display: grid; place-items: center; }
 .logo { font-size: 1.15rem; letter-spacing: -0.01em; }
 .mark { background: linear-gradient(135deg, var(--grad-1), var(--grad-2)); color: var(--on-color); border-radius: 11px; box-shadow: 0 4px 12px var(--c-indigo-soft); }
 .logo-text { background: linear-gradient(90deg, var(--title-2), var(--title-3)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.areachip { flex: 1 1 auto; max-width: 340px; border-radius: 14px; padding: 6px 12px; background: var(--surface-2); }
+.areachip { flex: 1 1 11rem; max-width: 340px; border-radius: 14px; padding: 6px 12px; background: var(--surface-2); }
 .areachip:hover { background: var(--tint); }
 .areachip > svg:first-child { color: var(--accent); }
 .top-actions { gap: 6px; }
@@ -32,7 +33,10 @@ header.site::before { content: ""; display: block; height: 3px; background: line
 .hpill.acct { border: 0; background: var(--surface-2); }
 .hpill.cta { background: linear-gradient(135deg, var(--grad-1), var(--grad-2)); color: var(--on-color); }
 .hpill.lang { background: var(--surface-2); font-weight: 700; }
-@media (max-width: 760px) { .areachip { flex: 1 1 0; padding: 4px 10px; } }
+@media (max-width: 760px) { .areachip { flex: 1 1 8rem; padding: 4px 10px; } }
+/* 431-760 px: row 1 = logo + buttons, row 2 = the area chip (the chip is last in the page order, so tab order is unchanged) */
+@media (min-width: 431px) and (max-width: 760px) { .top-actions { order: 1; margin-inline-start: auto; } .areachip { order: 2; flex: 1 1 100%; max-width: none; } }
+@media (max-width: 520px) { .logo .logo-text { display: none; } }
 @media (max-width: 430px) { .bar1 { gap: 6px; } .top-actions { gap: 4px; } .hpill { padding: 6px 9px; } .areachip { padding: 4px 8px; } }
 
 /* ---------- main tabs: a floating pill on phones ---------- */
@@ -137,7 +141,7 @@ footer .wrap { padding-block: 18px; gap: 8px; }
 #smsHint, #privacy, #areaHint, .hero .greet, .hero .lead, .hero .coverage { display: none; }
 
 /* phones: the logo keeps only its mark */
-@media (max-width: 430px) { .logo { display: flex; min-width: 36px; } .logo .logo-text { display: none; } .mark { width: 34px; height: 34px; } }
+@media (max-width: 430px) { .logo { display: none; } .top-actions { margin-inline-start: auto; } }   /* the Home button of the bottom bar does the same; the area name needs the room */
 
 /* home: the first 8 national numbers and a "see more" link; the sources live on the numbers page */
 .row-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -212,11 +216,13 @@ body > main { flex: 1 0 auto; }
 @media (max-width: 760px) {
   .areachip { min-width: 0 !important; overflow: hidden; }
   .areachip span, .areachip .chip-short { min-width: 0; max-width: 100%; }
+  /* the name wraps to a second line instead of being cut with ... */
+  .areachip .chip-short { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; }
 }
 .vfy .tag { margin-inline-end: 4px; }
 
 /* Phones: "Aa" opens a small Display menu (night / day and bigger text) because the night button has no room in the header. */
-.top-actions { position: relative; }
+.top-actions { position: relative; flex-wrap: wrap; }
 .disp-menu { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-end: 0; display: grid; gap: 6px; min-width: 210px; padding: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .disp-menu[hidden] { display: none; }
 .disp-menu .btn { justify-content: flex-start; }
