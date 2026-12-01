@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3210" height="1246" viewBox="0 0 3210 1246" font-family="Arial, Helvetica, sans-serif" font-size="12">
+<defs><marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1 1 L11 6 L1 11" fill="none" stroke="#000"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M230 400 L230 310" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="230,400 224,393 230,386 236,393" fill="#000" stroke="#000"/>
+<text x="236" y="394" text-anchor="start">1</text>
+<text x="236" y="324" text-anchor="start">0..3</text>
+<path d="M650 400 L650 310" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="656" y="394" text-anchor="start">1</text>
+<text x="656" y="324" text-anchor="start">0..*</text>
+<path d="M1070 400 L1070 310" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="1076" y="394" text-anchor="start">1</text>
+<text x="1076" y="324" text-anchor="start">0..1</text>
+<path d="M230 626 L230 716" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="236" y="640" text-anchor="start">1</text>
+<text x="236" y="710" text-anchor="start">0..*</text>
+<path d="M650 626 L650 716" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="656" y="640" text-anchor="start">1</text>
+<text x="656" y="710" text-anchor="start">0..*</text>
+<path d="M1070 626 L1070 716" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="1076" y="640" text-anchor="start">1</text>
+<text x="1076" y="710" text-anchor="start">0..*</text>
+<path d="M650 924 L650 1014" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="650,924 644,931 650,938 656,931" fill="#000" stroke="#000"/>
+<text x="656" y="938" text-anchor="start">1</text>
+<text x="656" y="1008" text-anchor="start">0..*</text>
+<path d="M1340 460 L1470 460" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="1344" y="456" text-anchor="start">1</text>
+<text x="1466" y="456" text-anchor="end">0..1</text>
+<path d="M1660 680 L1660 770" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="1660,680 1654,687 1660,694 1666,687" fill="#000" stroke="#000"/>
+<text x="1666" y="694" text-anchor="start">1</text>
+<text x="1666" y="764" text-anchor="start">0..1</text>
+<path d="M1850 460 L1980 460" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="1854" y="456" text-anchor="start">0..1</text>
+<text x="1976" y="456" text-anchor="end">0..*</text>
+<path d="M1310 400 L1310 340 L2180 340 L2180 400" fill="none" stroke="#000" stroke-width="1.2"/>
+<text x="1316" y="394" text-anchor="start">1</text>
+<text x="2186" y="394" text-anchor="start">0..*</text>
+<path d="M2020 860 L2020 950" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="2020,860 2014,867 2020,874 2026,867" fill="#000" stroke="#000"/>
+<text x="2026" y="874" text-anchor="start">1</text>
+<text x="2026" y="944" text-anchor="start">1</text>
+<text x="2026" y="909" text-anchor="start">pickup</text>
+<path d="M2220 860 L2220 950" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="2220,860 2214,867 2220,874 2226,867" fill="#000" stroke="#000"/>
+<text x="2226" y="874" text-anchor="start">1</text>
+<text x="2226" y="944" text-anchor="start">0..1</text>
+<text x="2226" y="909" text-anchor="start">drop</text>
+<path d="M2375 860 L2375 950" fill="none" stroke="#000" stroke-width="1.2"/>
+<polygon points="2375,860 2369,867 2375,874 2381,867" fill="#000" stroke="#000"/>
+<text x="2381" y="874" text-anchor="start">1</text>
+<text x="2381" y="944" text-anchor="start">0..2</text>
+<path d="M2380 630 L2980 630 L2980 950" fill="none" stroke="#000" stroke-width="1.2" stroke-dasharray="6 4" marker-end="url(#tri)"/>
+<text x="2390" y="624" text-anchor="start">«use»</text>
+<rect x="40" y="400" width="1300" height="226" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="40" y="400" width="1300" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="690.0" y="421" text-anchor="middle" font-weight="bold" font-size="14">User</text>
+<line x1="40" y1="538" x2="1340" y2="538" stroke="#000" stroke-width="1.2"/>
+<text x="48" y="453">+name: string</text>
+<text x="48" y="471">+email: string</text>
+<text x="48" y="489">+lang: string</text>
+<text x="48" y="507">+role: string</text>
+<text x="48" y="525">+createdAt: timestamp</text>
+<text x="48" y="559">+saveProfile(name: string, lang: string): Promise</text>
+<text x="48" y="577">+roleOf(user, lang: string): Promise</text>
+<text x="48" y="595">+setUserRole(uid: string, audit, role: string): Promise</text>
+<text x="48" y="613">+listUsers(): Promise</text>
+<rect x="40" y="138" width="380" height="172" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="40" y="138" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="230.0" y="159" text-anchor="middle" font-weight="bold" font-size="14">FamilyMember</text>
+<line x1="40" y1="240" x2="420" y2="240" stroke="#000" stroke-width="1.2"/>
+<text x="48" y="191">+name: string</text>
+<text x="48" y="209">+relation: string</text>
+<text x="48" y="227">+phone: string</text>
+<text x="48" y="261">+readFamily(uid: string): Promise</text>
+<text x="48" y="279">+saveFamily(uid: string, people): Promise</text>
+<text x="48" y="297">+deleteFamily(uid: string): Promise</text>
+<rect x="460" y="30" width="380" height="280" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="460" y="30" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="650.0" y="51" text-anchor="middle" font-weight="bold" font-size="14">Report</text>
+<line x1="460" y1="222" x2="840" y2="222" stroke="#000" stroke-width="1.2"/>
+<text x="468" y="83">+uid: string</text>
+<text x="468" y="101">+recordId: string</text>
+<text x="468" y="119">+district: string</text>
+<text x="468" y="137">+area: string</text>
+<text x="468" y="155">+problem: string</text>
+<text x="468" y="173">+note: string</text>
+<text x="468" y="191">+status: string</text>
+<text x="468" y="209">+createdAt: timestamp</text>
+<text x="468" y="243">+sendReport(fields): Promise</text>
+<text x="468" y="261">+myReports(uid: string): Promise</text>
+<text x="468" y="279">+allReports(): Promise</text>
+<text x="468" y="297">+setReportStatus(reportId, audit, status: string): Promise</text>
+<rect x="880" y="66" width="380" height="244" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="880" y="66" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="1070.0" y="87" text-anchor="middle" font-weight="bold" font-size="14">VolunteerApplication</text>
+<line x1="880" y1="222" x2="1260" y2="222" stroke="#000" stroke-width="1.2"/>
+<text x="888" y="119">+district: string</text>
+<text x="888" y="137">+upazila: string</text>
+<text x="888" y="155">+note: string</text>
+<text x="888" y="173">+consent: bool</text>
+<text x="888" y="191">+status: string</text>
+<text x="888" y="209">+createdAt: timestamp</text>
+<text x="888" y="243">+applyVolunteer({district, upazila, note}): Promise</text>
+<text x="888" y="261">+withdrawVolunteerApp(): Promise</text>
+<text x="888" y="279">+pendingVolunteerApps(): Promise</text>
+<text x="888" y="297">+reviewVolunteerApp(uid: string, status: string): Promise</text>
+<rect x="40" y="716" width="380" height="190" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="40" y="716" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="230.0" y="737" text-anchor="middle" font-weight="bold" font-size="14">AuditEntry</text>
+<line x1="40" y1="872" x2="420" y2="872" stroke="#000" stroke-width="1.2"/>
+<text x="48" y="769">+actorUid: string</text>
+<text x="48" y="787">+action: string</text>
+<text x="48" y="805">+entity: string</text>
+<text x="48" y="823">+entityId: string</text>
+<text x="48" y="841">+at: timestamp</text>
+<text x="48" y="859">+meta: map</text>
+<text x="48" y="893">+listAudit({action, actorUid, from, to, after}): Promise</text>
+<rect x="460" y="716" width="380" height="208" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="460" y="716" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="650.0" y="737" text-anchor="middle" font-weight="bold" font-size="14">SosEvent</text>
+<line x1="460" y1="854" x2="840" y2="854" stroke="#000" stroke-width="1.2"/>
+<text x="468" y="769">+uid: string</text>
+<text x="468" y="787">+situation: string</text>
+<text x="468" y="805">+status: string</text>
+<text x="468" y="823">+createdAt: timestamp</text>
+<text x="468" y="841">+expiresAt: timestamp</text>
+<text x="468" y="875">+createSosEvent(id: string, situation: string): Promise</text>
+<text x="468" y="893">+readSosEvent(id: string): Promise</text>
+<text x="468" y="911">+closeSosEvent(id: string): Promise</text>
+<rect x="880" y="716" width="380" height="262" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="880" y="716" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="1070.0" y="737" text-anchor="middle" font-weight="bold" font-size="14">LiveShare</text>
+<line x1="880" y1="908" x2="1260" y2="908" stroke="#000" stroke-width="1.2"/>
+<text x="888" y="769">+uid: string</text>
+<text x="888" y="787">+lat: number</text>
+<text x="888" y="805">+lon: number</text>
+<text x="888" y="823">+battery: int</text>
+<text x="888" y="841">+status: string</text>
+<text x="888" y="859">+startedAt: timestamp</text>
+<text x="888" y="877">+updatedAt: timestamp</text>
+<text x="888" y="895">+expiresAt: timestamp</text>
+<text x="888" y="929">+startShare(id, minutes, point, commute, skewMs): Promise</text>
+<text x="888" y="947">+updateShare(id, point): Promise</text>
+<text x="888" y="965">+endShare(id): Promise</text>
+<rect x="460" y="1014" width="380" height="172" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="460" y="1014" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="650.0" y="1035" text-anchor="middle" font-weight="bold" font-size="14">SosAck</text>
+<line x1="460" y1="1116" x2="840" y2="1116" stroke="#000" stroke-width="1.2"/>
+<text x="468" y="1067">+uid: string</text>
+<text x="468" y="1085">+name: string</text>
+<text x="468" y="1103">+at: timestamp</text>
+<text x="468" y="1137">+ackSosEvent(id: string, name: string): Promise</text>
+<text x="468" y="1155">+myAck(id: string): Promise</text>
+<text x="468" y="1173">+listAcks(id: string): Promise</text>
+<rect x="1470" y="400" width="380" height="280" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="1470" y="400" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="1660.0" y="421" text-anchor="middle" font-weight="bold" font-size="14">Provider</text>
+<line x1="1470" y1="574" x2="1850" y2="574" stroke="#000" stroke-width="1.2"/>
+<text x="1478" y="453">+name: string</text>
+<text x="1478" y="471">+type: string</text>
+<text x="1478" y="489">+vehicle: string</text>
+<text x="1478" y="507">+district: string</text>
+<text x="1478" y="525">+approved: bool</text>
+<text x="1478" y="543">+createdAt: timestamp</text>
+<text x="1478" y="561">+updatedAt: timestamp</text>
+<text x="1478" y="595">+applyProvider({name, type, vehicle, district}): Promise</text>
+<text x="1478" y="613">+withdrawProvider(): Promise</text>
+<text x="1478" y="631">+pendingProviders(): Promise</text>
+<text x="1478" y="649">+approveProvider(uid: string, approved: bool): Promise</text>
+<text x="1478" y="667">+rejectProvider(uid: string): Promise</text>
+<rect x="1470" y="770" width="440" height="154" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="1470" y="770" width="440" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="1690.0" y="791" text-anchor="middle" font-weight="bold" font-size="14">ProviderPrivate</text>
+<line x1="1470" y1="854" x2="1910" y2="854" stroke="#000" stroke-width="1.2"/>
+<text x="1478" y="823">+nid: string</text>
+<text x="1478" y="841">+familyPhone: string</text>
+<text x="1478" y="875">+saveProviderPrivate({nid, familyName, familyRelation, familyPhone}): Promise</text>
+<text x="1478" y="893">+hasProviderPrivate(uid: string): Promise</text>
+<text x="1478" y="911">+readProviderPrivate(uid: string): Promise</text>
+<rect x="1980" y="400" width="400" height="460" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="1980" y="400" width="400" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="2180.0" y="421" text-anchor="middle" font-weight="bold" font-size="14">Ride</text>
+<line x1="1980" y1="700" x2="2380" y2="700" stroke="#000" stroke-width="1.2"/>
+<text x="1988" y="453">+riderUid: string</text>
+<text x="1988" y="471">+providerUid: string</text>
+<text x="1988" y="489">+type: string</text>
+<text x="1988" y="507">+district: string</text>
+<text x="1988" y="525">+status: string</text>
+<text x="1988" y="543">+estM: int</text>
+<text x="1988" y="561">+estFare: int</text>
+<text x="1988" y="579">+items: string</text>
+<text x="1988" y="597">+maxItems: int</text>
+<text x="1988" y="615">+distM: int</text>
+<text x="1988" y="633">+waitMin: int</text>
+<text x="1988" y="651">+billOk: bool</text>
+<text x="1988" y="669">+rating: int</text>
+<text x="1988" y="687">+createdAt: timestamp</text>
+<text x="1988" y="721">+requestRide(fields): Promise</text>
+<text x="1988" y="739">+acceptRide(id, p): Promise</text>
+<text x="1988" y="757">+arrived(id): Promise</text>
+<text x="1988" y="775">+startTrip(id): Promise</text>
+<text x="1988" y="793">+completeRide(id, {distM, waitMin, fare, itemsCost}): Promise</text>
+<text x="1988" y="811">+markPaid(id): Promise</text>
+<text x="1988" y="829">+cancelRide(id, by, fee): Promise</text>
+<text x="1988" y="847">+rateRide(id, rating: int): Promise</text>
+<rect x="1980" y="950" width="380" height="136" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="1980" y="950" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="2170.0" y="971" text-anchor="middle" font-weight="bold" font-size="14">PlacePoint</text>
+<line x1="1980" y1="1052" x2="2360" y2="1052" stroke="#000" stroke-width="1.2"/>
+<text x="1988" y="1003">+lat: number</text>
+<text x="1988" y="1021">+lon: number</text>
+<text x="1988" y="1039">+label: string</text>
+<rect x="2370" y="950" width="380" height="154" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="2370" y="950" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="2560.0" y="971" text-anchor="middle" font-weight="bold" font-size="14">RidePosition</text>
+<line x1="2370" y1="1052" x2="2750" y2="1052" stroke="#000" stroke-width="1.2"/>
+<text x="2378" y="1003">+lat: number</text>
+<text x="2378" y="1021">+lon: number</text>
+<text x="2378" y="1039">+at: timestamp</text>
+<text x="2378" y="1073">+sendLive(id, who, lat, lon): Promise</text>
+<text x="2378" y="1091">+clearLive(id): Promise</text>
+<rect x="2790" y="950" width="380" height="208" fill="#fff" stroke="#000" stroke-width="1.2"/>
+<rect x="2790" y="950" width="380" height="32" fill="#e6e6e6" stroke="#000" stroke-width="1.2"/>
+<text x="2980.0" y="971" text-anchor="middle" font-weight="bold" font-size="14">FareRate</text>
+<line x1="2790" y1="1088" x2="3170" y2="1088" stroke="#000" stroke-width="1.2"/>
+<text x="2798" y="1003">+district: string</text>
+<text x="2798" y="1021">+baseFare: int</text>
+<text x="2798" y="1039">+perKmRate: int</text>
+<text x="2798" y="1057">+waitingRate: int</text>
+<text x="2798" y="1075">+minFare: int</text>
+<text x="2798" y="1109">+readRates(district: string): Promise</text>
+<text x="2798" y="1127">+readRateTable(): Promise</text>
+<text x="2798" y="1145">+setRates(type, r, district: string): Promise</text>
+</svg>
