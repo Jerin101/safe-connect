@@ -21,7 +21,9 @@
 | `project_management/` | Journal generator and Git tracker scripts |
 | `submission_reports/` | Generated contribution reports for submission |
 | `firebase.json`, `firestore.rules` | Firebase files (stay at the top level) |
-| `index.html`, `preview.html`, `reset.html`, `root-redirect.js`, `demo/` | Old redirect pages, kept so old links still work |
+| `src/js/` | Website code, grouped by feature: `core/` shared helpers, `location/`, `sos/`, `ride/`, `live/`, `account/`, `admin/`; entry script `main.js`; texts in `lang/` |
+| `docs/CODE_MAP.md` | Where each feature and function lives (start here to find code) |
+| `docs/CLEANUP_REPORT.md` | What was moved, renamed and deleted in the cleanup, and what is still unchecked |
 
 ---
 
@@ -145,9 +147,9 @@ project_management/  journal and Git contribution tracker
 
 ### Automated Testing Suite
 - **154 Firestore Security Rule Tests:** `npm ci` then `npm run test:rules` runs all 154 Firestore security-rule tests in the Firebase Emulator (verifying role permissions, rate limits, fare bounds, live share privacy, and audit logging; required on every PR).
-- **Node.js Core Unit Tests:** `node --test tests/bipod-test.mjs tests/partial-load-test.mjs tests/category-words-test.mjs tests/pwa-test.mjs` (validates SMS generation, fallback resilience, phonetic/category keywords, and PWA manifest/service worker integrity).
+- **Node.js Core Unit Tests:** `node --test tests/help-message-test.mjs tests/partial-load-test.mjs tests/category-words-test.mjs tests/pwa-test.mjs` (validates SMS generation, fallback resilience, phonetic/category keywords, and PWA manifest/service worker integrity).
 - **Python Data Integrity Validators:** `python tools/validate_data.py src/data` (enforces district/upazila slugs against `areas_bangladesh.json`, validates phone formats, and source links) and `python -m unittest discover -s tests/places_data`.
-- **Chrome UI & Width-Sweep Tests:** `tests/routes-test.mjs`, `tests/near-test.mjs`, `tests/dakun-test.mjs`, `tests/autoloc-test.mjs`, and the exhaustive width-sweep `tests/width-sweep.mjs` (testing 12 pages across 320px–1440px viewport widths, light/dark themes, Bangla/English localization, and 130% font scale). See [`tests/README.md`](tests/README.md).
+- **Chrome UI & Width-Sweep Tests:** `tests/routes-test.mjs`, `tests/near-test.mjs`, `tests/ride-request-test.mjs`, `tests/autoloc-test.mjs`, and the exhaustive width-sweep `tests/width-sweep.mjs` (testing 12 pages across 320px–1440px viewport widths, light/dark themes, Bangla/English localization, and 130% font scale). See [`tests/README.md`](tests/README.md).
 
 ---
 

@@ -111,7 +111,7 @@ function check(name, ok, detail = '') {
 await permission('granted');
 await open();
 const [A, B] = await ev(`(async () => {
-  const L = await import('./js/location.js');
+  const L = await import('./js/location/location.js');
   const locs = await L.loadLocations();
   const us = locs.unions.filter((u) => u.upazila_en === 'Begumganj');
   for (const a of us) for (const b of us) {

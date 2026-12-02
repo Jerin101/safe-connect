@@ -1,6 +1,6 @@
-// The siren's tone and limits (src/js/siren.js). Run: node tests/siren-test.mjs
+// The siren's tone and limits (src/js/core/siren.js). Run: node tests/siren-test.mjs
 import assert from 'node:assert/strict';
-import { toneAt, HIGH, LOW, STEP_MS, MAX_MS, canSiren, isOn, stopSiren } from '../src/js/siren.js';
+import { toneAt, HIGH, LOW, STEP_MS, MAX_MS, canSiren, isOn, stopSiren } from '../src/js/core/siren.js';
 
 assert.equal(toneAt(0), HIGH);
 assert.equal(toneAt(STEP_MS - 1), HIGH);

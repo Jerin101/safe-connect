@@ -1,11 +1,11 @@
-// Security-rule tests for the admin service-requests center (issue #374): the exact queries js/firebase.js sends
+// Security-rule tests for the admin service-requests center (issue #374): the exact queries js/account/firebase.js sends
 // (adminCounts, adminRides). Only an admin may count or list across people; everybody else is refused.
 // Same emulator and fake "demo-" project as the other rules tests. Run: npm run test:rules
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, setDoc, collection, query, where, orderBy, limit, startAfter, getDocs, getCountFromServer } from 'firebase/firestore';
-import { COUNT_SPECS } from '../../src/js/admincenter.js';
+import { COUNT_SPECS } from '../../src/js/admin/admincenter.js';
 
 const ADMIN = 'admin-uid', RINA = 'rina-uid', KARIM = 'karim-uid';
 let env;

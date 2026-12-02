@@ -1,5 +1,5 @@
-// The family live page (#/track/<id>, src/js/live.js): place line and age above the map, scale bar, position and map links
-// below it, "not live" after 60 s, no empty card when the share has ended. Firebase is replaced by a stub (js/firebase.js is
+// The family live page (#/track/<id>, src/js/live/live.js): place line and age above the map, scale bar, position and map links
+// below it, "not live" after 60 s, no empty card when the share has ended. Firebase is replaced by a stub (js/account/firebase.js is
 // answered by this test), so no network and no data are needed. Runs once in English and once in Bangla.
 // Run: python -m http.server 8000 -d src      then      node tests/family-map-test.mjs        It must end with ALL OK.
 // Options: BASE=http://127.0.0.1:8000/  CHROME="C:\path\to\chrome.exe"  OUT=<folder for screenshots>
@@ -38,12 +38,12 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiti
 const ev = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 async function waitFor(expr, ms = 10000) { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(expr)) return true; await wait(100); } return false; }
 
-// stub of js/firebase.js: every export of the real file exists; watchShare hands the callback to the test
-const real = readFileSync(join(SRC, 'js/firebase.js'), 'utf8');
+// stub of js/account/firebase.js: every export of the real file exists; watchShare hands the callback to the test
+const real = readFileSync(join(SRC, 'js/account/firebase.js'), 'utf8');
 const names = [...real.matchAll(/export\s+(?:async\s+)?(?:function|const|let)\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]).filter((n) => n !== 'watchShare');
 const stub = `${names.map((n) => `export const ${n} = () => Promise.resolve(null);`).join('\n')}\nexport function watchShare(id, cb) { window.__cb = cb; return () => {}; }\n`;
 await send('Runtime.enable'); await send('Page.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
-await send('Fetch.enable', { patterns: [{ urlPattern: '*js/firebase.js*', requestStage: 'Request' }] });
+await send('Fetch.enable', { patterns: [{ urlPattern: '*js/account/firebase.js*', requestStage: 'Request' }] });
 handlers.push(async (d) => {
   if (d.method === 'Fetch.requestPaused') {
     await send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(stub).toString('base64') });

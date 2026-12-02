@@ -9,7 +9,7 @@
   @media (min-width: 1200px) {   /* A2: from 960 px the main side menu takes room, so the page's own side column waits until 1200 px */
     main[data-page="home"] .shell:has(> .rail:not([hidden])) { grid-template-columns: 280px minmax(0, 1fr); gap: 32px; }   /* R2: home has no sidebar */
     main[data-page="home"] .feed { grid-column: 2; grid-row: 1; }
-    /* Sticks just under the real header (--header-h is measured in js/preview.js) and scrolls inside itself when the screen is short (issue #103). */
+    /* Sticks just under the real header (--header-h is measured in js/main.js) and scrolls inside itself when the screen is short (issue #103). */
     main[data-page="home"] .rail { grid-column: 1; grid-row: 1; align-self: start; position: sticky; top: calc(var(--header-h) + 16px);
       max-height: calc(100vh - var(--header-h) - 32px); overflow-y: auto; scrollbar-width: thin;
       padding: 4px; margin: -4px; scroll-padding-block: 8px; }   /* padding and scroll-padding keep focus rings from being cut off by the scroll box */
@@ -690,7 +690,7 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 .tools-body { display: grid; gap: 14px; }
 .tools-body .panel { background: none; border: 0; box-shadow: none; padding: 0; }
 
-/* Emergency Help: six kinds of help (js/soscats.js). The list shows the kinds; one kind shows only its own help. */
+/* Emergency Help: six kinds of help (js/sos/soscats.js). The list shows the kinds; one kind shows only its own help. */
 #sos[data-view="cat"] .sos-list { display: none; }
 #sos[data-view="list"] .sos-cat-view { display: none; }
 #sosCats .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

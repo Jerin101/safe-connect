@@ -58,7 +58,7 @@ Build each part from its own issue in milestone v1.0.
   - **Amber only for warnings** (e.g. "পুরোনো তথ্য হতে পারে", the offline notice).
   - **Green only for "done"** (e.g. a tick, "ঠিক করা হয়েছে").
   - No other colours for decoration.
-- **Icons:** single-colour line icons in quiet tiles. No rainbow icon circles. The set is `src/js/icons.js` (the same icons as
+- **Icons:** single-colour line icons in quiet tiles. No rainbow icon circles. The set is `src/js/core/icons.js` (the same icons as
   `/demo/`): `icon('phone')` returns an `<svg class="sc-ic">` built with DOM calls (never `innerHTML`); sizes `--ic`, `--ic-sm`, `--ic-lg`.
 - **Every colour is a CSS variable** in `:root`, with night values in both dark-mode blocks. No colour written directly in a component.
 - **Fonts:** Manrope (English) + Noto Sans Bengali (Bangla), self-hosted (#50). No letter-spacing on Bangla text.

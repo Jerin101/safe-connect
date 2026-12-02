@@ -1,5 +1,5 @@
-// Plan section 3C: the offline report queue keeps only the report, never the person (js/reportqueue.js, the pure part).
-import { makeItem, itemFields, MAX_ITEMS, VOTE_MAX_AGE_MS } from '../src/js/reportqueue.js';
+// Plan section 3C: the offline report queue keeps only the report, never the person (js/admin/reportqueue.js, the pure part).
+import { makeItem, itemFields, MAX_ITEMS, VOTE_MAX_AGE_MS } from '../src/js/admin/reportqueue.js';
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS  ' : 'FAIL  ') + m); if (!c) bad++; };
 const draft = { recordId: 'abc123', district: 'noakhali', area: 'সোনাইমুড়ী', problem: 'changed', note: 'number changed last week' };

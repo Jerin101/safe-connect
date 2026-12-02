@@ -1,6 +1,6 @@
-// Live share helpers (src/js/track.js): the clock check and the choice between GPS readings. Run: node tests/track-test.mjs
+// Live share helpers (src/js/live/track.js): the clock check and the choice between GPS readings. Run: node tests/track-test.mjs
 import assert from 'node:assert/strict';
-import { clockOffset, replaceFix, liveAge, STALE_AFTER_S, CLOCK_WARN_MS, compassIndex, distanceParts } from '../src/js/track.js';
+import { clockOffset, replaceFix, liveAge, STALE_AFTER_S, CLOCK_WARN_MS, compassIndex, distanceParts } from '../src/js/live/track.js';
 
 // ---- the phone clock: "real time minus the phone clock"
 const real = Date.parse('Fri, 27 Nov 2026 06:00:00 GMT');

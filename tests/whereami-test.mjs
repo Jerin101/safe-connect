@@ -1,15 +1,15 @@
-// M1.2 page integration, part 1 (no browser): the "where the map puts you" model and card (js/whereami.js) with the real
+// M1.2 page integration, part 1 (no browser): the "where the map puts you" model and card (js/location/whereami.js) with the real
 // layers and the real lang files. Run: node --test tests/whereami-test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createAreaPolygons } from '../src/js/areapoly.js';
-import { whereAmI, renderWhere, BOUNDARY_MIN_M, ROUGH_M } from '../src/js/whereami.js';
+import { createAreaPolygons } from '../src/js/location/areapoly.js';
+import { whereAmI, renderWhere, BOUNDARY_MIN_M, ROUGH_M } from '../src/js/location/whereami.js';
 
 const en = JSON.parse(readFileSync('src/js/lang/en.json', 'utf8')).ui.where;
 const bn = JSON.parse(readFileSync('src/js/lang/bn.json', 'utf8')).ui.where;
 const master = JSON.parse(readFileSync('src/data/master_areas.json', 'utf8'));
-const src = readFileSync('src/js/whereami.js', 'utf8');
+const src = readFileSync('src/js/location/whereami.js', 'utf8');
 const diskFetch = async (url) => (existsSync('src/' + url) ? new Response(readFileSync('src/' + url, 'utf8')) : new Response('', { status: 404 }));
 const offline = async () => { throw new TypeError('Failed to fetch'); };
 const real = () => createAreaPolygons({ fetchFn: diskFetch });
@@ -144,6 +144,6 @@ test('card for every other state is a plain message; invalid hides the card', as
 
 test('service worker lists whereami.js and the version is above the production one', () => {
   const sw = readFileSync('src/service-worker.js', 'utf8');
-  assert.ok(sw.includes("'js/whereami.js'"));
+  assert.ok(sw.includes("'js/location/whereami.js'"));
   assert.ok(Number(sw.match(/VERSION = 'v(\d+)-/)[1]) >= 81);
 });

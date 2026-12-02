@@ -1,5 +1,5 @@
-// Plan section 3A: what the offline emergency pack keeps (js/offlinepack.js, the pure part).
-import { buildPack } from '../src/js/offlinepack.js';
+// Plan section 3A: what the offline emergency pack keeps (js/core/offlinepack.js, the pure part).
+import { buildPack } from '../src/js/core/offlinepack.js';
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS  ' : 'FAIL  ') + m); if (!c) bad++; };
 const nat = [{ id: 'national-emergency-999', category: 'emergency', name_bn: '৯৯৯', phones: ['999'], source_url: 'https://www.police.gov.bd/', retrieved_on: '2026-10-21' },

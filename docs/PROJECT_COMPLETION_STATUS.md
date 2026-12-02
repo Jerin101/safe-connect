@@ -28,7 +28,7 @@ Keep this file updated: each workstream adds its result to section 9 (update log
 ## 2. Done on `main` (verified in code and PRs; real-phone results are still **unverified**)
 
 - SOS: six-decimal coordinates, "preview locations are not real" warning, confirmation before sharing a coarse fix, best-fix acquisition (`locateBest`, target 25 m, 20 s), shared GPS point shown inside SafeConnect, accuracy limits in Bangla and English (#344, #345).
-- Nationwide approximate label "near the centre of X upazila, Y district" from 471 upazila centres (#343, `nearestUpazilaCentre` in `src/js/location.js`).
+- Nationwide approximate label "near the centre of X upazila, Y district" from 471 upazila centres (#343, `nearestUpazilaCentre` in `src/js/location/location.js`).
 - Night mode and bigger text reachable on phones (#341).
 - Offline emergency pack, SOS texts in the pack, offline vote queue, siren, silent SOS, safe-arrival check, readiness check (earlier PRs).
 - Data: 64-district area list, OpenStreetMap places for 64 districts, official fuel lists for 64 districts, 19 national helplines, official numbers for **Noakhali and Cox's Bazar only**.
@@ -44,7 +44,7 @@ Keep this file updated: each workstream adds its result to section 9 (update log
 | U5 | SOS: real-phone test of v78, SOS snapshot and consent review, remaining gaps found by that test | user phone test pending | B |
 | U6 | M1.1 master area list and T1 tests | issue #346, `docs/plans/nationwide/BUILD_PLAN_NATIONWIDE.md` M1 step 1.1 | D |
 | U7 | M1.2 boundaries for phones (`data/geo/bangladesh.json`, T2, T9) | same plan, step 1.2 | D |
-| U8 | M1.3 `js/locate.js` (point-in-area, border, sea, outside), T5 and T10 | same plan, step 1.3 | D (wiring after B) |
+| U8 | M1.3 `js/location/locate.js` (point-in-area, border, sea, outside), T5 and T10 | same plan, step 1.3 | D (wiring after B) |
 | U9 | M1.4 per-district files, lazy loading, offline layers, T6 | same plan, step 1.4 | D |
 | U10 | M2 core numbers for all 64 districts, `data/core_numbers.json`, T3, T8 | same plan, M2 | E |
 | U11 | M3 union data, one division at a time (Chattogram first) | same plan, M3 | E |
@@ -61,29 +61,29 @@ Keep this file updated: each workstream adds its result to section 9 (update log
 One owner per file. A workstream may **read** any file. It may **change** only files it owns, plus the shared-file exceptions in section 5.
 
 ### Workstream B (SOS)
-`src/js/preview.js` (SOS, help-page and SOS-map sections; the rest of the file only when the change is required by an owned section), `src/js/bipod.js`, `src/js/geo.js`, `src/js/location.js` (all of it until B's final PR is merged), `src/js/emergency.js`, `src/js/siren.js`, `src/js/speak.js`, `src/js/offlinepack.js`, `src/css/preview.css` (SOS parts), `src/index.html` (SOS and help sections: ids starting `sos`, `help`, `bipod`), `tests/bipod-test.mjs`, `tests/geo-test.mjs`, `tests/location-estimate-test.mjs`, `tests/offlinepack-test.mjs`, `tests/siren-test.mjs`, `.github/workflows/test-sos.yml` (new).
+`src/js/main.js` (SOS, help-page and SOS-map sections; the rest of the file only when the change is required by an owned section), `src/js/sos/help-message.js`, `src/js/core/geo.js`, `src/js/location/location.js` (all of it until B's final PR is merged), `src/js/sos/emergency.js`, `src/js/core/siren.js`, `src/js/core/speak.js`, `src/js/core/offlinepack.js`, `src/css/preview.css` (SOS parts), `src/index.html` (SOS and help sections: ids starting `sos`, `help`, `bipod`), `tests/help-message-test.mjs`, `tests/geo-test.mjs`, `tests/location-estimate-test.mjs`, `tests/offlinepack-test.mjs`, `tests/siren-test.mjs`, `.github/workflows/test-sos.yml` (new).
 Language namespaces: `bipod`, `sos*`, `loc*`, `emergency`, `help*`.
 
 ### Workstream C (Live Share and Firestore)
-`src/js/live.js`, `src/js/track.js`, `src/js/firebase.js`, `src/js/routemap.js`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `tests/rules/*`, `tests/track-test.mjs`, `.github/workflows/rules-test.yml`, `docs/FIREBASE_SETUP.md`; and **only the function `loadLeaflet` and the Leaflet vendor files** in `src/js/near.js` and `src/vendor/leaflet/*`.
+`src/js/live/live.js`, `src/js/live/track.js`, `src/js/account/firebase.js`, `src/js/location/routemap.js`, `firestore.rules`, `firestore.indexes.json`, `firebase.json`, `tests/rules/*`, `tests/track-test.mjs`, `.github/workflows/rules-test.yml`, `docs/FIREBASE_SETUP.md`; and **only the function `loadLeaflet` and the Leaflet vendor files** in `src/js/location/near.js` and `src/vendor/leaflet/*`.
 Language namespace: `live`.
 C owns `firestore.rules` for the whole of its work; nobody else edits it until C reports "rules frozen".
 
 ### Workstream D (Nationwide geography)
-`src/data/master_areas.json` (new), `src/data/geo/*` (new), `src/data/areas_bangladesh.json`, `src/data/locations.json`, `src/data/upazila_centres.json`, `src/data/villages*.json` (geographic fixes only), `src/js/locate.js` (new), `src/js/data.js` (the district list and loader parts, only in M1.4), `src/js/near.js` (everything except `loadLeaflet`), `tools/build_areas.py`, `tools/build_locations.py`, `tools/collect_locations.py`, `tools/build_master_areas.py` (new), `tools/validate_geo.py` (new), `tests/locations/*`, `tests/master_areas/*` (new), `tests/near-test.mjs`, `tests/autoloc-test.mjs`, `tests/partial-load-test.mjs`, `.github/workflows/test-geo.yml` (new).
+`src/data/master_areas.json` (new), `src/data/geo/*` (new), `src/data/areas_bangladesh.json`, `src/data/locations.json`, `src/data/upazila_centres.json`, `src/data/villages*.json` (geographic fixes only), `src/js/location/locate.js` (new), `src/js/core/data.js` (the district list and loader parts, only in M1.4), `src/js/location/near.js` (everything except `loadLeaflet`), `tools/build_areas.py`, `tools/build_locations.py`, `tools/collect_locations.py`, `tools/build_master_areas.py` (new), `tools/validate_geo.py` (new), `tests/locations/*`, `tests/master_areas/*` (new), `tests/near-test.mjs`, `tests/autoloc-test.mjs`, `tests/partial-load-test.mjs`, `.github/workflows/test-geo.yml` (new).
 Language namespaces: `near`, `area*`, `pick*`.
-D may **not** edit `src/js/location.js` or `src/js/preview.js`; it builds `locate.js` and hands the wiring to B (section 6, interface I1).
+D may **not** edit `src/js/location/location.js` or `src/js/main.js`; it builds `locate.js` and hands the wiring to B (section 6, interface I1).
 
 ### Workstream E (Contacts and later data milestones)
 `src/data/contacts_*.json`, `src/data/core_numbers.json` (new), `src/data/national_hotlines.json`, `src/data/thanas.json`, `src/data/manual_additions.json`, `src/data/details/*`, `src/data/landmarks/*`, `src/data/places/*`, `src/data/aliases.json`, `tools/collect_contacts.py`, `tools/clean_contacts.py`, `tools/build_contacts.py`, `tools/collect_municipalities.py`, `tools/verify_sources.py`, `tools/find_conflicts.py`, `tools/coverage_report.py`, `tools/places_rules.py`, `tools/import_manual_places.py`, `tools/collect_place_details.py`, **`tools/validate_data.py`**, `tests/must-find/*`, `tests/places_data/*`, `tests/phonetic/*`, `docs/COVERAGE.md`, `docs/DATA_GAPS.md`, `docs/DATA_REPORT.md`, `docs/SOURCE_CONFLICTS.md`, `.github/workflows/validate.yml`, `.github/workflows/weekly-source-check.yml`.
 Language namespace: `kinds`, `what`, contact labels.
-E may not change `src/js/*` except `src/js/data.js` contact-row parts agreed in section 6 (I4). M4 (volunteer network) additions to `firestore.rules`, `firebase.js`, `admin.js`, `workspace.js` wait for gate G2.
+E may not change `src/js/*` except `src/js/core/data.js` contact-row parts agreed in section 6 (I4). M4 (volunteer network) additions to `firestore.rules`, `firebase.js`, `admin.js`, `workspace.js` wait for gate G2.
 
 ### Workstream F (Integration, documents, release)
-`README.md`, `docs/README.md`, `docs/PROJECT_COMPLETION_STATUS.md` (section 9 is appended by everyone), `docs/PLAN_STATUS.md`, `docs/PROJECT_BRIEF.md`, `docs/BUILD_PLAN.md`, `docs/SYSTEM_DESIGN.md`, `docs/FEATURES.md`, `docs/ROLES.md`, `docs/srs/*`, `docs/design/*` (read only unless fixing a diagram), new `docs/diagrams/*`, new `docs/presentation/*`, `tests/routes-test.mjs`, `tests/pwa-test.mjs`, `tests/dakun-test.mjs`, `tests/reportqueue-test.mjs`, `tests/verify-test.mjs`, `tests/README.md`, `.github/workflows/pages.yml`, `.github/workflows/secret-scan.yml`, new `.github/workflows/test-site.yml`, `src/service-worker.js` (the `VERSION` line), `journal/*`, `project_management/*`, `Dockerfile`, `docker-compose.yml`, `docker/*`.
+`README.md`, `docs/README.md`, `docs/PROJECT_COMPLETION_STATUS.md` (section 9 is appended by everyone), `docs/PLAN_STATUS.md`, `docs/PROJECT_BRIEF.md`, `docs/BUILD_PLAN.md`, `docs/SYSTEM_DESIGN.md`, `docs/FEATURES.md`, `docs/ROLES.md`, `docs/srs/*`, `docs/design/*` (read only unless fixing a diagram), new `docs/diagrams/*`, new `docs/presentation/*`, `tests/routes-test.mjs`, `tests/pwa-test.mjs`, `tests/ride-request-test.mjs`, `tests/reportqueue-test.mjs`, `tests/verify-test.mjs`, `tests/README.md`, `.github/workflows/pages.yml`, `.github/workflows/secret-scan.yml`, new `.github/workflows/test-site.yml`, `src/service-worker.js` (the `VERSION` line), `journal/*`, `project_management/*`, `Dockerfile`, `docker-compose.yml`, `docker/*`.
 
 ### Files nobody changes without the human owner
-`CLAUDE.md`, `LICENSE`, `.gitleaks.toml`, `src/js/firebase-config.js`, `CONTRIBUTING.md`, `SECURITY.md`.
+`CLAUDE.md`, `LICENSE`, `.gitleaks.toml`, `src/js/account/firebase-config.js`, `CONTRIBUTING.md`, `SECURITY.md`.
 
 ## 5. Shared files and the one rule for each
 
@@ -92,10 +92,10 @@ E may not change `src/js/*` except `src/js/data.js` contact-row parts agreed in 
 | `src/js/lang/en.json`, `bn.json` | each stream owns its **namespaces** (section 4) | Insert only inside your namespace, by text insertion. Never re-format or re-serialize the file. Keep `en` and `bn` keys identical. |
 | `src/service-worker.js` | F (`VERSION`) | Others may **append lines to `FILES`** for files they add. Nobody except F changes `VERSION`. Say in your PR that a version bump is needed. |
 | `src/index.html` | B (SOS/help ids) | Others ask B, or add a new section and report it in the handoff. |
-| `src/js/preview.js` | B | D and E send interface requests (I1, I4) and do not edit. |
-| `src/js/location.js` | B until B's last PR is merged, then D | D builds `locate.js`; the switch-over is one small B or D follow-up PR after B reports "location.js free". |
-| `src/js/near.js` | D (C only `loadLeaflet`) | C's `loadLeaflet` change is already in commit `729396e`; it must merge before D touches `near.js`. |
-| `src/js/firebase.js` | C | E (M4) and D wait for gate G2. |
+| `src/js/main.js` | B | D and E send interface requests (I1, I4) and do not edit. |
+| `src/js/location/location.js` | B until B's last PR is merged, then D | D builds `locate.js`; the switch-over is one small B or D follow-up PR after B reports "location.js free". |
+| `src/js/location/near.js` | D (C only `loadLeaflet`) | C's `loadLeaflet` change is already in commit `729396e`; it must merge before D touches `near.js`. |
+| `src/js/account/firebase.js` | C | E (M4) and D wait for gate G2. |
 | `firestore.rules`, `tests/rules/*` | C | E (M4) waits for gate G2. |
 | `tools/validate_data.py` | E | D uses its own `tools/validate_geo.py`. |
 | `.github/workflows/*` | one file per stream (section 4) | No stream edits another stream's workflow. F wires `test-site.yml`. |
@@ -103,7 +103,7 @@ E may not change `src/js/*` except `src/js/data.js` contact-row parts agreed in 
 
 ## 6. Interfaces between workstreams
 
-**I1 (D → B): area lookup.** D delivers `src/js/locate.js` exporting
+**I1 (D → B): area lookup.** D delivers `src/js/location/locate.js` exporting
 `locateArea(pos, deps) → { kind: 'inside' | 'near-boundary' | 'sea' | 'outside' | 'unknown', district, upazila, unionCode?, distanceKm, method: 'polygon' | 'centre', alsoNear?: [] }`
 with `pos = { lat, lon }` in degrees, no network, no storage. Until D reports it merged, B keeps using `nearestUpazilaCentre`. B does not depend on D to finish its own work.
 

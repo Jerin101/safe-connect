@@ -1,7 +1,7 @@
 // SafeConnect offline app (P34). After one visit with internet, the site opens with no internet.
 // Change VERSION whenever a file in FILES changes in a way that must reach every phone at once
 // (new data, a new page or script): the old cache is then deleted and everything is saved again.
-const VERSION = 'v94-2026-12-01';
+const VERSION = 'v95-2026-12-02';
 const CACHE = `safeconnect-${VERSION}`;
 
 // Every page, script, data file, font and icon the site needs (paths relative to this file).
@@ -14,39 +14,39 @@ const FILES = [
   'css/base.css',
   'css/preview.css', 'css/ui.css',
   'manifest.json',
-  'js/preview.js',
-  'js/icons.js',             // line icons (A1)
-  'js/near.js',              // categories near the person (R1)
-  'js/areapoly.js',            // M1.2: which upazila boundary a position is inside (data/polygons)
-  'js/unioncentre.js',         // M1.2: nearest union centre (never an exact union)
-  'js/whereami.js',            // M1.2: the "where the map puts you" card on the area page
-  'js/locate.js',              // M1.3: the five location rules on the official boundaries
-  'js/routemap.js', 'js/verify.js', 'js/netstatus.js', 'js/offlinepack.js', 'js/reportqueue.js', 'js/activity.js', 'js/jobhistory.js', 'js/admincenter.js', 'js/adminrides.js', 'js/volunteer.js', 'js/speak.js', 'js/siren.js',          // directions inside the site: road route and live route map (#309)
-  'js/dakun.js',             // সেবা ডাকুন (R3)
-  'js/provide.js',           // সেবা দিন (R4)
-  'js/driveralert.js',
-  'js/driverwatch.js',         // new-call sound, vibration and message for an online driver (#365)
-  'js/soscats.js', 'js/sosack.js', 'js/sosqueue.js', 'js/verification.js', 'js/emergency.js',         // জরুরি সাহায্য (R5)
-  'js/live.js',              // লাইভ লোকেশন শেয়ার + family view (SRS PR-2)
-  'js/track.js',
-  'js/category-words.js',   // everyday-word search, offline (SRS FR03)
-  'js/community.js',        // এখন কেমন? helpers
-  'js/ride.js',
-  'js/bipod.js',
-  'js/prepare.js',
-  'js/data.js',
-  'js/phonetic.js',
-  'js/location.js',
-  'js/geo.js',               // one two-step way to read the phone position (network first or GPS first)
-  'js/autoloc.js',
-  'js/auth.js',
-  'js/owner.js',
-  'js/workspace.js',
-  'js/reports.js',
-  'js/admin.js',
+  'js/main.js',
+  'js/core/icons.js',             // line icons (A1)
+  'js/location/near.js',              // categories near the person (R1)
+  'js/location/areapoly.js',            // M1.2: which upazila boundary a position is inside (data/polygons)
+  'js/location/unioncentre.js',         // M1.2: nearest union centre (never an exact union)
+  'js/location/whereami.js',            // M1.2: the "where the map puts you" card on the area page
+  'js/location/locate.js',              // M1.3: the five location rules on the official boundaries
+  'js/location/routemap.js', 'js/admin/verify.js', 'js/core/netstatus.js', 'js/core/offlinepack.js', 'js/admin/reportqueue.js', 'js/account/activity.js', 'js/ride/jobhistory.js', 'js/admin/admincenter.js', 'js/admin/adminrides.js', 'js/admin/volunteer.js', 'js/core/speak.js', 'js/core/siren.js',          // directions inside the site: road route and live route map (#309)
+  'js/ride/ride-request.js',             // সেবা ডাকুন (R3)
+  'js/ride/provide.js',           // সেবা দিন (R4)
+  'js/ride/driveralert.js',
+  'js/ride/driverwatch.js',         // new-call sound, vibration and message for an online driver (#365)
+  'js/sos/soscats.js', 'js/sos/sosack.js', 'js/sos/sosqueue.js', 'js/admin/verification.js', 'js/sos/emergency.js',         // জরুরি সাহায্য (R5)
+  'js/live/live.js',              // লাইভ লোকেশন শেয়ার + family view (SRS PR-2)
+  'js/live/track.js',
+  'js/core/category-words.js',   // everyday-word search, offline (SRS FR03)
+  'js/admin/community.js',        // এখন কেমন? helpers
+  'js/ride/ride.js',
+  'js/sos/help-message.js',
+  'js/sos/phone-sos-setup.js',
+  'js/core/data.js',
+  'js/core/phonetic.js',
+  'js/location/location.js',
+  'js/core/geo.js',               // one two-step way to read the phone position (network first or GPS first)
+  'js/location/autoloc.js',
+  'js/account/auth.js',
+  'js/account/owner.js',
+  'js/account/workspace.js',
+  'js/admin/reports.js',
+  'js/admin/admin.js',
   'js/reset.js',
-  'js/firebase.js',
-  'js/firebase-config.js',
+  'js/account/firebase.js',
+  'js/account/firebase-config.js',
   'js/lang/bn.json',
   'js/lang/en.json',
   'data/national_hotlines.json',

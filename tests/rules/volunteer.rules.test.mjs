@@ -17,7 +17,7 @@ beforeEach(async () => {
 const APP = (extra = {}) => ({ district: 'noakhali', upazila: 'সুবর্ণচর', note: 'আমি প্রাথমিক চিকিৎসা জানি', consent: true, status: 'pending', createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
 const apply = (f, uid, extra) => setDoc(doc(f, 'volunteerApplications', uid), APP(extra));
 const seed = (uid = RINA, extra = {}) => env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'volunteerApplications', uid), { ...APP(), createdAt: new Date(), updatedAt: new Date(), ...extra }); });
-// Exactly what js/firebase.js reviewVolunteerApp writes: the audit entry and the status change in one batch.
+// Exactly what js/account/firebase.js reviewVolunteerApp writes: the audit entry and the status change in one batch.
 async function review(f, uid, status, { action, from = 'pending', actor = ADMIN } = {}) {
   const b = writeBatch(f), a = doc(collection(f, 'audit'));
   b.set(a, { actorUid: actor, action: action || (status === 'approved' ? 'VOLUNTEER_APPROVED' : 'VOLUNTEER_REJECTED'), entity: 'volunteerApplications', entityId: uid, meta: { from, to: status }, at: serverTimestamp() });

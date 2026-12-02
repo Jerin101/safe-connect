@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, query, where } from 'firebase/firestore';
-import { newShareId, SHARE_ID, parseTrack, plateOk, pointFrom, lowBattery, DURATIONS } from '../../src/js/track.js';
+import { newShareId, SHARE_ID, parseTrack, plateOk, pointFrom, lowBattery, DURATIONS } from '../../src/js/live/track.js';
 
 const ADMIN = 'admin-uid', RINA = 'rina-uid', KARIM = 'karim-uid';
 let env;
@@ -26,7 +26,7 @@ beforeEach(async () => {
 
 async function readAs(...path) { let d = null; await env.withSecurityRulesDisabled(async (ctx) => { const x = await getDoc(doc(ctx.firestore(), ...path)); d = x.exists() ? x.data() : null; }); return d; }
 async function patchAs(path, data) { await env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), ...path), data); }); }
-// Exactly what js/firebase.js startShare writes: the share and shareLimits/{uid} in one batch.
+// Exactly what js/account/firebase.js startShare writes: the share and shareLimits/{uid} in one batch.
 async function start(f, uid, { id = newShareId(), minutes = 60, extra = {}, lim } = {}) {
   const old = await readAs('shareLimits', uid);
   const b = writeBatch(f);
@@ -45,7 +45,7 @@ async function aMinuteLater(uid) {
 const later = (id, s = 10) => patchAs(['live_shares', id], { updatedAt: new Date(Date.now() - s * 1000) });
 const expire = (id) => patchAs(['live_shares', id], { expiresAt: new Date(Date.now() - 60000) });
 
-describe('the page helpers (js/track.js)', () => {
+describe('the page helpers (js/live/track.js)', () => {
   test('ids are long and random; links parse; durations are 15 min, 1 h, 8 h', () => {
     const a = newShareId(), b = newShareId();
     assert.ok(SHARE_ID.test(a) && a.length === 32 && a !== b);

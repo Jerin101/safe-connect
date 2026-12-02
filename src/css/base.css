@@ -42,9 +42,9 @@
   --foot-bg: #E8EFF7; --foot-ink: #10203A; --foot-muted: #4F5B73; --foot-line: rgba(16, 32, 58, 0.10);
   --font: "Manrope", "Noto Sans Bengali", system-ui, -apple-system, "Segoe UI", sans-serif;
   --r: 18px;
-  --ic: 20px; --ic-sm: 16px; --ic-lg: 24px;   /* line icons from js/icons.js (A1) */
+  --ic: 20px; --ic-sm: 16px; --ic-lg: 24px;   /* line icons from js/core/icons.js (A1) */
   --dock-h: 64px; --rail-w: 220px;   /* main tabs: floating bar on phones, side menu from 960 px (A2) */
-  --header-h: 64px;   /* height of header.site; js/preview.js replaces it with the measured height (issue #103) */
+  --header-h: 64px;   /* height of header.site; js/main.js replaces it with the measured height (issue #103) */
   --fade: 200ms;   /* page change fade (issue #71) */
   color-scheme: light;
 }
@@ -125,7 +125,7 @@ header.site { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 8; 
 .bar2 { display: flex; align-items: center; gap: 16px; }
 .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; flex: 1; min-width: 0; }
 .tabs::-webkit-scrollbar { display: none; }
-/* More tabs to the side: the edge fades out, and an arrow shows which way (#108; set by js/preview.js). */
+/* More tabs to the side: the edge fades out, and an arrow shows which way (#108; set by js/main.js). */
 .tabs[data-more~="end"] { mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent); }
 .tabs[data-more~="start"] { mask-image: linear-gradient(to left, #000 calc(100% - 48px), transparent); }
 .tabs[data-more~="start"][data-more~="end"] { mask-image: linear-gradient(to right, transparent, #000 48px, #000 calc(100% - 48px), transparent); }
@@ -432,7 +432,7 @@ textarea { resize: vertical; line-height: 1.45; }
 .wlist { display: grid; min-width: 0; }
 .field input[type="date"] { font-family: inherit; color: inherit; }
 
-/* Line icons from js/icons.js (A1, DEMO_TO_REAL_PLAN): one colour (currentColor), stroke only. */
+/* Line icons from js/core/icons.js (A1, DEMO_TO_REAL_PLAN): one colour (currentColor), stroke only. */
 .sc-ic { width: var(--ic); height: var(--ic); flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .sc-ic.sm { width: var(--ic-sm); height: var(--ic-sm); }
 .sc-ic.lg { width: var(--ic-lg); height: var(--ic-lg); }

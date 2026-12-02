@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, query, where } from 'firebase/firestore';
-import { DEFAULT_RATES, fare, cancelFee, estimateMetres, trackAdd, billLooksRight, toStored } from '../../src/js/ride.js';
+import { DEFAULT_RATES, fare, cancelFee, estimateMetres, trackAdd, billLooksRight, toStored } from '../../src/js/ride/ride.js';
 
 const EASY = 'easy-uid';
 const ADMIN = 'admin-uid', RINA = 'rina-uid', KARIM = 'karim-uid', DRIVER = 'driver-uid', DRIVER2 = 'driver2-uid', PENDING = 'pending-uid', BIKER = 'biker-uid', FENI = 'feni-uid', HELPER = 'helper-uid', RUNNER = 'runner-uid', COURIER = 'courier-uid', TOWER = 'tower-uid';
@@ -48,7 +48,7 @@ async function readAs(...path) { let d = null; await env.withSecurityRulesDisabl
 async function patchAs(path, data) { await env.withSecurityRulesDisabled(async (ctx) => { await updateDoc(doc(ctx.firestore(), ...path), data); }); }
 const rideFields = (uid, extra = {}) => ({ riderUid: uid, type: 'cng', district: 'noakhali', pickup: MAIJDEE, drop: HOSPITAL,
   estM: estimateMetres(MAIJDEE, HOSPITAL), estFare: fare(DEFAULT_RATES.cng, estimateMetres(MAIJDEE, HOSPITAL)), status: 'requested', ...extra });
-// Exactly what js/firebase.js requestRide writes: the ride and rideLimits/{uid} in one batch.
+// Exactly what js/account/firebase.js requestRide writes: the ride and rideLimits/{uid} in one batch.
 async function request(f, uid, fields, { id, lim } = {}) {
   const ref = id ? doc(f, 'rides', id) : doc(collection(f, 'rides'));
   const old = await readAs('rideLimits', uid);
@@ -86,7 +86,7 @@ async function audited(f, uid, entity, entityId, action, meta) {
   return { b, a };
 }
 
-describe('the fare helpers (js/ride.js)', () => {
+describe('the fare helpers (js/ride/ride.js)', () => {
   test('fare: minimum, per km, free 3 minutes of waiting, rounded up to 5 taka', () => {
     const r = DEFAULT_RATES.cng;
     assert.equal(fare(r, 0, 0), 60);                 // minimum

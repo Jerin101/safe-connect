@@ -1,9 +1,9 @@
-// Bangla, English and Banglish search on the real index (js/phonetic.js wired into js/data.js; kit from Claude chat, 9 Nov).
+// Bangla, English and Banglish search on the real index (js/core/phonetic.js wired into js/core/data.js; kit from Claude chat, 9 Nov).
 // Run: node --test tests/phonetic/phonetic-test.mjs (no browser, no network: fetch reads data/ from disk).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadAll, areaIndex, findAreas, norm } from '../../src/js/data.js';
+import { loadAll, areaIndex, findAreas, norm } from '../../src/js/core/data.js';
 
 globalThis.fetch = async (url) => {
   try { const body = readFileSync(url, 'utf8'); return { ok: true, status: 200, json: async () => JSON.parse(body) }; }

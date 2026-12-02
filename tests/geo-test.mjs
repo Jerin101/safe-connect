@@ -1,9 +1,9 @@
-// The two-step location helper (src/js/geo.js): a phone that cannot give a GPS fix in time still gets a position from the
+// The two-step location helper (src/js/core/geo.js): a phone that cannot give a GPS fix in time still gets a position from the
 // network, "denied" stops at once, and a browser with no location says so. No browser, no network.
 // Run: node --test tests/geo-test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { locate, locateBest, geoCode } from '../src/js/geo.js';
+import { locate, locateBest, geoCode } from '../src/js/core/geo.js';
 
 const setNav = (v) => Object.defineProperty(globalThis, 'navigator', { value: v, configurable: true, writable: true });
 // A fake navigator.geolocation: `script` lists what each call does, in order: 'ok' or an error code (1, 2, 3).

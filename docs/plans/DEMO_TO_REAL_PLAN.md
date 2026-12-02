@@ -30,17 +30,17 @@ and never touches the app files in the same PR.
 ## 1. Steps (one PR each, in this order)
 | # | PR | What | Done when |
 |---|---|---|---|
-| A1 | Design tokens + icons | **Done (#246, VERSION #248).** Demo tokens in `css/base.css` (light/dark, teal), `js/icons.js`, DESIGN.md | width sweep and contrast check green; no data change |
+| A1 | Design tokens + icons | **Done (#246, VERSION #248).** Demo tokens in `css/base.css` (light/dark, teal), `js/core/icons.js`, DESIGN.md | width sweep and contrast check green; no data change |
 | A2 | App shell | **Done (#258, #260, VERSION #262).** Bottom tabs on phones, side menu ≥ 960 px, `#/today #/near #/sos #/search`, old addresses redirect, "সাইন ইন" visible. A tab appears only when its real page exists (no /demo/ links): আজ · কাছে · নম্বর · বিপদে now; **ডাকুন comes with A12** | every old link opens the right page; bn/en switch works on every tab |
 | A3 | আজ | greeting, sunrise/sunset (on the phone), district card, "কী দরকার" tiles, nearest help, safe-trip card, local numbers (no problems card and no service pills: removed in v3) | works offline |
 | A4 | কাছে + গন্তব্য | 64 districts, district/upazila picker, 17 categories, places from `data/places/` (OSM, labelled), official fuel lists, distance on the phone; **map inside the page with the nearest place in green**; **place card: "ফ্রি সহায়তা" first (the place's official number or "নম্বর পাওয়া যায়নি", the area's police/UNO/fire, 999), then "সার্ভিস"** (এখানে যেতে ডাকুন + the category's paid services); destination page with "within 5 km" | no coordinates in any request (test) |
 | A5 | ~~সেবা~~ | **Removed in v3:** service guides and GD draft are out of scope; the national helplines move to A6 and the local office numbers are on the place card (A4) and in বিপদে (A6) | — |
-| A6 | বিপদে | situations, SOS SMS with the help link, "আমি নিরাপদ" buttons, local numbers, **the 19 national helplines grouped by need, each with its source** (existing `js/bipod.js` reused) | existing SOS tests green; 19 helplines with `source_url` (test) |
+| A6 | বিপদে | situations, SOS SMS with the help link, "আমি নিরাপদ" buttons, local numbers, **the 19 national helplines grouped by need, each with its source** (existing `js/sos/help-message.js` reused) | existing SOS tests green; 19 helplines with `source_url` (test) |
 | A7 | Search | current smart search in a Web Worker, index per district, categories, services and helplines added | must-find 100%; < 50 ms per keystroke on a low-end phone |
 | A8 | Remove old screens | delete the old portal parts that A2–A7 replaced; VERSION PR afterwards | live == main; old links still redirect |
 | A9 | ~~সমস্যা জানান~~ | **Cancelled in v3** (problems removed; their Firestore collections are closed since kit v8, #264) | — |
 | A10 | এখন কেমন? + নিরাপদে পৌঁছানো | place status on the destination page; trip link that turns red | e2e of both |
-| A11 | ডাকুন hardening (rules + `js/ride.js`) | **Done in kits v7/v8 (#250, #264):** stored pickup/destination rounded to ~100 m (the rules refuse exact points), `online/` without any position, provider offline on page close, the rider may close a stuck ride (3 h before the trip, 12 h after) | rules tests 136/136 |
+| A11 | ডাকুন hardening (rules + `js/ride/ride.js`) | **Done in kits v7/v8 (#250, #264):** stored pickup/destination rounded to ~100 m (the rules refuse exact points), `online/` without any position, provider offline on page close, the rider may close a stuck ride (3 h before the trip, 12 h after) | rules tests 136/136 |
 | A12 | ডাকুন | rider, provider and admin parts as in the demo, rewritten with `textContent`; admin parts move into the existing admin workspace. **Must keep:** আনিয়ে দিন (shop receipt + delivery, limit), তৈরি অর্ডার তুলে আনুন (pickup), টোয়িং, closing a stuck ride, points rounded to ~100 m. Separate PRs for rider, provider and admin | three-browser e2e from rates to receipt in **each** PR |
 | A13 | Retire the demo | `/demo/` redirects to the real site; demo files removed; VERSION PR | live == main |
 

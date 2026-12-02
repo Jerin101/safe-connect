@@ -1,5 +1,5 @@
-// Unit tests for src/js/jobhistory.js (issue #373). Run: node tests/jobhistory-test.mjs   It must end with ALL OK.
-import { buildJobHistory, paidTotals } from '../src/js/jobhistory.js';
+// Unit tests for src/js/ride/jobhistory.js (issue #373). Run: node tests/jobhistory-test.mjs   It must end with ALL OK.
+import { buildJobHistory, paidTotals } from '../src/js/ride/jobhistory.js';
 
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`); };
