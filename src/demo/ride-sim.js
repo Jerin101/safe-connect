@@ -2,7 +2,7 @@
 // both "phones" show what the real service shows: the customer sees the rider coming closer, the rider sees the
 // customer and the distance. Click the customer's map to move the customer: the rider is sent along a new road.
 // Uses the same routemap.js as the real pages. Texts are Bangla and fixed here because this page is a demo.
-import { roadRoute, drawRoad } from '../js/routemap.js';
+import { roadRoute, drawRoad } from '../js/location/routemap.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

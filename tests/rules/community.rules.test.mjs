@@ -6,7 +6,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, collection, setDoc, writeBatch, serverTimestamp, deleteDoc } from 'firebase/firestore';
-import { nextPlaceStatus, placeStatusText, isOutdated } from '../../src/js/community.js';
+import { nextPlaceStatus, placeStatusText, isOutdated } from '../../src/js/admin/community.js';
 
 const ADMIN = 'admin-uid', RINA = 'rina-uid', KARIM = 'karim-uid';
 let env;
@@ -29,7 +29,7 @@ async function vote(f, uid, placeId, value, n, prev) {
   return b.commit();
 }
 
-describe('the page helpers (js/community.js)', () => {
+describe('the page helpers (js/admin/community.js)', () => {
   test('place status text: count, status, age; older than 6 hours is shown as "Outdated" (SRS FR05)', () => {
     const now = Date.now();
     assert.match(placeStatusText({ status: 'fuel_yes', n: 3, at: new Date(now - 20 * 60000) }, now), /3 জন বলেছেন: তেল আছে · 20 মিনিট আগে$/);

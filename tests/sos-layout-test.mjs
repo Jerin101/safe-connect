@@ -1,4 +1,4 @@
-// The Emergency Help page (#/sos) with the six kinds of help (P0, #374; js/soscats.js): the list of kinds, one kind at a time with
+// The Emergency Help page (#/sos) with the six kinds of help (P0, #374; js/sos/soscats.js): the list of kinds, one kind at a time with
 // only its own official numbers (each with its source), the nearby-place tiles of that kind, one 999 action with its source, folded
 // sections (mouse and keyboard), no sideways scroll at 360 px, the saved-copy (offline pack) fallback when the data files do not load,
 // the real offline mode, and "More safety tools" opening by itself when a live share needs to be seen.
@@ -134,7 +134,7 @@ check('JavaScript: no errors with a live share', errors.length === 0, errors.sli
 // ---------- 3. saved copy only: the data files do not load, the offline pack is on the phone ----------
 errors = [];
 await ev(`localStorage.setItem('sc-lang', 'bn'); true`); await reload();
-check('the saved copy (offline pack) is written while online', await waitFor(`(async () => { const p = await (await import('./js/offlinepack.js')).loadPack(); return !!p && p.national.length > 10; })()`, 25000));
+check('the saved copy (offline pack) is written while online', await waitFor(`(async () => { const p = await (await import('./js/core/offlinepack.js')).loadPack(); return !!p && p.national.length > 10; })()`, 25000));
 await send('Network.setBlockedURLs', { urls: ['*/data/*.json'] });
 await reload();
 check('saved copy only: the page still draws, with the one big 999', await waitFor(`document.querySelector('#sosCall a')?.getAttribute('href') === 'tel:999' && document.querySelectorAll('#sos a[href="tel:999"]').length === 1`, 20000));

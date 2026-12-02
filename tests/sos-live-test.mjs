@@ -1,12 +1,12 @@
-// Phase 1: live location sharing started from the SOS page (js/live.js startSos / stopSos / sosState),
-// the live link in the SOS message (js/bipod.js buildSms + trackLink), and the regression of the normal Live page and Safe Commute.
+// Phase 1: live location sharing started from the SOS page (js/live/live.js startSos / stopSos / sosState),
+// the live link in the SOS message (js/sos/help-message.js buildSms + trackLink), and the regression of the normal Live page and Safe Commute.
 // Firebase and the GPS are replaced by stand-ins, so there is no network and no browser.
 // Run: node --test tests/sos-live-test.mjs
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import * as TRACK from '../src/js/track.js';
-import { buildSms, trackLink, helpLink, smsParts, SITE_URL } from '../src/js/bipod.js';
+import * as TRACK from '../src/js/live/track.js';
+import { buildSms, trackLink, helpLink, smsParts, SITE_URL } from '../src/js/sos/help-message.js';
 
 /* ---------- a tiny browser ---------- */
 class FakeEl {
@@ -57,7 +57,7 @@ function fakeFirebase({ user = { uid: 'u1' }, verified = true, startError = null
   } };
 }
 
-const { initLive } = await import('../src/js/live.js');
+const { initLive } = await import('../src/js/live/live.js');
 // keep: true = the same phone storage as before (a page reload); the default is a fresh phone.
 function makeLive(fb, { people = [], online = true, geo = 'fix', keep = false } = {}) {
   setNavigator({ onLine: online, geolocation: gps(geo), getBattery: async () => ({ level: 0.8 }), userAgent: 'test' });
@@ -192,7 +192,7 @@ test('trackLink only accepts a real share id', () => {
 });
 
 test('wiring: the SMS asks the live module (not a flag) and the panel never claims a send or delivery', () => {
-  const pv = readFileSync('src/js/preview.js', 'utf8');
+  const pv = readFileSync('src/js/main.js', 'utf8');
   assert.ok(/trackLink:[^\n]*live\.sosState\(\)/.test(pv), 'trackLink comes from sosState().active');
   assert.ok(/addEventListener\('sc-live'/.test(pv), 'the message is refreshed when sharing starts or ends');
   for (const L of [EN, BN]) {

@@ -79,7 +79,7 @@ Confirm `gd.police.gov.bd` from Bangladesh. Write short Bangla and English steps
 `js/lang/bn.json`, `js/lang/en.json`: every button and label, the 8 SOS message templates, the guide texts. Checked by the `bangla-reviewer` agent.
 
 ### [P17] Firebase setup: Auth, Firestore, roles, rules — J · backend · v2 Day 2 · **Must** · done (GitHub #60, PR #61, rules deployed to `safeconnect-67d83`)
-Free **Spark** project (no card): Auth (email + password, Google), Firestore, `users/{uid}.role`, `admins/{uid}` (first admin set **by hand in the Firebase console**, never from the site), base **security rules** and **rules tests in the Firebase emulator**. `js/firebase.js`. The site must work fully **without** sign-in. **No secret keys in Git** (the public web config is fine). See `docs/SYSTEM_DESIGN.md` §2, §5 and `docs/ROLES.md`.
+Free **Spark** project (no card): Auth (email + password, Google), Firestore, `users/{uid}.role`, `admins/{uid}` (first admin set **by hand in the Firebase console**, never from the site), base **security rules** and **rules tests in the Firebase emulator**. `js/account/firebase.js`. The site must work fully **without** sign-in. **No secret keys in Git** (the public web config is fine). See `docs/SYSTEM_DESIGN.md` §2, §5 and `docs/ROLES.md`.
 
 ### [P18] Report a wrong number (3 steps) + my reports + admin reports — J · backend · v2 Day 4 · **Must**
 "ভুল নম্বর জানান" on a card → a 3-step form with a progress bar (the number → what is wrong + note → review) → `reports` (signed-in users; **no GitHub account needed any more**). "আমার রিপোর্ট" shows the status: জমা হয়েছে → দেখা হচ্ছে → ঠিক করা হয়েছে / পরিবর্তন লাগেনি. Admin report list: compare with the official page, set the status (audited). A data fix still goes through `tools/` and a PR. **Needs:** P17. See `docs/SYSTEM_DESIGN.md` §6.
@@ -92,7 +92,7 @@ Firestore collections `applications`, `confirmations`, `verifications`, `volunte
 GitHub Pages from `main`, release check on the live site, real-phone test. Release notes and the `v1.0` tag move to P37.
 
 ### [P23] Data module: load, cache, search — J · backend · Day 6
-`js/data.js`:
+`js/core/data.js`:
 - load the national, areas and district files
 - build a search index (Bangla and English, including numbers)
 - `getAreaContacts(upazila, union)` returns contacts **in fallback-chain order**
@@ -106,11 +106,11 @@ GitHub Pages from `main`, release check on the live site, real-phone test. Relea
 **Needs:** P17. **Done when:** rules tests in the emulator pass (a user can't make themselves admin; the audit log can't be edited), tested with **test accounts only**, test data deleted.
 
 ### [P46] Secret scan on every pull request — J · backend · v3 · **Must**
-`.github/workflows/secret-scan.yml` runs gitleaks (pinned version, checksum checked) on every PR and on main; `.gitleaks.toml` allows only the public Firebase web apiKey in `js/firebase-config.js`. Rule in `CLAUDE.md`: never commit a real secret; if one was committed, rotate it first.
+`.github/workflows/secret-scan.yml` runs gitleaks (pinned version, checksum checked) on every PR and on main; `.gitleaks.toml` allows only the public Firebase web apiKey in `js/account/firebase-config.js`. Rule in `CLAUDE.md`: never commit a real secret; if one was committed, rotate it first.
 **Done when:** the scan passes on main and fails on a test branch with a fake key.
 
 ### [P26] "Find help near me" (location, works offline) — J · backend · Day 8
-`js/location.js` + `data/locations.json` + `tools/collect_locations.py`, `fill_locations.py`, `build_locations.py`:
+`js/location/location.js` + `data/locations.json` + `tools/collect_locations.py`, `fill_locations.py`, `build_locations.py`:
 - one-tap **"Find help near me"** button; after the tap it locates straight away (no extra prompt) if the user gave permission before. Never read location without a tap
 - **works offline:** GPS → the official BBS upazila boundaries (via OCHA HDX, CC BY-IGO) → the nearest union or town centre point inside that upazila (158 of 160 unions have a point)
 - shows the coordinates + a map link, to tell 999 or family
@@ -167,7 +167,7 @@ A form → a ready Bangla GD text to copy, plus where to file it (from places / 
 **Done when:** every item above works in airplane mode on a real phone.
 
 ### [P35] Workspace shell + user dashboard — T (or J) · frontend · v2 Day 3 · **Must**
-Uses `js/firebase.js` (P17). Workspace shell: sidebar (কাজ / অ্যাকাউন্ট ও সাহায্য + "Emergency (works signed out too)"), a top bar with **999 on every page**, phone section bar. User dashboard: প্রিয়জন, সেভ করা এলাকা, আমার রিপোর্ট; family numbers (on the phone, optional sync); saved places; settings; **sign out with a confirmation** that says what stays on the phone. The sign-in page itself is P45. See `docs/ROLES.md` §3.
+Uses `js/account/firebase.js` (P17). Workspace shell: sidebar (কাজ / অ্যাকাউন্ট ও সাহায্য + "Emergency (works signed out too)"), a top bar with **999 on every page**, phone section bar. User dashboard: প্রিয়জন, সেভ করা এলাকা, আমার রিপোর্ট; family numbers (on the phone, optional sync); saved places; settings; **sign out with a confirmation** that says what stays on the phone. The sign-in page itself is P45. See `docs/ROLES.md` §3.
 
 ### [P45] Three roles home section + sign-in page with three options — T (or J) · frontend · v2 Day 3 · **Must**
 - Home section "তিন ভূমিকা, এক লক্ষ্য": user · volunteer · admin in one line each, plus a sign-in link in the header (never covering 999)

@@ -4,7 +4,7 @@ Status: **design only**. No code, no Firestore collection and no rules change co
 
 ## 1. Why this is not built yet
 
-Today an SOS is only an SMS that the person sends themselves (`js/bipod.js`). Phase 1 adds an optional live link (`live_shares`). Neither gives the app a way to know that someone saw the alert. Any "acknowledged" feature needs a place where a family member can write, and that place is the risk: it is public-by-link and holds the location of someone in danger.
+Today an SOS is only an SMS that the person sends themselves (`js/sos/help-message.js`). Phase 1 adds an optional live link (`live_shares`). Neither gives the app a way to know that someone saw the alert. Any "acknowledged" feature needs a place where a family member can write, and that place is the risk: it is public-by-link and holds the location of someone in danger.
 
 Limits we keep: free Firebase Spark, no Cloud Functions, no push to a closed phone, nothing queued for later, and SMS is never claimed as sent or delivered.
 

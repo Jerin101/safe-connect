@@ -180,7 +180,7 @@ await test('P2: owner asks; the record has no location or phone; the SMS gets th
   await fam.reload({ waitUntil: 'domcontentloaded' });
   await fam.getByText(/You confirmed at/).waitFor({ timeout: 30000 });
   assert.equal(await fam.getByRole('button', { name: /I saw it and will help/ }).count(), 0);
-  const again = await fam.evaluate(async (i) => { const m = await import('/js/firebase.js'); return m.ackSosEvent(i, 'Someone else'); }, id);
+  const again = await fam.evaluate(async (i) => { const m = await import('/js/account/firebase.js'); return m.ackSosEvent(i, 'Someone else'); }, id);
   assert.equal(again.already, true);
   const after = await adminList(`sos_events/${id}/acks`);
   assert.equal(after.length, 1); assert.equal(after[0].at, acks[0].at); assert.equal(after[0].name, 'mom');
@@ -206,7 +206,7 @@ await test('P2: unauthorized people cannot confirm or read confirmations; the ow
   // a verified stranger who is not the owner can confirm only because they hold the link (documented); but cannot LIST confirmations
   const c4 = await newCtx(); const p4 = await openSos(c4, stranger, `#/ack/${id}`);
   await p4.getByRole('button', { name: /I saw it/ }).waitFor({ timeout: 30000 });
-  const code = await p4.evaluate(async (i) => { const m = await import('/js/firebase.js'); try { await m.listAcks(i); return 'allowed'; } catch (e) { return e.code; } }, id);
+  const code = await p4.evaluate(async (i) => { const m = await import('/js/account/firebase.js'); try { await m.listAcks(i); return 'allowed'; } catch (e) { return e.code; } }, id);
   assert.equal(code, 'permission-denied');
   // a wrong id is "ended or does not exist", never someone else's request
   const p5 = await openSos(c4, mom, '#/ack/AAAAAAAAAAAAAAAAAAAAAAAA');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { nearestUpazilaCentre } from '../src/js/location.js';
+import { nearestUpazilaCentre } from '../src/js/location/location.js';
 
 const centres = [
   { district: 'Gazipur', upazila_en: 'Gazipur Sadar', upazila_bn: 'গাজীপুর সদর', lat: 24.00, lon: 90.42 },

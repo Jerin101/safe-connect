@@ -48,7 +48,7 @@ const approve = (u) => seed(`providers/${u.uid}`, { name: 'Test Rickshaw', type:
 // ---- the browser side ----
 async function open(user, vp, hash = '#/account', { lang = 'en' } = {}) {
   const ctx = await browser.newContext({ viewport: VIEWS[vp], serviceWorkers: 'block' });
-  await ctx.addInitScript((l) => { try { localStorage.setItem('sc-lang', l); localStorage.setItem('sc-signed-in', '1'); } catch { /* none */ } }, lang);   // the flag a real sign-in leaves on the phone (js/auth.js)
+  await ctx.addInitScript((l) => { try { localStorage.setItem('sc-lang', l); localStorage.setItem('sc-signed-in', '1'); } catch { /* none */ } }, lang);   // the flag a real sign-in leaves on the phone (js/account/auth.js)
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message)));
@@ -57,7 +57,7 @@ async function open(user, vp, hash = '#/account', { lang = 'en' } = {}) {
   await page.goto(`${base}${hash}`, { waitUntil: 'domcontentloaded' });
   await signIn(page, user);
   await page.reload({ waitUntil: 'domcontentloaded' });
-  if (hash === '#/account') await page.locator('button:visible', { hasText: /^\s*Open my account\s*$/ }).first().click();   // the app opens the account only after a tap (privacy, js/auth.js)
+  if (hash === '#/account') await page.locator('button:visible', { hasText: /^\s*Open my account\s*$/ }).first().click();   // the app opens the account only after a tap (privacy, js/account/auth.js)
   return { ctx, page, errors };
 }
 // page.evaluate that imports the site's module can fail once while the page itself is importing it (same retry as tests/browser/emu.mjs signIn)
@@ -116,7 +116,7 @@ for (const vp of Object.keys(VIEWS)) {
     await seed('rides/j3', ride(user.uid, { status: 'paid', payStatus: 'paid', providerUid: prov.uid, fare: 60, distM: 1500, waitMin: 0, paidAt: ago(40), endedAt: ago(45), updatedAt: ago(40) }));
     await seed('rides/j4', ride(user.uid, { status: 'completed', payStatus: 'pending', providerUid: prov.uid, providerName: 'Test Rickshaw', vehicle: 'Rickshaw', fare: 70, distM: 1500, waitMin: 0, endedAt: ago(10), updatedAt: ago(10) }));
     const b = await open(prov, vp, '#/provide');
-    await waitText(b.page, /Marked paid/, 'a paid job').catch(async (e) => { throw new Error(`${e.message} | page: ${(await body(b.page)).replace(/\s+/g, ' ').slice(0, 200)} | errors: ${b.errors.join(' ; ')} | myRides: ${await b.page.evaluate(async () => { const m = await import('/js/firebase.js'); try { return `ok ${(await m.myRides('provider')).length}`; } catch (x) { return `${x.code} ${x.message}`.slice(0, 160); } })}`); });
+    await waitText(b.page, /Marked paid/, 'a paid job').catch(async (e) => { throw new Error(`${e.message} | page: ${(await body(b.page)).replace(/\s+/g, ' ').slice(0, 200)} | errors: ${b.errors.join(' ; ')} | myRides: ${await b.page.evaluate(async () => { const m = await import('/js/account/firebase.js'); try { return `ok ${(await m.myRides('provider')).length}`; } catch (x) { return `${x.code} ${x.message}`.slice(0, 160); } })}`); });
     const t = await body(b.page);
     assert.ok(/Bill: 80 taka/.test(t) && /Cancelled by the rider/.test(t) && /Bill: 60 taka/.test(t) && /Waiting for payment mark/.test(t));
     assert.ok(!/Rina|rina-|riderUid|@example\.com/.test(t.replace(/Test Rickshaw/g, '')), 'no rider name, e-mail or uid on the provider page');
@@ -173,7 +173,7 @@ await test('role restrictions: a normal user and a provider see no admin section
     const t = await body(page);
     assert.ok(!/Service requests|Users and roles|Audit log|Check reports/.test(t), 'no admin navigation');
     const denied = await ev(page, async () => {
-      const m = await import('/js/firebase.js');
+      const m = await import('/js/account/firebase.js');
       const tryIt = async (f) => { try { await f(); return 'allowed'; } catch (e) { return e.code || String(e.message); } };
       return { rides: await tryIt(() => m.adminRides({})), counts: await tryIt(async () => { const c = await m.adminCounts({ u: ['users'], r: ['rides'] }); if (c.u !== null || c.r !== null) return 'allowed'; throw { code: 'permission-denied' }; }), audit: await tryIt(() => m.listAudit({})), apps: await tryIt(() => m.pendingVolunteerApps()) };
     });
@@ -210,7 +210,7 @@ for (const vp of Object.keys(VIEWS)) {
     // another normal user cannot read it, and cannot approve it
     const b = await open(other, vp);
     const bres = await ev(b.page, async (uid) => {
-      const m = await import('/js/firebase.js');
+      const m = await import('/js/account/firebase.js');
       const r = {};
       try { await m.reviewVolunteerApp(uid, 'approved'); r.review = 'allowed'; } catch (e) { r.review = e.code || 'error'; }
       try { await m.pendingVolunteerApps(); r.list = 'allowed'; } catch (e) { r.list = e.code || 'error'; }

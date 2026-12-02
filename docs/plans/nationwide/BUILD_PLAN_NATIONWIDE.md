@@ -35,7 +35,7 @@ Accounts and volunteers (Firestore, rules + tests):
   users, admins, family, places, reports, audit (live today) + volunteers, proposals, activity (Milestone 4)
 ```
 
-How the site finds the area (`js/locate.js`):
+How the site finds the area (`js/location/locate.js`):
 1. override areas
 2. inside an upazila/city boundary
 3. near a boundary (within about 3 km) → show both
@@ -57,7 +57,7 @@ All of this runs on the phone, offline.
 |---|---|---|
 | 1.1 | **Master list** `data/master_areas.json`: BBS base + portal Bangla names + every fix (Khetlal, Kabirhat's unions, the 12 city corporations, renames, Mokamtala → Shibganj, the missing single unions, 1 to 1 code+name matching) | **T1** both ways |
 | 1.2 | **Boundaries for phones** `data/geo/bangladesh.json`: simplified, plus the sea zone and override areas | **T2** (0.05° on PRs, 0.002° on release, area check), **T9** size |
-| 1.3 | **`js/locate.js`**: the 5 rules above; replaces the current lookup; "আপনার কাছের ইউনিয়ন" from the master union list; wards inside cities | **T5** special places with the expected district/upazila, foreign border towns = outside; **T10** remote/border points, both upazilas near a line |
+| 1.3 | **`js/location/locate.js`**: the 5 rules above; replaces the current lookup; "আপনার কাছের ইউনিয়ন" from the master union list; wards inside cities | **T5** special places with the expected district/upazila, foreign border towns = outside; **T10** remote/border points, both upazilas near a line |
 | 1.4 | **Per-district files + lazy loading**: Noakhali and Cox's Bazar moved to `data/districts/`; the smart search (aliases, thanas, landmarks) reads per-district files too; service worker: layers 1–3 always cached, layer 4 cached when opened | **T6** offline; the site works exactly as before for the 2 districts |
 
 ### M2: Core numbers for all 64 districts

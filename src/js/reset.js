@@ -1,9 +1,9 @@
 // Password reset page (reset.html, issue #74): the page the link in the Firebase reset email opens.
 // The address brings ?mode=resetPassword&oobCode=...&lang=bn (and maybe continueUrl). The code is used only to talk
 // to Firebase: it is never logged, stored or shown. The account's email is shown only masked (t•••@example.com).
-// 999 is plain HTML in the page; Firebase (js/firebase.js) is loaded with import() only after the page has shown,
+// 999 is plain HTML in the page; Firebase (js/account/firebase.js) is loaded with import() only after the page has shown,
 // and only because the person opened this link from their email. With no internet we say so and do not try.
-import { errKey } from './auth.js';
+import { errKey } from './account/auth.js';
 
 const $ = (id) => document.getElementById(id);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
@@ -47,7 +47,7 @@ const R = () => A().reset;
 let state = 'checking';
 let errK = null;      // key of the message shown (auth.reset.err or auth.err)
 let email = '';       // masked email only
-let fb = null;        // js/firebase.js, once loaded
+let fb = null;        // js/account/firebase.js, once loaded
 let busy = false;     // saving the new password
 let reveal = false;   // passwords shown as text
 
@@ -145,7 +145,7 @@ async function start(e) {
   state = 'checking'; render();
   try {
     // Let the browser draw the page (with 999) first; Firebase loads after that.
-    if (!fb) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); fb = await import('./firebase.js'); }
+    if (!fb) { await new Promise((r) => requestAnimationFrame(() => setTimeout(r, 0))); fb = await import('./account/firebase.js'); }
     fb.setLang(lang);
     email = mask(await fb.verifyResetCode(CODE));
     state = 'form';

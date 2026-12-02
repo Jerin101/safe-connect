@@ -1,6 +1,6 @@
 // Helpers for the signed-in browser tests (tests/browser/signed-in-test.mjs). They run the REAL site code and the REAL firestore.rules
 // against the Firebase Emulator Suite (Auth + Firestore, a fake "demo-" project): no real account, no real data, nothing leaves this computer.
-// The only change is made on the way to the browser by this test server: js/firebase-config.js gets the demo project id, js/firebase.js
+// The only change is made on the way to the browser by this test server: js/account/firebase-config.js gets the demo project id, js/account/firebase.js
 // gets two connect...Emulator() lines, and the page's Content-Security-Policy tag is dropped (it would block the localhost emulators).
 // The files in src/ are never changed.
 import http from 'node:http';
@@ -15,13 +15,13 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..',
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
 export function transform(rel, text) {
-  if (rel === 'js/firebase-config.js') return text.replace("projectId: 'safeconnect-67d83'", `projectId: '${PROJECT}'`);
-  if (rel === 'js/firebase.js') {
+  if (rel === 'js/account/firebase-config.js') return text.replace("projectId: 'safeconnect-67d83'", `projectId: '${PROJECT}'`);
+  if (rel === 'js/account/firebase.js') {
     const t = text
       .replace('getAuth, ', 'getAuth, connectAuthEmulator, ')
       .replace('getFirestore, ', 'getFirestore, connectFirestoreEmulator, ')
       .replace('const db = getFirestore(app);', `const db = getFirestore(app);\nconnectAuthEmulator(auth, '${AUTH}', { disableWarnings: true });\nconnectFirestoreEmulator(db, '127.0.0.1', 8080);`);
-    if (t === text || !t.includes('connectFirestoreEmulator(db')) throw new Error('js/firebase.js changed: update tests/browser/emu.mjs');
+    if (t === text || !t.includes('connectFirestoreEmulator(db')) throw new Error('js/account/firebase.js changed: update tests/browser/emu.mjs');
     return t;
   }
   if (rel === 'index.html') return text.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
@@ -88,12 +88,12 @@ export async function clearFirestore() {
 export async function signIn(page, user) {
   await page.waitForLoadState('load');
   for (let i = 0; ; i++) {
-    try { return await page.evaluate(async ([e, p]) => { const m = await import('/js/firebase.js'); await m.signInEmail(e, p); return (await m.currentUser())?.uid; }, [user.email, user.password]); }
+    try { return await page.evaluate(async ([e, p]) => { const m = await import('/js/account/firebase.js'); await m.signInEmail(e, p); return (await m.currentUser())?.uid; }, [user.email, user.password]); }
     catch (e) { if (i >= 3 || !/dynamically imported module|Execution context was destroyed/.test(String(e.message))) throw e; await page.waitForTimeout(700); }
   }
 }
-export const signOut = (page) => page.evaluate(async () => { const m = await import('/js/firebase.js'); await m.signOutNow(); });
-export const whoAmI = (page) => page.evaluate(async () => { const m = await import('/js/firebase.js'); const u = await m.currentUser(); return u ? { uid: u.uid, verified: await m.isVerified() } : null; });
+export const signOut = (page) => page.evaluate(async () => { const m = await import('/js/account/firebase.js'); await m.signOutNow(); });
+export const whoAmI = (page) => page.evaluate(async () => { const m = await import('/js/account/firebase.js'); const u = await m.currentUser(); return u ? { uid: u.uid, verified: await m.isVerified() } : null; });
 // write a document with admin rights (skips the rules): used to make "the server already has it" without going through the page
 export async function adminSet(docPath, fields) {
   const enc = (v) => (v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === 'number' ? { integerValue: String(v) } : { stringValue: String(v) });

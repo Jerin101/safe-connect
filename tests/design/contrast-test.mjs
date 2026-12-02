@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ICONS, icon } from '../../src/js/icons.js';
+import { ICONS, icon } from '../../src/js/core/icons.js';
 
 const css = readFileSync('src/css/base.css', 'utf8');
 // the two colour blocks: day (:root {) and night chosen with the switch (UI refresh 24 Nov 2026: the phone's dark mode no

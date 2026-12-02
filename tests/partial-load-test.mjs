@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { loadAll, areaIndex, findAreas } from '../src/js/data.js';
+import { loadAll, areaIndex, findAreas } from '../src/js/core/data.js';
 
 // fetch reads the repo's data/ folder; the names in `fail` answer 503 like a broken connection would.
 const withFetch = (fail) => {

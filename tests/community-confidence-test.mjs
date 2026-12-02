@@ -1,5 +1,5 @@
-// Plan section 5: confidence rises with more reports, fades with time, expires after 24 hours (js/community.js).
-import { confidence } from '../src/js/community.js';
+// Plan section 5: confidence rises with more reports, fades with time, expires after 24 hours (js/admin/community.js).
+import { confidence } from '../src/js/admin/community.js';
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS  ' : 'FAIL  ') + m); if (!c) bad++; };
 const now = 1_000_000_000_000, H = 3600000;

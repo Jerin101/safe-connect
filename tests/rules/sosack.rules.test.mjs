@@ -5,7 +5,7 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
-import { newShareId } from '../../src/js/track.js';
+import { newShareId } from '../../src/js/live/track.js';
 
 const OWNER = 'owner-uid', MOM = 'mom-uid', DAD = 'dad-uid', EVIL = 'evil-uid';
 let env;
@@ -16,7 +16,7 @@ after(async () => { await env.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); });
 
 const hours = (h) => new Date(Date.now() + h * 3600000);
-// exactly what js/firebase.js createSosEvent writes: the event and sosLimits/{uid} in one batch
+// exactly what js/account/firebase.js createSosEvent writes: the event and sosLimits/{uid} in one batch
 async function open(f, uid, { id = newShareId(), situation = 'danger', extra = {}, lim = true, expires = hours(24) } = {}) {
   const b = writeBatch(f);
   b.set(doc(f, 'sos_events', id), { uid, situation, status: 'open', createdAt: serverTimestamp(), expiresAt: expires, ...extra });

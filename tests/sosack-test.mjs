@@ -1,9 +1,9 @@
-// P2: the pure parts of SOS acknowledgement (js/sosack.js): ids, links, names and the honest status lines.
+// P2: the pure parts of SOS acknowledgement (js/sos/sosack.js): ids, links, names and the honest status lines.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ACK_ID, ackLink, parseAck, newAckId, nameOk, statusRows } from '../src/js/sosack.js';
-import { buildSms } from '../src/js/bipod.js';
+import { ACK_ID, ackLink, parseAck, newAckId, nameOk, statusRows } from '../src/js/sos/sosack.js';
+import { buildSms } from '../src/js/sos/help-message.js';
 
 const ENALL = JSON.parse(readFileSync(new URL('../src/js/lang/en.json', import.meta.url), 'utf8'));
 const BNALL = JSON.parse(readFileSync(new URL('../src/js/lang/bn.json', import.meta.url), 'utf8'));

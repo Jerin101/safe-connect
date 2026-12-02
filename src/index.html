@@ -46,7 +46,7 @@
     </button>
   </div>
 </header>
-<!-- The main tabs (A2, #257): a bar at the bottom on phones, a side menu from 960 px wide. Built by js/preview.js. -->
+<!-- The main tabs (A2, #257): a bar at the bottom on phones, a side menu from 960 px wide. Built by js/main.js. -->
 <nav class="dock" id="dock" aria-label="Main"></nav>
 
 <main id="main">
@@ -80,7 +80,7 @@
         </section>
 
         <!-- Home (R2, #267): the area card, live location, the 12 categories, the area's emergency numbers, then the
-             national helplines. Filled by js/near.js and js/preview.js. -->
+             national helplines. Filled by js/location/near.js and js/main.js. -->
         <section class="row-sec home-area" id="homeArea" aria-labelledby="homeTitle" data-pages="home"></section>
         <div class="home-msgs" id="homeMsgs" data-pages="home"><p class="msg" id="locMsg" role="status" hidden></p><div class="demo" id="demo" hidden><p id="demoText"></p><div class="chips" id="demoChips"></div></div></div>
         <section class="row-sec home-live" aria-labelledby="sosBtnTitle" data-pages="home">
@@ -89,7 +89,7 @@
             <span><strong id="sosBtnTitle"></strong><small id="sosBtnSub"></small></span>
             <span class="arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.2 5.3 20 12l-6.8 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z"/></svg></span>
           </button>
-          <!-- SRS FR09: live location sharing (js/live.js) -->
+          <!-- SRS FR09: live location sharing (js/live/live.js) -->
           <a class="act glass violet live-big" id="liveBtn" href="#/live">
             <span class="tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg></span>
             <span><strong id="liveBtnTitle"></strong><small id="liveBtnSub"></small></span>
@@ -98,10 +98,10 @@
         </section>
         <section class="row-sec home-cats" id="homeCats" aria-labelledby="homeCatsTitle" data-pages="home"></section>
         <section class="row-sec home-nums" id="homeNums" aria-labelledby="homeNumsTitle" data-pages="home"></section>
-        <!-- My area (issue #105): "Call these first" for the last area, and the opt-in auto location switch; filled by js/preview.js. -->
+        <!-- My area (issue #105): "Call these first" for the last area, and the opt-in auto location switch; filled by js/main.js. -->
         <section class="row-sec myarea" id="myArea" aria-labelledby="myAreaTitle" data-pages="home"></section>
 
-        <!-- SRS FR08: the Government Directory of the chosen area (js/preview.js renderDirectory) -->
+        <!-- SRS FR08: the Government Directory of the chosen area (js/main.js renderDirectory) -->
         <section class="row-sec dir-area" id="dirArea" aria-labelledby="dirTitle" data-pages="numbers"></section>
         <section class="row-sec icons" aria-labelledby="numbersTitle" data-pages="home numbers">
           <div class="row-head">
@@ -233,7 +233,7 @@
   <div class="wrap page" id="provide" hidden></div>
   <div class="wrap page" id="live" hidden></div>
   <div class="wrap page" id="area" hidden>
-    <!-- Wide screens: the home sidebar (My area, filter) is moved in here by js/preview.js, so both pages share one layout (#108). -->
+    <!-- Wide screens: the home sidebar (My area, filter) is moved in here by js/main.js, so both pages share one layout (#108). -->
     <div class="area-main">
     <div class="page-top"><button class="back" id="backBtn" type="button"></button></div>
     <section class="here glass" aria-labelledby="placeName">
@@ -242,7 +242,7 @@
       <p class="sub" id="placeSub"></p>
       <div class="here-row"><button class="btn" id="changeBtn" type="button"></button></div>
     </section>
-    <!-- Where the map puts you (M1.2): upazila boundary + nearest union centre, only for a real phone position; js/whereami.js -->
+    <!-- Where the map puts you (M1.2): upazila boundary + nearest union centre, only for a real phone position; js/location/whereami.js -->
     <section class="where glass" id="where" hidden aria-live="polite"></section>
     <section class="share glass" id="share" hidden aria-labelledby="shareTitle">
       <h2 id="shareTitle"></h2>
@@ -272,7 +272,7 @@
       <button class="back" id="sosBack" type="button"></button>
       <h1 class="page-title" id="sosTitle" tabindex="-1"></h1>
     </div>
-    <!-- জরুরি সাহায্য (R5, #267): the big 999 call first; filled by js/emergency.js -->
+    <!-- জরুরি সাহায্য (R5, #267): the big 999 call first; filled by js/sos/emergency.js -->
     <div id="sosCall"></div>
     <!-- বিপদ বার্তা (#134): opens the messages app with the message ready; the site never sends anything itself. -->
     <section class="bipod">
@@ -287,8 +287,8 @@
       <a class="linkbtn prep-link" id="prepLink" href="#/prepare"></a>
       <a class="btn violet sos-live" id="sosLiveLink" href="#/live"></a>
     </section>
-    <!-- Phase 1: start live location sharing from the SOS page (only after a tap); filled by js/emergency.js -->
-    <!-- the six kinds of help (js/soscats.js): the list, or only the chosen kind (#/sos/<kind>) -->
+    <!-- Phase 1: start live location sharing from the SOS page (only after a tap); filled by js/sos/emergency.js -->
+    <!-- the six kinds of help (js/sos/soscats.js): the list, or only the chosen kind (#/sos/<kind>) -->
     <section class="panel glass sos-list" id="sosCats" aria-labelledby="sosCatsTitle"></section>
     <section class="panel glass sos-cat-view" id="sosCat" aria-labelledby="sosCatTitle" tabindex="-1" hidden></section>
     <section class="panel glass sos-list" aria-labelledby="sitTitle">
@@ -423,7 +423,7 @@
       </div></section>
   </div>
 
-  <!-- SIGN IN (P45, issue #73): a modal over the current page. 999 comes first, then help without signing in, then the options. Built by js/auth.js. -->
+  <!-- SIGN IN (P45, issue #73): a modal over the current page. 999 comes first, then help without signing in, then the options. Built by js/account/auth.js. -->
   <dialog class="simodal" id="signin" aria-labelledby="siTitle">
     <div class="mbar">
       <a class="hpill h999" id="si999" href="tel:999"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span id="si999Text"></span></a>
@@ -468,7 +468,7 @@
     </div>
   </dialog>
 
-  <!-- REPORT A WRONG NUMBER (P18, issue #79): 3 steps over the area page. 999 comes first. Built by js/reports.js. -->
+  <!-- REPORT A WRONG NUMBER (P18, issue #79): 3 steps over the area page. 999 comes first. Built by js/admin/reports.js. -->
   <dialog class="simodal rmodal" id="repDialog" aria-labelledby="repTitle">
     <div class="mbar">
       <a class="hpill h999" href="tel:999"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span id="rep999Text"></span></a>
@@ -481,7 +481,7 @@
     </div>
   </dialog>
 
-  <!-- WORKSPACE (P35, issue #78): built by js/workspace.js. The main part comes first in the page (999 in the header stays
+  <!-- WORKSPACE (P35, issue #78): built by js/account/workspace.js. The main part comes first in the page (999 in the header stays
        the first control); on wide screens CSS puts the sidebar on the left. On phones: the section bar and sign-out at the top. -->
   <div class="wrap ws" id="ws" hidden>
     <div class="ws-main">
@@ -514,6 +514,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/preview.js"></script>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

@@ -47,7 +47,7 @@ What this does **not** prove:
 - **Indexes with the emulator:** the emulator does not need indexes, so the dashboard test itself cannot prove the filtered admin list works. The build state was checked by hand in the Firebase Console instead (below).
 - **Real phone:** NOT TESTED. Nothing here claims it.
 
-One test-data lesson, not a defect: a provider whose service type is unknown to the app (`ride`) sees the generic error page on the provider screen. Real types are the ids in `src/js/ride.js` (`cng`, `bike`, ...), and the test uses a real one.
+One test-data lesson, not a defect: a provider whose service type is unknown to the app (`ride`) sees the generic error page on the provider screen. Real types are the ids in `src/js/ride/ride.js` (`cng`, `bike`, ...), and the test uses a real one.
 
 ## Index verification (manual, Firebase Console, 1 Dec 2026): CLEARED
 Checked by a person in Firebase Console → Firestore → Indexes for project `safeconnect-67d83`. Claude could not read the build state itself (the CLI shows definitions only and `gcloud` is not logged in), so this is the team's own check, not a tool result.

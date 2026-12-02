@@ -1,4 +1,4 @@
-// #365: the driver page in real Chrome with a stand-in for js/firebase.js (no Firebase, no network): new-call alert, the rider's
+// #365: the driver page in real Chrome with a stand-in for js/account/firebase.js (no Firebase, no network): new-call alert, the rider's
 // online state on each request, the NID and family form for applicants, and the admin's check before approving.
 // Run: python -m http.server 8000 -d src   (another terminal)     node tests/provide-test.mjs
 // Options: BASE=http://127.0.0.1:8000/  CHROME="C:\path\to\chrome.exe". Needs 5 GB free in the temp folder (set TEMP/TMP to a roomier disk if needed).
@@ -41,12 +41,12 @@ const send = (method, params = {}) => new Promise((res, rej) => {
 const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
 async function waitFor(expr, ms = 8000) { for (let t = 0; t < ms; t += 100) { if (await ev(`!!(${expr})`).catch(() => false)) return true; await wait(100); } return false; }
 
-// stand-in for js/firebase.js: every export exists, calls are recorded in window.__calls, overrides come from window.__fb
-const real = readFileSync('src/js/firebase.js', 'utf8');
+// stand-in for js/account/firebase.js: every export exists, calls are recorded in window.__calls, overrides come from window.__fb
+const real = readFileSync('src/js/account/firebase.js', 'utf8');
 const names = [...real.matchAll(/export\s+(?:async\s+)?(?:function|const|let)\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]);
 const stub = names.map((n) => `export const ${n} = (...a) => { (window.__calls = window.__calls || []).push([${JSON.stringify(n)}, ...a]); const o = (window.__fb || {})[${JSON.stringify(n)}]; return o ? o(...a) : Promise.resolve(null); };`).join('\n');
 await send('Page.enable'); await send('Runtime.enable'); await send('Network.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
-await send('Fetch.enable', { patterns: [{ urlPattern: '*js/firebase.js*', requestStage: 'Request' }] });
+await send('Fetch.enable', { patterns: [{ urlPattern: '*js/account/firebase.js*', requestStage: 'Request' }] });
 handlers.push((d) => { if (d.method === 'Fetch.requestPaused') send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(stub).toString('base64') }); });
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 
