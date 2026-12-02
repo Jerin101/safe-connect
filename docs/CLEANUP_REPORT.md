@@ -36,12 +36,15 @@ Updated: all imports, `src/index.html`, `src/service-worker.js` (cache list, `VE
 | `python tools/validate_data.py src/data` | **passed**, 0 errors (7 warnings, as before) |
 | Every import resolves; all 147 service-worker entries exist and are served from the `src/` folder (what Pages publishes) | **passed** |
 | `node --check` on `main.js`, the Firebase module and all rules/browser test files | **passed** |
-| Firestore rules tests (`npm run test:rules`) | **NOT RUN**: Firestore emulator port 8080 is held by another Java process on this computer (a `demo-safeconnect` emulator started 11:25 today); I was not allowed to stop it |
-| Emulator browser tests (`test:dashboards`, `test:signed-in`) | **NOT RUN**: same reason |
-| Secret scan (gitleaks), live GitHub Pages deploy, service worker on a real phone | **NOT RUN** here (gitleaks not installed; deploy needs a push) |
+| Firestore rules tests (`npm run test:rules`) | **passed**, 206/206 |
+| Emulator browser tests `npm run test:dashboards` (activity, My jobs, admin centre, volunteers, role restrictions; 360 px and desktop) | **passed**, 17/17 |
+| Emulator browser tests `npm run test:signed-in` (signed-in flows, SOS queue and retry) | **passed**, 10/10 |
+| Secret scan (gitleaks) | **NOT RUN**: gitleaks is not installed on this computer. Only checked by hand that the new `.gitleaks.toml` pattern matches both the old and new path of `firebase-config.js`. CI runs the real scan |
+| Live GitHub Pages deploy, service worker on a real phone | **NOT RUN** (needs a push and a phone) |
 
-Not release-ready until the three emulator suites pass.
+All local suites pass. Still open before release: the CI secret scan, the Pages deploy and an offline check on a real phone.
 
 ## Not verified
+- On Windows, `firebase emulators:exec` can leave its Java emulator running after the test. The next run then fails with "port 8080 taken". Stop the leftover `cloud-firestore-emulator` Java process (project `demo-safeconnect`) and run again.
 - `tests/search-test.html` needs a server started at the project root, not `src/`.
 - `docs/design/portal-v*.html` import old paths; they are design drafts, not part of the site.
