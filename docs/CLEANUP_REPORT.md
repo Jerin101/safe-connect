@@ -21,7 +21,7 @@ Kept on purpose (looked unused, but are not): `location/locate.js` and `src/pilo
 | `tests/dakun-test.mjs`, `tests/bipod-test.mjs` | `tests/ride-request-test.mjs`, `tests/help-message-test.mjs` | Match the modules. |
 | all other modules | `core/ location/ sos/ ride/ live/ account/ admin/` | Same file names, grouped by feature (see `docs/CODE_MAP.md`). |
 
-Updated: all imports, `src/index.html`, `src/service-worker.js` (cache list, `VERSION` now `v94-2026-12-02` so phones fetch the new paths), tests, `.github/workflows/validate.yml`, `.gitleaks.toml`, `firestore.rules` comments, README, CLAUDE.md and the living docs. Old reports, journals and `docs/design/*.html` drafts still show old paths on purpose (history).
+Updated: all imports, `src/index.html`, `src/service-worker.js` (cache list, `VERSION` now `v95-2026-12-02` (main had already used v94) so phones fetch the new paths), tests, `.github/workflows/validate.yml`, `.gitleaks.toml`, `firestore.rules` comments, README, CLAUDE.md and the living docs. Old reports, journals and `docs/design/*.html` drafts still show old paths on purpose (history).
 
 ## Fixed during the check
 - `.gitleaks.toml` allowed the public Firebase key only at `js/firebase-config.js`; the file moved to `js/account/`, so the secret scan would have failed. The pattern now allows both paths (the scan reads Git history).
