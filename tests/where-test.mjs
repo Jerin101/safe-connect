@@ -8,7 +8,7 @@ import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, statfsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createAreaPolygons } from '../src/js/areapoly.js';
+import { createAreaPolygons } from '../src/js/location/areapoly.js';
 
 const BASE = process.env.BASE || 'http://127.0.0.1:8000/';
 const ORIGIN = new URL(BASE).origin;

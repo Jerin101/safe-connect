@@ -683,10 +683,10 @@ function drawDestMap() {
 }
 
 /* ===================== v4: features that help people act (impact plan) ===================== */
-// Firebase loads only after a tap that needs it (the site's own js/firebase.js and js/community.js); help, lists,
+// Firebase loads only after a tap that needs it (the site's own js/account/firebase.js and js/admin/community.js); help, lists,
 // the GD draft, trips and the SMS buttons never wait for it and work with no internet.
 let fbP = null;
-const FB = () => (fbP ||= Promise.all([import('../js/firebase.js'), import('../js/community.js')]));
+const FB = () => (fbP ||= Promise.all([import('../js/account/firebase.js'), import('../js/admin/community.js')]));
 const PV = { open: 'এখন খোলা', closed: 'এখন বন্ধ', fuel_yes: 'তেল আছে', fuel_no: 'তেল নেই', open_night: 'রাতেও খোলা' };
 const FBERR = { 'permission-denied': 'নিরাপত্তা নিয়মে কাজটা আটকেছে। পাতাটা রিলোড দিয়ে আবার চেষ্টা করুন; না হলে অ্যাডমিনকে জানান।',
   'limit-wait': '১ মিনিট পর আবার চেষ্টা করুন।', 'limit-day': 'আজ ১০টা জানানো হয়ে গেছে, কাল আবার।', already: 'আপনি আগেই "আমিও" দিয়েছেন। ধন্যবাদ!',
@@ -819,9 +819,9 @@ document.addEventListener('click', async (ev) => {
 /* ===================== v5: "ডাকুন" — call a vehicle, a technician or a helper; both sides on a live map; the bill ===================== */
 // The rider asks (type, pickup, destination) → nearby approved providers of that type in the district see it → one
 // accepts → both see each other on the map until the trip ends → the provider ends the trip, the bill is computed from
-// the rates (js/ride.js; firestore.rules check the same arithmetic) → cash, "টাকা পেয়েছি", receipt, rating.
+// the rates (js/ride/ride.js; firestore.rules check the same arithmetic) → cash, "টাকা পেয়েছি", receipt, rating.
 // Live positions exist only during accepted → arrived → on_trip, only for those two people, and are deleted at the end.
-const RIDE = () => Promise.all([FB(), import('../js/ride.js'), import('../js/reports.js')]);
+const RIDE = () => Promise.all([FB(), import('../js/ride/ride.js'), import('../js/admin/reports.js')]);
 P.car = '<path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3z"/><circle cx="7.5" cy="18.5" r="1.5"/><circle cx="16.5" cy="18.5" r="1.5"/><path d="M5 11h14"/>';
 const TYPE_IC = { ambulance: 'amb', cng: 'car', bike: 'bike', technician: 'wrench', help: 'hands', errand: 'basket', pickup: 'bag', towing: 'tow' };
 const TYPE_TINT = { ambulance: 't-sos', cng: '', bike: 't-sun', technician: 't-sun', help: 't-ok', errand: 't-ok', pickup: 't-ok', towing: 't-sun' };
@@ -832,7 +832,7 @@ Object.assign(FBERR, { 'signed-out': 'আগে সাইন ইন করুন
 const r5 = (x) => Math.round(x * 1e5) / 1e5;
 const r3 = (x) => Math.round(x * 1e3) / 1e3;   // stored ride points: about 100 m (the rules refuse more exact ones)
 const noRates = () => !rates || !Object.keys(rates).length;   // not read yet, or read before an admin set them
-let RM = null, HP = null;        // js/ride.js, hasPhone
+let RM = null, HP = null;        // js/ride/ride.js, hasPhone
 let rates = null;                // { type: {base, perKm, perMin, minFare} } from Firestore
 let callF = { type: 'cng', pick: null, drop: null, pickLabel: '', dropLabel: '', picking: 'drop', online: null, area: '', items: '', maxItems: '' };
 let itemsDraft = '';   // the provider's receipt amount while typing (the job panel is redrawn on every live point)

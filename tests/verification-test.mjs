@@ -1,9 +1,9 @@
-// P3: how sure are we about a place (js/verification.js), checked on the rule AND on the real data files.
+// P3: how sure are we about a place (js/admin/verification.js), checked on the rule AND on the real data files.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { verificationOf, OFFICIAL_URL } from '../src/js/verification.js';
-import { PROBLEMS } from '../src/js/reports.js';
+import { verificationOf, OFFICIAL_URL } from '../src/js/admin/verification.js';
+import { PROBLEMS } from '../src/js/admin/reports.js';
 
 const dir = new URL('../src/data/places/', import.meta.url);
 const files = readdirSync(dir).filter((f) => f.endsWith('.json'));

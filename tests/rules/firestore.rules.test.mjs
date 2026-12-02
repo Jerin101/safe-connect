@@ -6,8 +6,8 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
 import assert from 'node:assert/strict';
 import { doc, getDoc, getDocs, collection, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, query, where, orderBy, limit } from 'firebase/firestore';
-import { reportFields, auditFields, hasPhone, PROBLEMS, REPORT_DISTRICTS, NOTE_MAX, missingFields } from '../../src/js/reports.js';
-import { roleAuditFields, SITE_ROLES } from '../../src/js/admin.js';
+import { reportFields, auditFields, hasPhone, PROBLEMS, REPORT_DISTRICTS, NOTE_MAX, missingFields } from '../../src/js/admin/reports.js';
+import { roleAuditFields, SITE_ROLES } from '../../src/js/admin/admin.js';
 
 const ADMIN = 'admin-uid';
 const ADMIN2 = 'admin2-uid';
@@ -44,7 +44,7 @@ beforeEach(async () => {
 const newProfile = (uid, role = 'user') => ({ name: 'Test', email: `${uid}@example.com`, lang: 'bn', createdAt: serverTimestamp(), role });
 const newReport = (uid, extra = {}) => ({ uid, recordId: 'noakhali-up-123', district: 'noakhali', area: 'Sharifpur', problem: 'off', note: 'tried twice', status: 'open',
   createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...extra });
-// Issue #117: a report goes out in one batch with limits/{uid}, exactly as js/firebase.js sendReport does.
+// Issue #117: a report goes out in one batch with limits/{uid}, exactly as js/account/firebase.js sendReport does.
 const today = () => Math.floor(Date.now() / 86400000);
 async function readLimits(uid) {
   let d = null;
@@ -292,7 +292,7 @@ describe('everything else is closed until P38', () => {
   });
 });
 
-// Issue #79: the exact documents js/reports.js and js/firebase.js write must pass the existing rules,
+// Issue #79: the exact documents js/admin/reports.js and js/account/firebase.js write must pass the existing rules,
 // and wrong shapes must be refused. Test accounts only (fake uids), nothing real.
 describe('report form and lists (issue #79)', () => {
   const draft = { recordId: '966c0c478a', district: 'noakhali', area: 'শরীফপুর ইউনিয়ন', problem: 'changed', note: 'গতকাল তিনবার চেষ্টা করেছি' };

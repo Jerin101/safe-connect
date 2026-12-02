@@ -1,5 +1,5 @@
 // A ride left open on the phone by another account (id in localStorage "sc-ride") must not leave Book a service as a grey box for ever:
-// when the signed-in account may not read that ride, the page forgets it and shows the form (js/dakun.js, follow()).
+// when the signed-in account may not read that ride, the page forgets it and shows the form (js/ride/ride-request.js, follow()).
 // Firebase is replaced by a stub that refuses the ride, so no network and no data are needed.
 // Run: python -m http.server 8000 -d src      then      node tests/ride-resume-test.mjs        It must end with ALL OK.
 import { spawn } from 'node:child_process';
@@ -31,7 +31,7 @@ const send = (method, params = {}) => new Promise((r) => { const i = ++id; waiti
 const ev = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.value;
 async function waitFor(expr, ms = 10000) { const t = Date.now(); while (Date.now() - t < ms) { if (await ev(expr)) return true; await wait(100); } return false; }
 
-const real = readFileSync(join(SRC, 'js/firebase.js'), 'utf8');
+const real = readFileSync(join(SRC, 'js/account/firebase.js'), 'utf8');
 const names = [...real.matchAll(/export\s+(?:async\s+)?(?:function|const|let)\s+([A-Za-z0-9_$]+)/g)].map((m) => m[1]).filter((n) => !['watchRide', 'currentUser', 'readRates'].includes(n));
 const stub = `${names.map((n) => `export const ${n} = () => Promise.resolve(null);`).join('\n')}
 export const currentUser = () => Promise.resolve({ uid: 'account-B', email: 'b@example.com' });
@@ -39,7 +39,7 @@ export const readRates = () => Promise.resolve({});
 export function watchRide(id, cb, onErr) { window.__asked = id; setTimeout(() => onErr({ code: 'permission-denied' }), 50); return () => {}; }
 `;
 await send('Runtime.enable'); await send('Page.enable'); await send('Network.setBypassServiceWorker', { bypass: true });
-await send('Fetch.enable', { patterns: [{ urlPattern: '*js/firebase.js*', requestStage: 'Request' }] });
+await send('Fetch.enable', { patterns: [{ urlPattern: '*js/account/firebase.js*', requestStage: 'Request' }] });
 handlers.push(async (d) => {
   if (d.method === 'Fetch.requestPaused') await send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(stub).toString('base64') });
 });

@@ -1,9 +1,9 @@
-// M1.3: js/locate.js, the five location rules, on the real boundary layers. Run: node --test tests/locate-test.mjs (no browser, no network).
+// M1.3: js/location/locate.js, the five location rules, on the real boundary layers. Run: node --test tests/locate-test.mjs (no browser, no network).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createAreaPolygons } from '../src/js/areapoly.js';
-import { locateArea, NEAR_M, inCountryBox } from '../src/js/locate.js';
+import { createAreaPolygons } from '../src/js/location/areapoly.js';
+import { locateArea, NEAR_M, inCountryBox } from '../src/js/location/locate.js';
 
 const master = JSON.parse(readFileSync('src/data/master_areas.json', 'utf8'));
 const disk = async (url) => (existsSync('src/' + url) ? new Response(readFileSync('src/' + url, 'utf8')) : new Response('', { status: 404 }));
@@ -72,7 +72,7 @@ test('answers carry no union, no exact flag and no position', async () => {
 });
 
 test('the module is listed for offline use and does not touch storage, network or geolocation', () => {
-  const src = readFileSync('src/js/locate.js', 'utf8');
+  const src = readFileSync('src/js/location/locate.js', 'utf8');
   assert.doesNotMatch(src, /localStorage|sessionStorage|\bfetch\(|XMLHttpRequest|navigator\.geolocation|sendBeacon/);
-  assert.ok(readFileSync('src/service-worker.js', 'utf8').includes("'js/locate.js'"));
+  assert.ok(readFileSync('src/service-worker.js', 'utf8').includes("'js/location/locate.js'"));
 });

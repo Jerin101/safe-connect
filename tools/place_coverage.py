@@ -3,7 +3,7 @@
 Usage: python tools/place_coverage.py src/data > docs/PLACE_COVERAGE.md
 Standard library only. It reads files only (no internet). Big districts are split over several files, so places are grouped by their
 own "district" field, not by file name. It counts what is IN our data; it cannot know what is missing from OpenStreetMap in real life,
-so "0" means "we have none", not "there is none". Every OpenStreetMap place is unverified (js/verification.js).
+so "0" means "we have none", not "there is none". Every OpenStreetMap place is unverified (js/admin/verification.js).
 """
 import collections as C, glob, json, os, sys
 

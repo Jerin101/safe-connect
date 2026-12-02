@@ -1,11 +1,11 @@
-// M1.2 stages B-D: national district layers (src/data/polygons), the loader (js/areapoly.js), the nearest union centre
-// (js/unioncentre.js) and their offline wiring in the service worker. Run: node --test tests/areapoly-test.mjs
+// M1.2 stages B-D: national district layers (src/data/polygons), the loader (js/location/areapoly.js), the nearest union centre
+// (js/location/unioncentre.js) and their offline wiring in the service worker. Run: node --test tests/areapoly-test.mjs
 // No browser, no network: a fake fetch reads the real files from disk, or fails/damages them on purpose.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
-import { createAreaPolygons, districtsAt, validDistrict, validIndex, INDEX_URL } from '../src/js/areapoly.js';
-import { nearestUnionCentre, describePosition, distanceM, MAX_DISTANCE_M } from '../src/js/unioncentre.js';
+import { createAreaPolygons, districtsAt, validDistrict, validIndex, INDEX_URL } from '../src/js/location/areapoly.js';
+import { nearestUnionCentre, describePosition, distanceM, MAX_DISTANCE_M } from '../src/js/location/unioncentre.js';
 
 const read = (p) => JSON.parse(readFileSync('src/' + p, 'utf8'));
 const index = read(INDEX_URL);
@@ -142,7 +142,7 @@ test('service worker: version bumped and the index, 64 layers and both modules a
   const sw = readFileSync('src/service-worker.js', 'utf8');
   assert.doesNotMatch(sw, /VERSION = 'v80-/);
   const files = [...sw.match(/const FILES = \[([\s\S]*?)\];/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-  for (const f of ['js/areapoly.js', 'js/unioncentre.js', INDEX_URL, ...index.districts.map((d) => d.file)]) assert.ok(files.includes(f), f + ' not in FILES');
+  for (const f of ['js/location/areapoly.js', 'js/location/unioncentre.js', INDEX_URL, ...index.districts.map((d) => d.file)]) assert.ok(files.includes(f), f + ' not in FILES');
   assert.equal(files.filter((f) => f.startsWith('data/polygons/')).length, 65);
   assert.equal(files.length, new Set(files).size, 'no file listed twice');
 });

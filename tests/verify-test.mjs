@@ -1,5 +1,5 @@
-// Plan section 1: review periods and the "not verified after the review time" rule (js/verify.js).
-import { review, tasks, isEmergency } from '../src/js/verify.js';
+// Plan section 1: review periods and the "not verified after the review time" rule (js/admin/verify.js).
+import { review, tasks, isEmergency } from '../src/js/admin/verify.js';
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS  ' : 'FAIL  ') + m); if (!c) bad++; };
 const now = Date.UTC(2026, 10, 25);

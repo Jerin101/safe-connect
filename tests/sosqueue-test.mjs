@@ -1,8 +1,8 @@
-// P4: the offline queue for the SOS confirm request (js/sosqueue.js). Fake storage and a fake server: no browser, no network.
+// P4: the offline queue for the SOS confirm request (js/sos/sosqueue.js). Fake storage and a fake server: no browser, no network.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadRecord, saveRecord, dropRecord, newRecord, isPending, isLive, isOld, afterFailure, attempt, KEY, OLD_MS } from '../src/js/sosqueue.js';
-import { newAckId } from '../src/js/sosack.js';
+import { loadRecord, saveRecord, dropRecord, newRecord, isPending, isLive, isOld, afterFailure, attempt, KEY, OLD_MS } from '../src/js/sos/sosqueue.js';
+import { newAckId } from '../src/js/sos/sosack.js';
 
 const mem = (opts = {}) => {
   const m = new Map();

@@ -1,11 +1,11 @@
 // GPS -> upazila (#221): the upazila shapes in data/locations.json are real (not collapsed), and the site's own
-// lookup (js/location.js nearestPlace) puts known points into the right upazila.
+// lookup (js/location/location.js nearestPlace) puts known points into the right upazila.
 // Run: node --test tests/locations/upazila-shapes-test.mjs
 // Live check after a merge: LOCATIONS=<path to a downloaded live locations.json> node --test tests/locations/upazila-shapes-test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nearestPlace } from '../../src/js/location.js';
+import { nearestPlace } from '../../src/js/location/location.js';
 
 const read = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const loc = read(process.env.LOCATIONS || 'src/data/locations.json');

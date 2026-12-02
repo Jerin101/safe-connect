@@ -4,7 +4,7 @@ Queue v3 step 5. Goal: a person types the place they know (a bazar, a village, a
 
 ## Today (Nov 2026)
 
-- `js/data.js` builds one search index (`areaIndex`) from upazilas, unions, towns, named places, local names (`data/aliases.json`) and villages (official lists in `data/villages.json`, plus names from representatives' addresses).
+- `js/core/data.js` builds one search index (`areaIndex`) from upazilas, unions, towns, named places, local names (`data/aliases.json`) and villages (official lists in `data/villages.json`, plus names from representatives' addresses).
 - `findAreas` scores each item by its text (0–2), its sound (3–4) or a close spelling (5+, shown only as "similar names").
 - Since #145, a close spelling must also match on the part of the name before a common word (bazar, hat, para, char, school), so "kasehmbazar" no longer suggests কক্সবাজার.
 - Gaps:

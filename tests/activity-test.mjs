@@ -1,5 +1,5 @@
-// Unit tests for src/js/activity.js (issue #372). Run: node tests/activity-test.mjs   It must end with ALL OK.
-import { buildActivity, countOpen } from '../src/js/activity.js';
+// Unit tests for src/js/account/activity.js (issue #372). Run: node tests/activity-test.mjs   It must end with ALL OK.
+import { buildActivity, countOpen } from '../src/js/account/activity.js';
 
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`); };

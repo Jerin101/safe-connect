@@ -1,12 +1,12 @@
 # SafeConnect – class diagram validation
 
-Files: `docs/CLASS_DIAGRAM.drawio` (source), `.svg`, `.png`. Checked on 2 Dec 2026 against `src/js/firebase.js`, `firestore.rules` and `docs/ER_DIAGRAM_DATA_DICTIONARY.md`. No application code was changed.
+Files: `docs/CLASS_DIAGRAM.drawio` (source), `.svg`, `.png`. Checked on 2 Dec 2026 against `src/js/account/firebase.js`, `firestore.rules` and `docs/ER_DIAGRAM_DATA_DICTIONARY.md`. No application code was changed.
 
 ## 1. Main limitation: the project has no real classes
 
 - `src/js/*.js` has **no `class` declaration**. The site is plain ES modules with exported functions (no framework, by design: CLAUDE.md rule 3).
 - `tools/*.py` has no class either. The only `class` keywords are `unittest.TestCase` suites and a fake `Ctx`/`Notif` in `tests/` (test code, not the domain).
-- So **all 14 classes in the diagram are conceptual domain classes**, not code classes. Each one stands for a Firestore document type (from `firestore.rules`). Its **operations are the exported functions of `src/js/firebase.js`** that read or write that document type.
+- So **all 14 classes in the diagram are conceptual domain classes**, not code classes. Each one stands for a Firestore document type (from `firestore.rules`). Its **operations are the exported functions of `src/js/account/firebase.js`** that read or write that document type.
 - Not every collection is drawn (see section 5).
 
 ## 2. Notation choices (so nothing is invented)

@@ -21,7 +21,7 @@ Plain browser pages, no build step (CLAUDE.md rule 3).
 The checks you can use are listed under `how` at the top of the file. A test that waits for data the team still
 has to confirm (for example Hasan Hat) gets `"pending": "why"`; it is shown but not counted as failed.
 
-Before a pull request that changes `src/js/data.js`, `src/data/villages.json` or `src/data/aliases.json`: open the test page and
+Before a pull request that changes `src/js/core/data.js`, `src/data/villages.json` or `src/data/aliases.json`: open the test page and
 check that it says **0 failed**.
 
 ## Auto location (issue #105)
@@ -40,9 +40,9 @@ offline; 360 px in bn/en and night/day.
 
 ## বিপদ বার্তা (issue #134)
 
-`bipod-test.mjs`: the help link, the link parser (broken, cut-off, future and outside-Bangladesh links), the SMS text (bn/en, inside and outside our data, no location) and SMS part counts.
+`help-message-test.mjs`: the help link, the link parser (broken, cut-off, future and outside-Bangladesh links), the SMS text (bn/en, inside and outside our data, no location) and SMS part counts.
 
-**Run:** `node --test tests/bipod-test.mjs` (no browser, no internet).
+**Run:** `node --test tests/help-message-test.mjs` (no browser, no internet).
 
 ## Bangla, English and Banglish search (phonetic key)
 

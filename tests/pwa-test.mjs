@@ -13,7 +13,7 @@ const pngSize = (path) => { const b = readFileSync(path); return [b.readUInt32BE
 
 test('index.html links the manifest and registers the service worker', () => {
   assert.match(readFileSync('src/index.html', 'utf8'), /<link rel="manifest" href="manifest.json">/);
-  assert.match(readFileSync('src/js/preview.js', 'utf8'), /serviceWorker\.register\('service-worker\.js'\)/);
+  assert.match(readFileSync('src/js/main.js', 'utf8'), /serviceWorker\.register\('service-worker\.js'\)/);
 });
 
 test('manifest: name, short name, start page and standalone display', () => {

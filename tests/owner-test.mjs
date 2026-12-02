@@ -1,6 +1,6 @@
-// Whose numbers are these (src/js/owner.js)? Run: node tests/owner-test.mjs
+// Whose numbers are these (src/js/account/owner.js)? Run: node tests/owner-test.mjs
 import assert from 'node:assert/strict';
-import { switchOwner, forgetOwner, OWNER_KEY, BOUND_KEYS } from '../src/js/owner.js';
+import { switchOwner, forgetOwner, OWNER_KEY, BOUND_KEYS } from '../src/js/account/owner.js';
 
 const fake = (init = {}) => { const m = new Map(Object.entries(init)); return { m, getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); } }; };
 const FAM_A = JSON.stringify([{ name: 'Iffat', phone: '01775339810' }]), FAM_B = JSON.stringify([{ name: 'Mother', phone: '01711000000' }]);

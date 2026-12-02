@@ -1,5 +1,5 @@
-// Unit tests for src/js/admincenter.js (issue #374). Run: node tests/admincenter-test.mjs   It must end with ALL OK.
-import { dayStart, serverFilter, filterRides, rideView, loadedCounts, nextCursor, pendingProviders, COUNT_SPECS } from '../src/js/admincenter.js';
+// Unit tests for src/js/admin/admincenter.js (issue #374). Run: node tests/admincenter-test.mjs   It must end with ALL OK.
+import { dayStart, serverFilter, filterRides, rideView, loadedCounts, nextCursor, pendingProviders, COUNT_SPECS } from '../src/js/admin/admincenter.js';
 
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`); };

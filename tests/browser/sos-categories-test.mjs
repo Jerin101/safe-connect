@@ -13,7 +13,7 @@ import { chromium } from 'playwright-core';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'src');
 const national = JSON.parse(fs.readFileSync(path.join(root, 'data', 'national_hotlines.json'), 'utf8')).records;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
-// which saved helpline categories belong to which kind (must match js/soscats.js)
+// which saved helpline categories belong to which kind (must match js/sos/soscats.js)
 const KIND = {
   police: ['police', 'tourist_police'], medical: ['health'], fire: ['fire'], women: ['women_children'],
   disaster: ['disaster', 'coast_river'], gov: ['information', 'legal', 'anti_corruption'],

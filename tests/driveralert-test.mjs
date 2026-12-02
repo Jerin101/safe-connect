@@ -1,10 +1,10 @@
-// #365: the driver's new-call alert (js/driveralert.js), the rider presence helper (js/ride.js riderPresence) and the new strings.
+// #365: the driver's new-call alert (js/ride/driveralert.js), the rider presence helper (js/ride/ride.js riderPresence) and the new strings.
 // Run: node --test tests/driveralert-test.mjs (no browser, no network; sound, vibration and notifications are faked).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createCallAlert, BEEP, VIBRATE } from '../src/js/driveralert.js';
-import { riderPresence, PRESENCE_ONLINE_MS, PRESENCE_AWAY_MS } from '../src/js/ride.js';
+import { createCallAlert, BEEP, VIBRATE } from '../src/js/ride/driveralert.js';
+import { riderPresence, PRESENCE_ONLINE_MS, PRESENCE_AWAY_MS } from '../src/js/ride/ride.js';
 
 function fakeEnv({ permission = 'granted', hidden = true, audio = true, wake = true } = {}) {
   const log = { osc: 0, vibrate: [], notes: [], released: 0 };
@@ -113,7 +113,7 @@ test('strings: the new provide keys exist in Bangla and English, with the same p
 });
 
 test('privacy: no logging, storage, link-building or innerHTML around the NID and family details', () => {
-  const src = readFileSync('src/js/provide.js', 'utf8') + readFileSync('src/js/driveralert.js', 'utf8');
+  const src = readFileSync('src/js/ride/provide.js', 'utf8') + readFileSync('src/js/ride/driveralert.js', 'utf8');
   assert.doesNotMatch(src, /console\.(log|info|debug)/);
   assert.doesNotMatch(src, /localStorage|sessionStorage|location\.hash\s*=|searchParams/);
   assert.doesNotMatch(src, /innerHTML/);
@@ -121,7 +121,7 @@ test('privacy: no logging, storage, link-building or innerHTML around the NID an
 
 test('service worker lists the new script and the version is above production', () => {
   const sw = readFileSync('src/service-worker.js', 'utf8');
-  assert.ok(sw.includes("'js/driveralert.js'"));
+  assert.ok(sw.includes("'js/ride/driveralert.js'"));
   assert.ok(Number(sw.match(/VERSION = 'v(\d+)-/)[1]) >= 82);
 });
 
@@ -131,7 +131,7 @@ test('#369: silent check remembers requests without sounding; driverwatch is lis
   assert.equal(a.check([req('s1')], { silent: true }).length, 1);
   assert.equal(log.vibrate.length, 0); assert.equal(log.osc, 0);
   assert.equal(a.check([req('s1')]).length, 0, 'not announced again when the driver leaves the provide page');
-  assert.ok(readFileSync('src/service-worker.js', 'utf8').includes("'js/driverwatch.js'"));
+  assert.ok(readFileSync('src/service-worker.js', 'utf8').includes("'js/ride/driverwatch.js'"));
   const bn = JSON.parse(readFileSync('src/js/lang/bn.json', 'utf8')).page.provide;
   for (const k of ['watchCalls', 'watchIdle', 'watchOpen', 'watchSound']) assert.match(bn[k], /[ঀ-৿]/, k);
 });

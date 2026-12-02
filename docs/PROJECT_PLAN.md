@@ -40,7 +40,7 @@ From **any location in Noakhali or Cox's Bazar** (a union, a town or municipalit
 
 | | jerin101 (lead) | tasmintoshi |
 |---|---|---|
-| Owns | `data/`, `tools/`, `js/data.js`, `js/location.js`, Firebase, GitHub Actions, docs | `index.html`, `pages/`, `css/`, all UI modules in `js/`, PWA, accessibility |
+| Owns | `data/`, `tools/`, `js/core/data.js`, `js/location/location.js`, Firebase, GitHub Actions, docs | `index.html`, `pages/`, `css/`, all UI modules in `js/`, PWA, accessibility |
 | Reviews | Every PR from Tasmin | Every PR from Jerin |
 | Daily | Plans the day with the `project-manager` agent; at least 1 commit | At least 1 commit |
 

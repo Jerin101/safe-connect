@@ -27,7 +27,7 @@ NOT_BANGLA = {"Satghariapara Lal Shiariapara",   # "শরীয়া" for Shia
               "Bataiya"}                         # "বাটৈয়া": the union itself is বাটইয়া
 
 
-# ---- one sound for Bangla and English (the same idea as js/phonetic.js) ----
+# ---- one sound for Bangla and English (the same idea as js/core/phonetic.js) ----
 BN = {'অ': 'a', 'আ': 'a', 'ই': 'a', 'ঈ': 'a', 'উ': 'a', 'ঊ': 'a', 'ঋ': 'ri', 'এ': 'a', 'ঐ': 'a', 'ও': 'a', 'ঔ': 'a',
       'া': 'a', 'ি': 'a', 'ী': 'a', 'ু': 'a', 'ূ': 'a', 'ৃ': 'ri', 'ে': 'a', 'ৈ': 'a', 'ো': 'a', 'ৌ': 'a',
       'ক': 'k', 'খ': 'k', 'গ': 'g', 'ঘ': 'g', 'ঙ': 'ng', 'চ': 'C', 'ছ': 'C', 'জ': 'j', 'ঝ': 'j', 'ঞ': 'n', 'ট': 't', 'ঠ': 't',
