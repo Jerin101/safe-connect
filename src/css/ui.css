@@ -243,3 +243,29 @@ body > main { flex: 1 0 auto; }
 .live-near { display: grid; gap: 1px; padding: 6px 0; border-top: 1px solid var(--line); }
 .live-route { margin: 0; color: var(--muted); }
 .linkbtn.small { justify-self: start; min-height: 36px; }
+
+/* ---------- main menu tidy-up: same height, icon in a fixed column, one line of text ---------- */
+.dock-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-weight: 600; }
+.dock-btn svg { width: 22px; height: 22px; flex: none; }
+@media (min-width: 960px) {
+  .dock { gap: 8px; }
+  .dock-btn { display: grid; grid-template-columns: 24px 1fr; justify-items: start; align-items: center; column-gap: 12px; min-height: 48px; width: 100%; }
+  .dock-btn.sos { margin-block: 4px; background: var(--c-coral-soft); }
+  .dock-btn.sos[aria-current="page"] { background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); }
+}
+
+/* ---------- icons first, almost no text (people in danger do not read) ---------- */
+/* no big 999 button: 999 stays as one small tile in the national numbers grid */
+.h999, #call999, .sos-call, .home-999 { display: none !important; }
+/* long helper paragraphs are hidden; the buttons, icons and numbers stay */
+#lead, #coverage, #greet, .trust, #fNote, #bipodHint, .hero .lead,
+.page-top + .muted, .near-head .muted, .small.credit, #iconSrc, #dirArea > .muted { display: none !important; }
+/* touch feedback + a soft entrance, so the page feels alive */
+.cat-tile, .act, .icon-item, .btn, .dock-btn, .hc-btn { transition: transform 0.12s, box-shadow 0.15s, background-color 0.15s; }
+.cat-tile:active, .act:active, .icon-item:active, .btn:active, .dock-btn:active, .hc-btn:active { transform: scale(0.96); }
+.icon-item:hover, .act:hover { transform: translateY(-2px); }
+@keyframes sc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.cat-tile, .icon-item, .act { animation: sc-in 0.28s ease both; }
+.cat-grid > :nth-child(2) { animation-delay: 0.03s; } .cat-grid > :nth-child(3) { animation-delay: 0.06s; }
+.cat-grid > :nth-child(4) { animation-delay: 0.09s; } .cat-grid > :nth-child(5) { animation-delay: 0.12s; } .cat-grid > :nth-child(6) { animation-delay: 0.15s; }
+@media (prefers-reduced-motion: reduce) { .cat-tile, .icon-item, .act { animation: none; } .cat-tile:active, .act:active, .icon-item:active, .btn:active, .dock-btn:active, .hc-btn:active { transform: none; } }
