@@ -76,7 +76,7 @@ await click('#cat .near-row .btn.solid');
 await waitFor(`/^#\\/c\\/pharmacy\\/osm-/.test(location.hash) && !!document.querySelector('#cat h2')`);
 const h2 = await ev(`[...document.querySelectorAll('#cat h2')].map((h) => h.textContent)`);
 check('place page: ফ্রি সহায়তা, then the way there', h2.indexOf('ফ্রি সহায়তা') >= 0 && h2.length >= 2 && h2.indexOf('ফ্রি সহায়তা') < h2.indexOf('যেতে চাইলে'), JSON.stringify(h2));
-check('999 on the place page, with a tel: link', await ev(`!!document.querySelector('#cat a[href="tel:999"]')`));
+check('no big 999 button on the place page', await ev(`!document.querySelector('#cat a.btn.red[href="tel:999"]')`));
 check('Sylhet: no unofficial number, an honest note and the national numbers link', await ev(`!!document.querySelector('#cat a[href="#/numbers"]') && ![...document.querySelectorAll('#cat a[href^="tel:"]')].some((a) => a.getAttribute('href') !== 'tel:999')`));
 await shot('r1-sylhet-place-390');
 // SRS PR-5: এখন কেমন? (FR05) and ভুল জানান (FR15) on the place page
@@ -93,7 +93,7 @@ await click('#cat .near-row .btn.solid');
 const official = await waitFor(`[...document.querySelectorAll('#cat a[href^="tel:"]')].some((a) => a.getAttribute('href') !== 'tel:999')`);
 check('Noakhali: the place page shows the area official numbers', official);
 await shot('r1-noakhali-place-390');
-check('Noakhali: 999 only once on the place page', (await ev(`document.querySelectorAll('#cat a[href="tel:999"]').length`)) === 1);
+check('Noakhali: no big 999 button on the place page', (await ev(`document.querySelectorAll('#cat a.btn.red[href="tel:999"]').length`)) === 0);
 
 // 3b. official fuel lists without a position of their own (Dhaka/Savar): never "nearest", no pin, no "~0 m"
 await send('Page.navigate', { url: `${BASE}#/c/fuel` }); await waitFor(`!!document.querySelector('#cat .near-area')`);

@@ -511,9 +511,6 @@ export function initNear(ctx) {
     'fuel_diesel', 'fuel_octane', 'fuel_cng', 'fuel_lpg', 'wheelchair', 'toilets']);
   function detailsCard(p, d, checked) {
     const D = T().det;
-    const card = el('section', 'card place-details');
-    const head = el('div', 'sec-head'); head.append(el('h2', null, D.title), el('span', 'badge', D.osm));
-    card.append(head);
     const rows = el('div', 'rows');
     const add = (label, node) => { const r = el('div', 'r'); const b = el('div'); b.append(el('div', 't', label)); b.append(node); r.append(b); rows.append(r); };
     const text = (v) => el('div', 'm', v);
@@ -540,12 +537,13 @@ export function initNear(ctx) {
     if (d.wikipedia) { const [lang, title] = d.wikipedia.split(/:(.+)/); const a = el('a', null, `${D.wikipedia} ↗`);
       a.href = `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; links.append(a); }
     if (links.childNodes.length) add(D.links, links);
-    card.append(rows.childElementCount ? rows : el('p', 'note', D.none));
-    const foot = el('p', 'small');
-    if (/^https:\/\//.test(p.source_url || '')) { const a = el('a', null, D.fix); a.href = p.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer'; foot.append(a); }
+    // No details = no box at all (a box saying "nothing here" helps nobody in an emergency)
+    if (!rows.childElementCount) return null;
+    const card = el('section', 'card place-details');
+    const head = el('div', 'sec-head'); head.append(el('h2', null, D.title));
+    card.append(head, rows);
     // the date in the data files is when we COPIED it from OpenStreetMap, not a check by a person: say so
-    if (checked) foot.append(` · ${verificationOf(p).state === 'verified' ? D.checked : T().ver.copied} ${checked}`);
-    card.append(foot);
+    if (checked) card.append(el('p', 'small', `${verificationOf(p).state === 'verified' ? D.checked : T().ver.copied} ${checked}`));
     return card;
   }
 
@@ -559,8 +557,6 @@ export function initNear(ctx) {
     // ফ্রি সহায়তা: the place's own official number (none of our place lists has one yet), the area's official numbers, 999
     const free = el('section', 'card');
     const fh = el('div', 'sec-head'); fh.append(el('h2', null, T().freeHelp));
-    const call = el('a', 'btn red', T().call999); call.href = 'tel:999'; call.prepend(icon('phone', { size: 'sm' }));
-    fh.append(call);
     free.append(fh, el('p', 'note', T().noNumber));
     const rows = ctx.areaRows(a);
     const own = (rows || []).filter((r) => !r.querySelector('a[href="tel:999"]'));   // 999 is already the red button
@@ -615,7 +611,7 @@ export function initNear(ctx) {
       setTimeout(() => { if (mapBox.isConnected) drawMap(mapBox, fromPoint(a), [it], cat, null); }, 0);
     }
     const det = el('div'); cards.push(det);
-    detailsOf(a.district).then(({ details, checked }) => { det.replaceWith(detailsCard(p, details[p.id] || {}, checked)); }).catch(() => { /* no details: the page works without them */ });
+    detailsOf(a.district).then(({ details, checked }) => { const c = detailsCard(p, details[p.id] || {}, checked); if (c) det.replaceWith(c); else det.remove(); }).catch(() => { /* no details: the page works without them */ });
     view.replaceChildren(...cards, free, way, statusCard(p, cat), reportCard(p, cat, a));
   }
 
@@ -654,9 +650,7 @@ export function initNear(ctx) {
   async function homeNums(box, a, { titleId = 'homeNumsTitle', title = true, call = true } = {}) {
     const H = T().home;
     const h = el('h2', null, H.numsTitle); h.id = titleId;
-    const callBtn = call ? el('a', 'btn red home-999', H.call999) : null;   // the SOS page has its own big 999 button
-    if (callBtn) { callBtn.href = 'tel:999'; callBtn.prepend(icon('phone', { size: 'sm' })); }
-    box.replaceChildren(...[title ? h : null, callBtn, el('p', 'note', H.noOfficial)].filter(Boolean));
+    box.replaceChildren(...[title ? h : null, el('p', 'note', H.noOfficial)].filter(Boolean));   // no big 999 button here
     let all;
     try { all = await placesOf(a.district); } catch { box.append(el('p', 'note', T().loadFailed)); return; }
     if (!box.isConnected) return;
