@@ -267,7 +267,7 @@
       "safeBtn": "Send safe message",
       "btnSub": "SMS to your saved people ({n})",
       "btnSubIos": "SMS to {n} first",
-      "btnNone": "Save your people's numbers first",
+      "btnNone": "Tap to save your people's numbers first",
       "hint": "The button opens your messages app with the message ready. Tap Send there. SafeConnect never sends anything itself.",
       "iosHint": "On iPhone you can send to one person at a time. Send to the others from the list below.",
       "agoNow": "The messages app was just opened. Check that you tapped Send.",
@@ -370,7 +370,7 @@
     "elsewhere": "Nothing with this name in {c}. It is in these other places:",
     "prepare": {
       "title": "Prepare ahead",
-      "link": "Prepare ahead: turn on your phone's own SOS →",
+      "link": "Prepare ahead: phone's own SOS →",
       "intro": "Most phones have their own Emergency SOS.",
       "checkTitle": "Three things",
       "check": [
