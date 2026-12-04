@@ -1,5 +1,18 @@
 # Tests
 
+## Run everything
+
+```
+npm test                 # fast: data checks and tests with no browser (about 2 minutes)
+npm run test:browser     # tests that open Chrome or Edge on the real pages (starts the local server itself)
+npm run test:all         # both
+```
+
+Each test prints one line, PASS or FAIL, and the run ends with `N of N passed - ALL OK`. A test file is added in `tests/run-all.mjs`.
+The browser tests refuse to start when the drive with the temp folder has less than 2 GB free. Fix: free some space, or point the temp folder to
+another drive for that terminal (PowerShell: `$env:TEMP = "D:	mp"; $env:TMP = "D:	mp"`; create the folder first).
+The Firebase emulator tests stay separate: `npm run test:rules`, `npm run test:dashboards`, `npm run test:signed-in`.
+
 Plain browser pages, no build step (CLAUDE.md rule 3).
 
 ## Area search (issue #36)

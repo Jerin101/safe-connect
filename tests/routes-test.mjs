@@ -80,7 +80,7 @@ check('home: 12 category tiles, the area card and the live-location button', awa
 check('home: the old hero and sidebar are not shown', await ev(`document.querySelector('.hero').hidden && document.getElementById('rail').hidden !== false`));
 
 // Bangla and English on every tab: the tab labels and the page change language.
-const LABELS = { bn: ['হোম', 'সেবা ডাকুন', 'জরুরি সাহায্য', 'সাইন ইন'], en: ['Home', 'Book a service', 'Emergency help', 'Sign in'] };
+const LABELS = { bn: ['হোম', 'সেবা ডাকুন', 'জরুরি', 'সাইন ইন'], en: ['Home', 'Book a service', 'Emergency', 'Sign in'] };
 for (const hash of ['#/today', '#/near', '#/numbers', '#/sos']) {
   await open(hash);
   for (const lang of ['en', 'bn']) {
@@ -146,13 +146,13 @@ check('siren and silent SOS: the siren button shows; silent mode hides every lou
 check('readiness check: shows what is ready and offers to add a family number', await waitFor(`(() => { const r = document.getElementById('sosReady'); return !!r && r.querySelectorAll('li').length === 2 && r.querySelector('h2')?.textContent.length > 5; })()`, 15000));
 check('no location: the SMS still names the area (UC-08 3.1)', await waitFor(`/সিলেট/.test(document.getElementById('sosMsg').value)`, 15000));
 await open('#/numbers');
-check('Directory (#/numbers): the area, "যাচাই করা নম্বর এখনো নেই", 999 and the nearest', await waitFor(`/সিলেট/.test(document.getElementById('dirTitle')?.textContent || '') && /যাচাই করা নম্বর এখনো নেই/.test(document.getElementById('dirArea').textContent) && !!document.querySelector('#dirArea a[href="tel:999"]') && /কাছের থানা/.test(document.getElementById('dirArea').textContent)`, 20000));
+check('Directory (#/numbers): the area, "কাছের সাহায্য", no big 999 button, and the nearest', await waitFor(`/সিলেট/.test(document.getElementById('dirTitle')?.textContent || '') && /কাছের সাহায্য/.test(document.getElementById('dirArea').textContent) && !document.querySelector('#dirArea a.btn.red[href="tel:999"]') && /কাছের থানা/.test(document.getElementById('dirArea').textContent)`, 20000));
 await ev(`localStorage.setItem('sc-near-area', JSON.stringify({ district: 'Noakhali', upazila: 'Hatiya' })); true`); await send('Page.reload');
 check('Directory in a pilot area: official numbers by role, each with a source', await waitFor(`document.querySelectorAll('#dirArea details.cat').length >= 3 && document.querySelectorAll('#dirArea a[href^="https://"]').length > 3`, 20000));
 // phone width (390 px, the width of a common phone): the area chip must not slide under the 999 button, and the disaster labels must not be crushed
 await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await ev(`localStorage.setItem('sc-near-area', JSON.stringify({ district: 'Noakhali', upazila: 'Hatiya' })); true`); await open('#/sos');
-check('phone width: the area chip ends before the 999 button (no overlap)', await waitFor(`(() => { const c = document.getElementById('areaChip').getBoundingClientRect(), n = document.getElementById('h999').getBoundingClientRect(); return c.width > 30 && c.right <= n.left + 1; })()`, 15000));
+check('phone width: the area chip stays on the screen and ends before the first header button (the 999 pill is hidden)', await waitFor(`(() => { const c = document.getElementById('areaChip').getBoundingClientRect(), n = [...document.querySelectorAll('.top-actions .hpill')].filter((b) => b.offsetWidth > 0).map((b) => b.getBoundingClientRect().left); return c.width > 30 && c.right <= innerWidth && c.right <= Math.min(...n) + 1; })()`, 15000));
 check('phone width: nothing in the header sticks out of the screen', await waitFor(`document.documentElement.scrollWidth <= window.innerWidth + 1`, 10000));
 check('phone width: the helpline labels have room (not squeezed into a thin column)', await (async () => { await open('#/sos/police'); return waitFor(`(() => { const t = document.querySelector('#sosCat .near-row .t'); return !!t && t.getBoundingClientRect().width > 140; })()`, 20000); })());
 check('phone width: "Aa" opens a Display menu with Night mode and Bigger text, both inside the screen', await waitFor(`(() => { document.getElementById('easyBtn').click(); const m = document.getElementById('dispMenu'), r = m.getBoundingClientRect(); return !m.hidden && r.left >= 0 && r.right <= window.innerWidth && m.querySelectorAll('button').length === 2 && document.getElementById('dispTheme').textContent.length > 3; })()`, 10000));
