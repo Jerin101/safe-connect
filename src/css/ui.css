@@ -134,7 +134,8 @@ footer { background: transparent; border-top: 1px solid var(--line); }
 footer .wrap { padding-block: 18px; gap: 8px; }
 .foot-grid { display: none; }
 .foot-bottom { border-top: 0; padding-top: 0; align-items: center; justify-content: center; text-align: center; gap: 6px 18px; }
-.foot-bottom .foot-theme { display: inline-flex; min-height: 36px; padding: 4px 12px; border-radius: 10px; background: var(--surface-2); }
+.foot-bottom .foot-theme { display: inline-flex; min-height: 44px; padding: 4px 12px; border-radius: 10px; background: var(--surface-2); }
+.foot-bottom a, .foot-bottom button { min-width: 44px; justify-content: center; }   /* a short link such as "উৎস" is still a 44 px target */
 .credit { font-size: 0.72rem; line-height: 1.5; max-width: 80ch; margin-inline: auto; }
 
 /* ---------- fewer words: explanatory lines step aside (the buttons and titles say enough) ---------- */

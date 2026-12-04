@@ -87,6 +87,7 @@ export function initEmergency(ctx) {
     const row = el('div', 'r near-row');
     const sq = el('span', 'cat-ic sm'); sq.append(icon(['emergency', 'fire'].includes(r.category) ? 'alert' : r.category === 'health' ? 'health' : 'phone', { size: 'sm' }));
     const b = el('div'); b.append(el('div', 't', ctx.lang() === 'en' ? r.name_en || r.name_bn : r.name_bn || r.name_en));
+    const use = T().cats.use && T().cats.use[r.id]; if (use) b.append(el('div', 'small muted', use));
     const acts = el('div', 'acts');
     for (const ph of r.phones) {   // every official number of the record, not only the first
       const c = el('a', r.category === 'emergency' ? 'btn red' : 'btn', num(ph)); c.href = `tel:${ph}`; c.prepend(icon('phone', { size: 'sm' }));
@@ -127,10 +128,13 @@ export function initEmergency(ctx) {
     const C = T().cats;
     kids.push(el('h3', null, C.guideTitle));
     for (const g of items) {
+      if (g.context_bn || g.context_en) kids.push(el('p', 'small', ctx.lang() === 'en' ? g.context_en || g.context_bn : g.context_bn || g.context_en));
       const q = el('blockquote', 'guide-quote', g.source_quote_bn); q.lang = 'bn';
       const a = el('a', null, g.source_title_bn || T().source); a.href = g.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       const meta = el('p', 'small muted'); meta.append(`${T().source}: `, a, ` · ${ctx.fill(C.guideDated, { date: ctx.fmtDate(g.content_dated) })}`);
-      kids.push(q, meta);
+      kids.push(q);
+      if (ctx.lang() === 'en' && g.translation_en) kids.push(el('p', 'small muted', `${C.guideTr} ${g.translation_en}`));
+      kids.push(meta);
       if ((g.flags || []).includes('source_older_than_2_years')) kids.push(el('span', 'tag warn', C.guideOld));
     }
   }
@@ -164,7 +168,7 @@ export function initEmergency(ctx) {
       }
     }
     // nearby places of this kind (opens the existing map search)
-    if (c.near.length) box.append(el('h3', null, C.nearby), ctx.near.tiles(c.near));
+    if (c.near.length) box.append(el('h3', null, C.nearby), el('p', 'small muted', C.nearbyNote), ctx.near.tiles(c.near));
   }
   // draw the list or one kind; called again when the address changes, the language changes or the saved copy arrives
   function view(catsBox, viewBox, id) {

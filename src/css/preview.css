@@ -210,7 +210,7 @@
   .demo { display: grid; gap: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
   .demo p { color: var(--muted); font-size: 0.88rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.95rem; color: var(--ink); }
+  .chip { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.95rem; color: var(--ink); }
   .chip[aria-pressed="true"] { background: linear-gradient(140deg, var(--violet-1), var(--violet-2)); color: var(--on-color); border-color: transparent; font-weight: 600; }
   /* ---------- cards (v3): a soft tinted top with one line icon, the text under it ---------- */
   .grid-3 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
@@ -694,6 +694,9 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 /* Emergency Help: six kinds of help (js/sos/soscats.js). The list shows the kinds; one kind shows only its own help. */
 #sos[data-view="cat"] .sos-list { display: none; }
 #sos[data-view="list"] .sos-cat-view { display: none; }
+/* inside one kind of help, its own content comes first; the alert and live-share tools move below it */
+#sos[data-view="cat"]:not([hidden]) { display: flex; flex-direction: column; }
+#sos[data-view="cat"] > .bipod { order: 5; margin-top: 16px; }
 #sosCats .cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .sos-cat { text-decoration: none; color: inherit; text-align: center; }
 .sos-cat small { color: var(--muted); font-size: 0.8rem; }
