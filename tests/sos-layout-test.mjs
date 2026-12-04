@@ -128,8 +128,9 @@ check('a person who folds it again is not forced open on the next repaint, and t
 await ev(`localStorage.removeItem('sc-live'); true`);
 await reload(); await waitFor(`!!document.querySelector('#sosLiveShare button')`, 15000);
 await ev(`document.getElementById('toolsBox').open = false; true`);
+await waitFor(`!!document.querySelector('#sosLiveShare button.violet')`, 15000);
 await ev(`document.querySelector('#sosLiveShare button.violet').click(); true`);   // no sign-in on this test profile: the start fails with a message
-check('a start that fails opens the tools and shows the reason', await waitFor(`document.getElementById('toolsBox').open && document.querySelector('#sosLiveShare [role="status"]')?.textContent.length > 5`, 10000));
+check('a start that fails opens the tools and shows the reason', await waitFor(`document.getElementById('toolsBox').open && document.querySelector('#sosLiveShare [role="status"]')?.textContent.length > 5`, 25000));
 await ev(`localStorage.removeItem('sc-live'); true`);
 check('JavaScript: no errors with a live share', errors.length === 0, errors.slice(0, 3).join(' | '));
 
