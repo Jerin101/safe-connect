@@ -273,3 +273,6 @@ body > main { flex: 1 0 auto; }
 .cat-grid > :nth-child(2) { animation-delay: 0.03s; } .cat-grid > :nth-child(3) { animation-delay: 0.06s; }
 .cat-grid > :nth-child(4) { animation-delay: 0.09s; } .cat-grid > :nth-child(5) { animation-delay: 0.12s; } .cat-grid > :nth-child(6) { animation-delay: 0.15s; }
 @media (prefers-reduced-motion: reduce) { .cat-tile, .icon-item, .act { animation: none; } .cat-tile:active, .act:active, .icon-item:active, .btn:active, .dock-btn:active, .hc-btn:active { transform: none; } }
+
+/* sign-in dialog: only the buttons and the form, no explaining paragraphs */
+#noLoginText, #addsSoon, .si-head .eyebrow { display: none !important; }

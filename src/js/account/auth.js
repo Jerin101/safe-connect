@@ -148,12 +148,11 @@ function renderSignin() {
   $('noLoginTitle').textContent = a.noLoginTitle;
   $('noLoginText').textContent = a.noLoginText;
   // The red box uses the same offline-safe actions as the home page; the modal closes first.
-  const call = ctx.el('a', 'btn red', u.call999); call.href = 'tel:999';
   const send = ctx.el('button', 'btn', u.sosBtn); send.type = 'button';
   send.addEventListener('click', () => { closeModal(false); ctx.openSos(null); });
   const near = ctx.el('button', 'btn', u.locate); near.type = 'button';
   near.addEventListener('click', () => { closeModal(false); ctx.goHome(); ctx.locate(); });
-  $('noLoginBtns').replaceChildren(call, send, near);
+  $('noLoginBtns').replaceChildren(send, near);
   $('addsTitle').textContent = a.addsTitle;
   $('addsList').replaceChildren(...a.adds.map((x) => ctx.el('li', null, x)));
   $('addsSoon').textContent = a.addsSoon;
