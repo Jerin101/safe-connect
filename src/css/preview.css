@@ -644,6 +644,7 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 #sitSteps, #sosCat { display: grid; gap: 10px; }
 #sitSteps[hidden] { display: none; }
 #sosCat h3 { margin: 6px 0 0; font-size: 1rem; }
+.guide-quote { margin: 0; padding: 10px 14px; border-inline-start: 4px solid var(--accent); background: var(--surface-2); color: var(--ink); border-radius: 0 var(--r) var(--r) 0; }
 .sos-area-near { display: grid; gap: 10px; }
 
 /* লাইভ লোকেশন শেয়ার and the family view (SRS PR-2) */

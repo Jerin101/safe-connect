@@ -1,7 +1,7 @@
 // SafeConnect offline app (P34). After one visit with internet, the site opens with no internet.
 // Change VERSION whenever a file in FILES changes in a way that must reach every phone at once
 // (new data, a new page or script): the old cache is then deleted and everything is saved again.
-const VERSION = 'v96-2026-12-04';
+const VERSION = 'v97-2026-12-04';
 const CACHE = `safeconnect-${VERSION}`;
 
 // Every page, script, data file, font and icon the site needs (paths relative to this file).
@@ -51,6 +51,7 @@ const FILES = [
   'js/lang/bn.json',
   'js/lang/en.json',
   'data/national_hotlines.json',
+  'data/guidance.json',   // official safety advice on the Disaster page
   'data/upazila_centres.json',   // the area picker and "my location" (R1)
   // M1.2: official BBS upazila boundaries (simplified 100 m, CC BY-IGO) and union centre points, one file per district (about 1.3 MB)
   'data/polygons/index.json',

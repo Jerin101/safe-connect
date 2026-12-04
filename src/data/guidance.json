@@ -1,0 +1,17 @@
+{
+ "note": "Official public-safety advice, copied word for word from an official *.gov.bd page. Never rewrite or add to the quote. Each record needs a source_url and the exact source_quote_bn. A second person should check each record before its status changes to verified.",
+ "retrieved_on": "2026-12-04",
+ "records": [
+  {
+   "id": "guidance-cpp-cyclone-danger-signal",
+   "category": "disaster",
+   "source_url": "https://cpp.gov.bd/pages/static-pages/6922dc3d933eb65569e0f344",
+   "source_title_bn": "সংকেত প্রচার (ঘূর্ণিঝড় প্রস্তুতি কর্মসূচি, সিপিপি)",
+   "source_quote_bn": "ঘরের বাধন শক্ত করুন, নিরাপদ আশ্রয়ের ব্যবস্থা করা, নিরাপদ পানি ও শুকনা খাবারে ব্যবস্থা করা।",
+   "content_dated": "2020-05-20",
+   "retrieved_on": "2026-12-04",
+   "flags": ["source_older_than_2_years"],
+   "status": "collected_from_official_page"
+  }
+ ]
+}

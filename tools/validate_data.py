@@ -3,6 +3,7 @@
 Usage: python validate_data.py <data folder>
 Errors stop a merge; warnings are printed for the team to review.
 """
+import datetime
 import collections, unicodedata, json, os, re, sys
 
 sys.stdout.reconfigure(encoding="utf-8")                        # Bangla names print on Windows too
@@ -47,6 +48,21 @@ def check_national(f):
         for p in r.get("numbers", []) + r.get("whatsapp", []): check_phone(f, rid, p, allow_short=True)
         if r.get("category") not in CATEGORIES: err(f, rid, f"unknown category {r.get('category')}")
         if not OFFICIAL.match(r.get("source_url", "")): err(f, rid, f"source is not an official site: {r.get('source_url')}")
+
+
+def check_guidance(f):
+    seen = set()
+    for r in load(f)["records"]:
+        rid = r.get("id")
+        if rid in seen: err(f, rid, "duplicate id")
+        seen.add(rid)
+        for key in ("category", "source_url", "source_quote_bn", "content_dated", "retrieved_on", "status"):
+            if not r.get(key): err(f, rid, f"missing {key}")
+        if r.get("category") not in CATEGORIES: err(f, rid, f"unknown category {r.get('category')}")
+        if r.get("status") not in STATUSES: err(f, rid, f"unknown status {r.get('status')}")
+        if not OFFICIAL.match(r.get("source_url", "")): err(f, rid, f"source is not an official site: {r.get('source_url')}")
+        if r.get("content_dated", "9999") < str(datetime.date.today() - datetime.timedelta(days=730)) and "source_older_than_2_years" not in r.get("flags", []):
+            err(f, rid, "source is older than 2 years but is not flagged source_older_than_2_years")
 
 
 def check_district(f):
@@ -393,6 +409,7 @@ for name in sorted(os.listdir(DATA)):
     elif (name.startswith("contacts_") or name == "manual_additions.json") and name.endswith(".json"): check_district(name)
     elif name == "areas_bangladesh.json": check_areas(name)
     elif name == "thanas.json": check_thanas(name)
+    elif name == "guidance.json": check_guidance(name)
 
 for w in warnings: print("WARNING", w)
 for e in errors[:50]: print("ERROR  ", e)

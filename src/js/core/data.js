@@ -28,13 +28,14 @@ const noManual = { records: [], places: [] };
 export async function loadAll(base = 'data/') {
   const partial = [];
   const optional = (name, url, empty) => getJSON(url).catch(() => { if (!partial.includes(name)) partial.push(name); return empty; });
-  const [national, manual, villages, bbs, aliases, thanas, ...files] = await Promise.all([
+  const [national, manual, villages, bbs, aliases, thanas, guidance, ...files] = await Promise.all([
     getJSON(`${base}national_hotlines.json`),
     getJSON(`${base}manual_additions.json`).catch(() => noManual),
     optional('villages', `${base}villages.json`, { unions: [] }),       // official village lists
     optional('villages', `${base}villages_bbs.json`, { unions: [] }),   // BBS's list, for the unions without one
     optional('aliases', `${base}aliases.json`, { aliases: [] }),       // local names added by the team
     optional('thanas', `${base}thanas.json`, { thanas: [] }),          // thana -> upazila, official sources (#153)
+    optional('guidance', `${base}guidance.json`, { records: [] }),   // official safety advice, word for word, with its source
     ...DISTRICTS.map((d) => getJSON(base + d.file).catch(() => null)),
   ]);
   // Landmarks from the official union pages (bazars, schools, …; #157): the search works without them.
@@ -61,7 +62,7 @@ export async function loadAll(base = 'data/') {
   const bbsVillages = (bbs.unions || []).flatMap((u) => u.villages.map(([en, bn]) => ({
     district: u.district, upazila_en: u.upazila_en, union_bn: u.union_bn,
     village_bn: bn || en, village_en: en, source_url: u.source_url, bbs: true })));
-  return { national: nationalCards, docs, missing, partial, villages: officialVillages.concat(bbsVillages), aliases: aliases.aliases || [], thanas: thanas.thanas || [] };
+  return { national: nationalCards, docs, missing, partial, villages: officialVillages.concat(bbsVillages), aliases: aliases.aliases || [], thanas: thanas.thanas || [], guidance: guidance.records || [] };
 }
 
 function nationalCard(r, checkedOn) {

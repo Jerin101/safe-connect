@@ -1139,6 +1139,7 @@ function makeNear() {
     el, digits, go, near, pickArea, lang: () => lang,
     texts: () => LANG[lang].page.emergency,
     national: () => data?.national || null,
+    guidance: () => data?.guidance || [],
     dataState: () => (data ? 'ok' : dataFailed ? 'failed' : 'loading'),
     situation: () => sos.situation,
     remembers, fill, fmtDate,
