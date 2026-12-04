@@ -13,7 +13,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const mode = process.argv[2] || 'fast';
 if (!['fast', 'browser', 'all'].includes(mode)) { console.error('Use: fast | browser | all'); process.exit(2); }
 
-const PY = process.platform === 'win32' ? 'python' : 'python3';
+// Find a working Python 3: 'python' on Windows, 'python3' elsewhere, and the 'py' launcher as a last try
+// (on some Windows setups only 'py' is on the path; the Microsoft Store 'python' stub does not run).
+const PY = (process.platform === 'win32' ? ['python', 'py', 'python3'] : ['python3', 'python'])
+  .find((c) => { const t = spawnSync(c, ['--version'], { encoding: 'utf8' }); return !t.error && t.status === 0 && /Python 3/.test(`${t.stdout}${t.stderr}`); }) || 'python';
 const DATA = [
   ['data files are valid', PY, ['tools/validate_data.py', 'src/data']],
   ['places data rules', PY, ['-m', 'unittest', 'discover', '-s', 'tests/places_data']],
@@ -48,7 +51,7 @@ let failed = 0;
 for (const j of jobs) {
   const t = Date.now();
   const r = spawnSync(j.cmd, j.args, { cwd: root, encoding: 'utf8', timeout: 300000, maxBuffer: 64 * 1024 * 1024 });
-  const out = `${r.stdout || ''}${r.stderr || ''}`;
+  const out = `${r.stdout || ''}${r.stderr || ''}${r.error ? `Could not start "${j.cmd}": ${r.error.code || r.error.message}` : ''}`;
   // a test that prints FAIL lines or ends with a non-zero exit code is a failure
   const ok = r.status === 0 && !/^FAIL\b/m.test(out);
   if (!ok) failed += 1;
