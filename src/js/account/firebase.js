@@ -510,6 +510,38 @@ export async function reviewVolunteerApp(uid, status) {
   await batch.commit();
 }
 
+// ---------- volunteer tasks (use cases 17 and 18). firestore.rules: volunteerTasks ----------
+const asTask = (d) => { const x = d.data(); return { id: d.id, title: x.title || '', details: x.details || '', district: x.district || '', upazila: x.upazila || '',
+  assignedTo: x.assignedTo || 'any', status: x.status || 'open', note: x.note || '', createdAt: millis(x.createdAt), updatedAt: millis(x.updatedAt) }; };
+// A volunteer: the tasks for me or for any volunteer (50 at most), newest first.
+export async function myVolunteerTasks() {
+  const snap = await getDocs(query(collection(db, 'volunteerTasks'), where('assignedTo', 'in', [me().uid, 'any']), limit(50)));
+  return snap.docs.map(asTask).sort((a, b) => b.createdAt - a.createdAt);
+}
+// A volunteer moves a task forward (and may add a short note). Taking an 'any' task makes it theirs.
+export const updateVolunteerTask = (id, status, note) => updateDoc(doc(db, 'volunteerTasks', id),
+  { status, assignedTo: me().uid, ...(note ? { note } : {}), updatedAt: serverTimestamp() });
+// Admins: the latest tasks (50 at most).
+export async function adminVolunteerTasks() {
+  const snap = await getDocs(query(collection(db, 'volunteerTasks'), orderBy('createdAt', 'desc'), limit(50)));
+  return snap.docs.map(asTask);
+}
+// Admins: make a task. The audit entry and the task are one batch.
+export async function createVolunteerTask({ title, details, district, upazila, assignedTo }) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit')), ref = doc(collection(db, 'volunteerTasks'));
+  batch.set(auditRef, { actorUid: me().uid, action: 'TASK_CREATED', entity: 'volunteerTasks', entityId: ref.id, at: serverTimestamp() });
+  batch.set(ref, { title, ...(details ? { details } : {}), district, upazila, assignedTo, status: 'open', createdBy: me().uid,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+// Admins: cancel a task that is not finished (audited).
+export async function cancelVolunteerTask(id, from) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: 'TASK_CANCELLED', entity: 'volunteerTasks', entityId: id, meta: { from, to: 'cancelled' }, at: serverTimestamp() });
+  batch.update(doc(db, 'volunteerTasks', id), { status: 'cancelled', updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+
 // Admins: delete shares whose time is over (the rules let an admin list and delete only expired ones).
 export async function cleanExpiredShares() {
   const snap = await getDocs(query(collection(db, 'live_shares'), where('expiresAt', '<', new Date()), limit(100)));
