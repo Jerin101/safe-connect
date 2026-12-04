@@ -67,6 +67,8 @@ check('data: the women and children record is 109', JSON.stringify(REC109?.numbe
 for (const [lang, L] of [['bn', BN], ['en', EN]]) {
   await ev(`localStorage.setItem('sc-lang', '${lang}'); true`); await reload();
   await waitFor(`document.querySelectorAll('#sosCats .sos-cat').length === 6`, 20000);
+  // the 999 block and its source link are drawn when the data files arrive: wait for them, or the check below races the page
+  await waitFor(`!!document.querySelector('#sosCall a[href="tel:999"]') && !!document.querySelector('#sosCall .sos-call-src')`, 20000);
   check(`${lang}: the list shows the six kinds of help, named from the language file`, await ev(`[...document.querySelectorAll('#sosCats .sos-cat')].map((a) => a.dataset.cat).join() === ${JSON.stringify(KINDS.join())} && ${JSON.stringify(KINDS.map((k) => L.cats.list[k].name))}.every((n, i) => document.querySelectorAll('#sosCats .sos-cat')[i].textContent.includes(n))`));
   check(`${lang}: on the list, the one-kind view is hidden and the numbers of every kind are NOT all shown`, await ev(`document.getElementById('sosCat').hidden && document.querySelectorAll('#sos a[href^="tel:"]:not([href="tel:999"])').length === 0`));
   check(`${lang}: exactly one main tel:999 on the page`, (await ev(`document.querySelectorAll('#sos a[href="tel:999"]').length`)) === 1 && (await ev(`document.querySelector('#sosCall a')?.getAttribute('href')`)) === 'tel:999');

@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "test": "node tests/run-all.mjs fast",
+    "test:browser": "node tests/run-all.mjs browser",
+    "test:all": "node tests/run-all.mjs all",
     "test:rules": "firebase emulators:exec --only firestore --project demo-safeconnect \"node --test --test-concurrency=1 tests/rules/firestore.rules.test.mjs tests/rules/community.rules.test.mjs tests/rules/ride.rules.test.mjs tests/rules/track.rules.test.mjs tests/rules/sosack.rules.test.mjs tests/rules/admincenter.rules.test.mjs tests/rules/volunteer.rules.test.mjs\"",
     "test:dashboards": "firebase emulators:exec --only auth,firestore --project demo-safeconnect \"node tests/browser/dashboards-test.mjs\"",
     "test:signed-in": "firebase emulators:exec --only auth,firestore --project demo-safeconnect \"node tests/browser/signed-in-test.mjs\""
