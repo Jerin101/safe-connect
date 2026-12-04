@@ -7,6 +7,7 @@
 import { initWorkspace, LOCAL_KEYS, SYNC, syncOn } from './workspace.js';
 import { initReports } from '../admin/reports.js';
 import { switchOwner, forgetOwner } from './owner.js';
+import { roleAllowed } from './role-check.js';
 
 const ROLES = ['user', 'driver', 'volunteer', 'admin'];
 const FLAG = 'sc-signed-in';
@@ -226,7 +227,7 @@ async function enter(u) {
   const role = await fb.roleOf(u, ctx.lang());
   // The chosen option must be the account's real role. Only a driver who is not approved yet signs in on the driver option
   // as a normal user, to apply on the driver page. Any other mix is refused and the person is signed out again.
-  const ok = pick === role || (pick === 'driver' && role === 'user');
+  const ok = roleAllowed(pick, role);
   if (!ok) {
     try { await fb.signOutNow(); } catch { /* the message below is still right */ }
     throw Object.assign(new Error('role mismatch'), { code: 'sc/role-mismatch', realRole: role, tried: pick });

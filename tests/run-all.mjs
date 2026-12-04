@@ -20,7 +20,7 @@ const DATA = [
   ['master area list', PY, ['-m', 'unittest', 'discover', '-s', 'tests/master_areas']],
   ['polygons (python)', PY, ['-m', 'unittest', 'discover', '-s', 'tests/polygons']],
 ];
-const PLAIN = ['activity', 'admincenter', 'areapoly', 'category-words', 'community-confidence', 'driveralert', 'geo', 'help-message', 'jobhistory',
+const PLAIN = ['activity', 'admincenter', 'areapoly', 'auth-role', 'category-words', 'community-confidence', 'driveralert', 'geo', 'help-message', 'jobhistory',
   'locate', 'location-estimate', 'offlinepack', 'owner', 'partial-load', 'polygons', 'pwa', 'reportqueue', 'siren', 'sos-live', 'sosack', 'sosqueue',
   'track', 'verification', 'verify', 'whereami'];
 const PLAIN_EXTRA = ['design/contrast-test.mjs', 'locations/upazila-shapes-test.mjs'];

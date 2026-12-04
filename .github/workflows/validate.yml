@@ -56,6 +56,8 @@ jobs:
         run: node --test tests/sosqueue-test.mjs
       - name: Place verification states (P3)
         run: node --test tests/verification-test.mjs
+      - name: Sign-in role rule (the chosen option must be the account's real role)
+        run: node --test tests/auth-role-test.mjs
       - name: Check main browser script syntax
         run: node --check src/js/main.js
       - name: Colour contrast and icons (A1)
