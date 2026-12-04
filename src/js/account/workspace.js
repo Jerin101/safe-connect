@@ -193,7 +193,7 @@ function renderHead() {
   $('wsLead').textContent = w[`${section}Text`];
   $('wsCrumb').replaceChildren(ctx.el('span', null, `${a.roles[acct.role].name} / `), ctx.el('b', null, w.nav[section]));
   $('wsOut').replaceChildren(icon(ICON.out), ctx.el('span', null, a.signOut));
-  const note = acct.mismatch ? a.mismatch[acct.mismatch] : acct.role !== 'user' ? w.roleSoon[acct.role] : '';
+  const note = acct.mismatch ? a.mismatch[acct.mismatch] : acct.role !== 'user' ? (w.roleSoon[acct.role] || '') : '';
   $('wsNote').textContent = note; $('wsNote').hidden = !note;
   const who = acct.user ? (acct.user.email || acct.user.displayName || '') : '';
   $('wsWho').textContent = who ? ctx.fill(a.wsSignedAs, { who }) : '';

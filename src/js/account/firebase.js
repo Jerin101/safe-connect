@@ -84,11 +84,20 @@ async function isAdmin(user) {
   }
 }
 
-// The workspace this account may open: 'admin', 'volunteer' or 'user'.
+// An approved driver or service provider: providers/{uid} with approved == true (the owner may read it).
+async function isDriver(user) {
+  try {
+    const snap = await getDoc(doc(db, 'providers', user.uid));
+    return snap.exists() && snap.data().approved === true;
+  } catch { return false; }
+}
+
+// The workspace this account may open: 'admin', 'volunteer', 'driver' or 'user'.
 export async function roleOf(user, lang) {
   const profile = await ensureProfile(user, lang);
   if (await isAdmin(user)) return 'admin';
-  return profile.role === 'volunteer' ? 'volunteer' : 'user';
+  if (profile.role === 'volunteer') return 'volunteer';
+  return (await isDriver(user)) ? 'driver' : 'user';
 }
 
 // Family numbers copy (P35, issue #78). Only when the person turns on "Keep a copy in my account".
