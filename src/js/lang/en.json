@@ -810,7 +810,7 @@
     "acctHint": "You signed in on this phone before.",
     "openAccount": "Open my account",
     "err": {
-      "needEmail": "Please type your email first.",
+      "roleMismatch": "This email is already registered as {is}, so it cannot be used as {tried}. Choose {is} above.", "needEmail": "Please type your email first.",
       "needBoth": "Fill in every field properly.",
       "badEmail": "This email does not look right. Please check it.",
       "wrong": "Wrong email or password.",

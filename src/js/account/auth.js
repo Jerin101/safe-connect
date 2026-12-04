@@ -28,7 +28,7 @@ const ERR = {
   'auth/operation-not-allowed': 'notAllowed', 'auth/admin-restricted-operation': 'notAllowed',
   'auth/unauthorized-domain': 'domain', 'auth/invalid-api-key': 'domain',
   'auth/network-request-failed': 'network', 'unavailable': 'network', 'auth/internal-error': 'other',
-  'auth/too-many-requests': 'tooMany',
+  'auth/too-many-requests': 'tooMany', 'sc/role-mismatch': 'roleMismatch',
 };
 // The text key for an error. With no internet it is always "network"; unknown codes get "other".
 // "Referer blocked" and "API key not valid" come with the address inside the code, so they are matched by pattern.
@@ -223,12 +223,18 @@ function adopt(u) {
 }
 async function enter(u) {
   // Do not wait for watchUser: it may come a moment later than the sign-in answer.
+  const role = await fb.roleOf(u, ctx.lang());
+  // The chosen option must be the account's real role. Only a driver who is not approved yet signs in on the driver option
+  // as a normal user, to apply on the driver page. Any other mix is refused and the person is signed out again.
+  const ok = pick === role || (pick === 'driver' && role === 'user');
+  if (!ok) {
+    try { await fb.signOutNow(); } catch { /* the message below is still right */ }
+    throw Object.assign(new Error('role mismatch'), { code: 'sc/role-mismatch', realRole: role, tried: pick });
+  }
   adopt(u);
   user = u; ctx.store.set(FLAG, '1'); renderButton();
-  const role = await fb.roleOf(u, ctx.lang());
-  const ok = pick === 'user' || pick === 'driver' || pick === role;   // a driver signs in as a normal user, then applies on the driver page
-  mismatch = ok ? null : pick;
-  wsRole = ok ? role : 'user';   // the real role (an admin on the "general user" tab is still an admin)
+  mismatch = null;
+  wsRole = role;
   // The report form asked for this sign-in: go back to it (it sends the report), not to the account page.
   if (pending) { const p = pending; pending = null; closeModal(); p.onUser({ fb, user: u }); return; }
   // Closed (Esc, ×) or moved to another page while signing in: stay where the person is now.
@@ -256,6 +262,10 @@ async function run(action, where = 'email') {
     if (dlg().open) {
       const key = errKey(err && err.code, navigator.onLine);
       say(key, false, where);
+      if (key === 'roleMismatch') {   // say exactly which role this email already has and which one was tried
+        const names = A().roles;
+        $(where === 'google' ? 'siGMsg' : 'siMsg').textContent = ctx.fill(A().err.roleMismatch, { is: names[err.realRole].name, tried: names[err.tried].name });
+      }
       // An unknown error shows its short Firebase code, so the team can find the cause (no personal data in a code).
       const code = err && typeof err.code === 'string' && /^[\w/-]{3,60}$/.test(err.code) ? err.code : '';
       if (key === 'other' && code) $(where === 'google' ? 'siGMsg' : 'siMsg').textContent += ` (${code})`;
