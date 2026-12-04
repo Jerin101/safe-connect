@@ -248,10 +248,14 @@ body > main { flex: 1 0 auto; }
 .dock-btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-weight: 600; }
 .dock-btn svg { width: 22px; height: 22px; flex: none; }
 @media (min-width: 960px) {
-  .dock { gap: 8px; }
-  .dock-btn { display: grid; grid-template-columns: 24px 1fr; justify-items: start; align-items: center; column-gap: 12px; min-height: 48px; width: 100%; }
+  :root { --rail-w: 256px; }   /* wide enough for "Book a service" without cutting it */
+  /* a full-height side menu: Home, Book, Emergency at the top, the account at the bottom */
+  .dock { display: flex; flex-direction: column; gap: 8px; bottom: 16px; padding: 14px; }
+  .dock-btn { display: grid; grid-template-columns: 24px 1fr; justify-items: start; align-items: center; column-gap: 12px; min-height: 52px; flex: none; width: 100%; font-size: 1rem; }
+  .dock-btn span { overflow: visible; text-overflow: clip; }
   .dock-btn.sos { margin-block: 4px; background: var(--c-coral-soft); }
   .dock-btn.sos[aria-current="page"] { background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); }
+  .dock-btn[data-key="account"] { margin-top: auto; border: 1px solid var(--line); }
 }
 
 /* ---------- icons first, almost no text (people in danger do not read) ---------- */
