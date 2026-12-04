@@ -120,6 +120,20 @@ export function initEmergency(ctx) {
     const ol = el('ol', 'sos-steps'); for (const x of new Set(items)) ol.append(el('li', null, x));
     kids.push(el('h3', null, T().cats.tips), ol);
   }
+  // Official advice, word for word, with its source link, date and the "may be outdated" badge (data/guidance.json)
+  function guidanceBlock(c, kids) {
+    const items = (ctx.guidance ? ctx.guidance() : []).filter((g) => g.category === c.groups[0] || c.groups.includes(g.category));
+    if (!items.length) return;
+    const C = T().cats;
+    kids.push(el('h3', null, C.guideTitle));
+    for (const g of items) {
+      const q = el('blockquote', 'guide-quote', g.source_quote_bn); q.lang = 'bn';
+      const a = el('a', null, g.source_title_bn || T().source); a.href = g.source_url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+      const meta = el('p', 'small muted'); meta.append(`${T().source}: `, a, ` · ${ctx.fill(C.guideDated, { date: ctx.fmtDate(g.content_dated) })}`);
+      kids.push(q, meta);
+      if ((g.flags || []).includes('source_older_than_2_years')) kids.push(el('span', 'tag warn', C.guideOld));
+    }
+  }
   async function category(box, id) {
     const run = ++catRun, c = catById(id), C = T().cats;
     if (!c) { box.replaceChildren(); return; }
@@ -136,6 +150,7 @@ export function initEmergency(ctx) {
     } else if (!nat() && ctx.dataState && ctx.dataState() === 'loading') kids.push(el('div', 'skeleton'));
     else kids.push(el('p', 'muted', nat() ? C.none : C.noData));
     if (id === 'gov') kids.push(el('p', 'small muted', C.govNote));
+    guidanceBlock(c, kids);
     box.replaceChildren(...kids);
     box.dataset.cat = id;
     // this area's contacts of the same kind (official pilot data only; never guessed)

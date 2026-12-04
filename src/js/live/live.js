@@ -316,7 +316,8 @@ export function initLive(ctx) {
     const left = TR.minutesLeft(share.expiresAt, Date.now());
     const status = card(el('p', 'live-on', T().sharingNow), el('p', 'muted', fill(T().endsIn, { m: num(left) })),
       el('p', 'small live-sent', lastSent ? fill(T().lastSent, { t: time(lastSent) }) : T().waitingFix), el('p', 'small live-acc'),
-      btn('btn solid big live-reached', T().reached, 'check', () => finish(true)));
+      btn('btn solid big live-reached', T().reached, 'check', () => finish(true)),
+      btn('btn live-stop', T().stopShare, 'alert', () => finish(false, false, true)));
     const text = fill(T().linkText, { link: linkOf(share.id) });
     const link = card(el('h2', null, T().sendLink), el('p', 'small live-link', linkOf(share.id)), pills(...sendButtons(text)),
       ctx.people().length ? null : el('p', 'small', T().noFamily));
