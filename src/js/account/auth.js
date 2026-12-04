@@ -229,7 +229,7 @@ async function enter(u) {
   const ok = pick === role || (pick === 'driver' && role === 'user');
   if (!ok) {
     try { await fb.signOutNow(); } catch { /* the message below is still right */ }
-    throw Object.assign(new Error('role mismatch'), { code: 'sc/role-mismatch' });
+    throw Object.assign(new Error('role mismatch'), { code: 'sc/role-mismatch', realRole: role, tried: pick });
   }
   adopt(u);
   user = u; ctx.store.set(FLAG, '1'); renderButton();
@@ -262,6 +262,10 @@ async function run(action, where = 'email') {
     if (dlg().open) {
       const key = errKey(err && err.code, navigator.onLine);
       say(key, false, where);
+      if (key === 'roleMismatch') {   // say exactly which role this email already has and which one was tried
+        const names = A().roles;
+        $(where === 'google' ? 'siGMsg' : 'siMsg').textContent = ctx.fill(A().err.roleMismatch, { is: names[err.realRole].name, tried: names[err.tried].name });
+      }
       // An unknown error shows its short Firebase code, so the team can find the cause (no personal data in a code).
       const code = err && typeof err.code === 'string' && /^[\w/-]{3,60}$/.test(err.code) ? err.code : '';
       if (key === 'other' && code) $(where === 'google' ? 'siGMsg' : 'siMsg').textContent += ` (${code})`;
