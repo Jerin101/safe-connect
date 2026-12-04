@@ -5,13 +5,16 @@ rules_version = '2';
 // - Help (999, send location, area numbers) never touches Firestore: it works signed out.
 // - Roles: users/{uid}.role is a copy for display; admins/{uid} is added only in the Firebase console.
 // - Every admin change is a batched write together with a new audit/{id} entry (checked with getAfter).
-// - Anything not listed here (applications, confirmations, volunteers, teams) stays closed until P38.
+// - Anything not listed here stays closed.
 service cloud.firestore {
   match /databases/{database}/documents {
 
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function isVolunteer() { return signedIn() && request.auth.token.get('email_verified', false) == true
+      && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'user') == 'volunteer'; }
     function incoming() { return request.resource.data; }
     function changed() { return incoming().diff(resource.data).affectedKeys(); }
     function shortText(v, max) { return v is string && v.size() <= max; }
@@ -171,7 +174,9 @@ service cloud.firestore {
           || (incoming().action == 'PROVIDER_REJECTED' && incoming().entity == 'providers')
           || (incoming().action == 'RATES_CHANGED' && incoming().entity == 'fare_rates')
           || (incoming().action == 'VOLUNTEER_APPROVED' && incoming().entity == 'volunteerApplications')
-          || (incoming().action == 'VOLUNTEER_REJECTED' && incoming().entity == 'volunteerApplications'))
+          || (incoming().action == 'VOLUNTEER_REJECTED' && incoming().entity == 'volunteerApplications')
+          || (incoming().action == 'TASK_CREATED' && incoming().entity == 'volunteerTasks')
+          || (incoming().action == 'TASK_CANCELLED' && incoming().entity == 'volunteerTasks'))
         && incoming().entityId is string
         && incoming().entityId.matches('^[A-Za-z0-9_-]{1,128}$')
         && incoming().at == request.time
@@ -531,7 +536,7 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ---------- volunteer application (issue #376): the application only, no tasks ----------
+    // ---------- volunteer application (issue #376) ----------
     // volunteerApplications/{uid}: one per person. Only that person and admins read it. No phone number, no home address:
     // a district, an upazila name and a short note; the contact is the account's e-mail. The person may withdraw while it is
     // pending. An admin may mark it approved or rejected (once, with an audit entry). Approving does NOT change the role:
@@ -553,6 +558,40 @@ service cloud.firestore {
       allow delete: if isMe(uid) && resource.data.status in ['pending', 'rejected'];
     }
 
-    // Everything else is closed (volunteer collections open in P38).
+    // ---------- volunteer tasks (use cases 17 View Task and 18 Update Task) ----------
+    // volunteerTasks/{taskId}: an admin creates a task (with an audit entry) for one volunteer or for 'any' volunteer.
+    // Only admins and the volunteer it is meant for may read it. A volunteer may only move the status forward
+    // (open > accepted > in_progress > done) and add a short note; taking an 'any' task makes it theirs.
+    // No phone number and no home address anywhere: a title, a short description and an upazila name.
+    // An admin may cancel a task that is not finished (with an audit entry). Nobody deletes a task.
+    match /volunteerTasks/{taskId} {
+      allow read: if isAdmin() || (isVolunteer() && resource.data.assignedTo in [request.auth.uid, 'any']);
+      allow create: if isAdmin()
+        && incoming().keys().hasOnly(['title', 'details', 'district', 'upazila', 'assignedTo', 'status', 'createdBy', 'createdAt', 'updatedAt', 'lastAuditId'])
+        && placeText(incoming().title, 3, 80) && shortText(incoming().get('details', ''), 300) && noPhone(incoming().get('details', ''))
+        && incoming().district is string && incoming().district.matches('^[a-z]{3,30}$')
+        && placeText(incoming().upazila, 2, 60)
+        && incoming().assignedTo is string && (incoming().assignedTo == 'any'
+          || (incoming().assignedTo.matches('^[A-Za-z0-9_-]{1,128}$')
+            && exists(/databases/$(database)/documents/users/$(incoming().assignedTo))
+            && get(/databases/$(database)/documents/users/$(incoming().assignedTo)).data.get('role', 'user') == 'volunteer'))
+        && incoming().status == 'open' && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time
+        && audited('volunteerTasks', taskId, 'TASK_CREATED');
+      // the volunteer: status forward and a short note
+      allow update: if isVolunteer() && resource.data.assignedTo in [request.auth.uid, 'any']
+        && changed().hasOnly(['status', 'note', 'assignedTo', 'updatedAt']) && now('updatedAt')
+        && incoming().assignedTo == request.auth.uid
+        && ((moved('open', 'accepted') || moved('accepted', 'in_progress') || moved('accepted', 'done') || moved('in_progress', 'done'))
+          || (resource.data.status == incoming().status && resource.data.status in ['accepted', 'in_progress']))
+        && shortText(incoming().get('note', ''), 200) && noPhone(incoming().get('note', ''));
+      // an admin: cancel a task that is not finished
+      allow update: if isAdmin() && resource.data.status in ['open', 'accepted', 'in_progress']
+        && changed().hasOnly(['status', 'updatedAt', 'lastAuditId']) && now('updatedAt')
+        && incoming().status == 'cancelled' && audited('volunteerTasks', taskId, 'TASK_CANCELLED');
+      allow delete: if false;
+    }
+
+    // Everything else is closed.
   }
 }

@@ -243,6 +243,53 @@ for (const vp of Object.keys(VIEWS)) {
   });
 }
 
+for (const vp of Object.keys(VIEWS)) {
+  await test(`[${vp}] volunteer tasks: admin creates, volunteer sees and finishes it, a normal user sees none, audit entry written`, async () => {
+    const { user, other, admin } = await accounts();
+    await seed(`users/${other.uid}`, { name: 'Karim', role: 'volunteer', email: other.email });   // Karim is a volunteer, Rina stays a normal user
+    // the admin makes a task; a phone number in the description is refused and nothing is stored
+    const a = await open(admin, vp);
+    await goSection(a.page, 'Volunteers');
+    await waitText(a.page, /Volunteer tasks/, 'tasks card');
+    await a.page.getByLabel('Task title').fill('Check the shelter');
+    await a.page.getByLabel('Upazila').last().fill('Subarnachar');
+    await a.page.getByLabel('Short description (no phone number)').fill('call 01712345678');
+    await a.page.locator('button:visible', { hasText: /^\s*Create task\s*$/ }).first().click();
+    await until(async () => /Not saved|Could not save/.test(await body(a.page)), 10000, 'a refusal message');
+    assert.equal((await adminList('volunteerTasks')).length, 0, 'a task with a phone number must not be stored');
+    await a.page.getByLabel('Short description (no phone number)').fill('Count the beds');
+    await a.page.locator('button:visible', { hasText: /^\s*Create task\s*$/ }).first().click();
+    await waitText(a.page, /Task created\./, 'created message');
+    const tasks = await adminList('volunteerTasks');
+    assert.equal(tasks.length, 1); assert.equal(tasks[0].status, 'open'); assert.equal(tasks[0].assignedTo, 'any');
+    assert.equal((await adminList('audit')).filter((x) => x.action === 'TASK_CREATED' && x.entityId === tasks[0].id).length, 1, 'one audit entry');
+    assert.ok((await overflow(a.page)) <= 1, `overflow ${await overflow(a.page)}px`);
+    assert.deepEqual(a.errors, []);
+    // a normal user has no tasks card
+    const n = await open(user, vp);
+    await waitText(n.page, /Become a volunteer/, 'the normal dashboard');
+    assert.ok(!/My tasks/.test(await body(n.page)), 'a normal user must not see My tasks');
+    await n.ctx.close();
+    // the volunteer sees it, accepts, starts, finishes with a short note
+    const v = await open(other, vp);
+    await waitText(v.page, /My tasks/, 'my tasks card');
+    await waitText(v.page, /Check the shelter/, 'the task row');
+    assert.ok(!/01712345678/.test(await body(v.page)));
+    await v.page.locator('button:visible', { hasText: /^\s*Accept\s*$/ }).first().click();
+    await waitText(v.page, /Accepted/, 'accepted status');
+    await v.page.locator('button:visible', { hasText: /^\s*Start\s*$/ }).first().click();
+    await waitText(v.page, /In progress/, 'in progress status');
+    await v.page.getByLabel('Note').first().fill('12 beds, all clean');
+    await v.page.locator('button:visible', { hasText: /^\s*Mark done\s*$/ }).first().click();
+    await waitText(v.page, /Done/, 'done status');
+    const done = await adminGet(`volunteerTasks/${tasks[0].id}`);
+    assert.equal(done.status, 'done'); assert.equal(done.assignedTo, other.uid); assert.equal(done.note, '12 beds, all clean');
+    assert.ok((await overflow(v.page)) <= 1, `overflow ${await overflow(v.page)}px`);
+    assert.deepEqual(v.errors, []);
+    await v.ctx.close(); await a.ctx.close();
+  });
+}
+
 await browser.close();
 server.close();
 console.log(results.join('\n'));

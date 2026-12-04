@@ -12,6 +12,7 @@ import { buildActivity, countOpen } from './activity.js';
 import { listQueue } from '../admin/reportqueue.js';
 // Admin parts (P44, issue #65): dashboard cards, users and roles, audit log. Only for admins (the rules check again).
 import { initVolunteer, volunteerCard, volunteersSection, resetVolunteer, loadMyApp } from '../admin/volunteer.js';   // volunteer application (#376)
+import { initTasks, resetTasks, volunteerTasksCard, volunteerTasksAdmin } from '../admin/volunteer-tasks.js';   // volunteer tasks (use cases 17, 18)
 import { initAdminRides, ridesSection, resetAdminRides, loadCounts } from '../admin/adminrides.js';   // service requests and counts (#374)
 import { initAdmin, openAdmin, adminOnline, clearAdminMsg, resetAdmin, dashCards, usersSection, auditSection, ADMIN_ICON } from '../admin/admin.js';
 
@@ -541,7 +542,7 @@ const SECTION = {
       stat('reports', mine ? ctx.digits(mine.length) : '—', reportsSub()));
     const admin = isAdmin() ? [dashCards(ICON.reports)] : [];
     return [strip, serviceStrip(), ...admin, stats, card(w.actTitle, activityRows(), reloadBtn('wsActReload', loadRides, ridesBusy)),
-      card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true))), ...[volunteerCard()].filter(Boolean)];
+      card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true))), ...[volunteerCard(), volunteerTasksCard()].filter(Boolean)];
   },
   family() {
     const w = W();
@@ -551,7 +552,7 @@ const SECTION = {
   reports() { return [card(W().nav.reports, mineRows(), reloadBtn('wsMineReload', loadMine, mineBusy))]; },
   check() { return [filters(), card(W().checkTitle, checkRows(), reloadBtn('wsAllReload', loadAll, allBusy))]; },
   rides() { return ridesSection(); },
-  volunteers() { return volunteersSection(); },
+  volunteers() { return [...volunteersSection(), ...volunteerTasksAdmin()]; },
   users() { return usersSection(); },
   audit() { return auditSection(); },
   settings() {
@@ -593,6 +594,7 @@ export function initWorkspace(helpers) {
   initAdmin({ ctx, acct: () => acct, render, visible, card, button, icon, select, note, stateNotes, reloadBtn, show, reports: () => all });
   initAdminRides({ ctx, acct: () => acct, render, visible, card, button, select, stateNotes, reloadBtn });
   initVolunteer({ ctx, acct: () => acct, render, visible, card, button, stateNotes, reloadBtn });
+  initTasks({ ctx, acct: () => acct, render, visible, card, button, stateNotes, reloadBtn });
   const onNet = () => {
     if (!visible()) return;
     render();
@@ -609,7 +611,7 @@ export function initWorkspace(helpers) {
       if (want) { section = want; want = null; }
       if (!sections().includes(section)) section = 'dash';
       render();
-      if (first) { resetAdmin(); resetAdminRides(); resetVolunteer(); checkCloud(); loadMine(); loadRides(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
+      if (first) { resetAdmin(); resetAdminRides(); resetVolunteer(); resetTasks(); checkCloud(); loadMine(); loadRides(); if (isAdmin()) { loadAll(); openAdmin(); } } else if (!mine) loadMine();
     },
     // Open this section the next time the workspace opens (e.g. "My reports" after sending a report).
     want(key) { want = key; },

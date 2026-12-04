@@ -1,4 +1,4 @@
-// Volunteer application (issue #376): the application only, no tasks, no volunteer dashboard.
+// Volunteer application (issue #376): the application only. Tasks are in volunteer-tasks.js.
 //   a person: send one application (district, upazila, a short note), see its status, withdraw it
 //   an admin: see the waiting ones and approve or reject them (audited). Approving does NOT change the role:
 //   that stays a separate, audited step in "Users and roles". No phone number and no home address are asked for.

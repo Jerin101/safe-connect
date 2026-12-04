@@ -252,7 +252,8 @@ Admin pages, wrong-number reports, verification, place status, volunteer form.
 | `reports.js` | Wrong-number reports (P18, issue #79). Rules: firestore.rules ("reports", "audit"), docs/SYSTEM_DESIGN.md §6. | `districtOk`, `hasPhone`, `reportFields`, `missingFields`, `auditFields`, `flush`, `initReports` |
 | `verification.js` | How sure are we about a place? (P3) One small pure function, so the rule is the same on every page and is tested. | `verificationOf` |
 | `verify.js` | Trust and verification (teacher's plan, section 1). Every contact shows WHO checked it, HOW, WHEN and when the next | `reviewDays`, `isEmergency`, `review`, `tasks` |
-| `volunteer.js` | Volunteer application (issue #376): the application only, no tasks, no volunteer dashboard. | `initVolunteer`, `resetVolunteer`, `loadMyApp`, `loadVolunteerApps`, `volunteerCard`, `volunteersSection`, `volunteerStat` |
+| `volunteer.js` | Volunteer application (issue #376): the application only. Tasks are in `volunteer-tasks.js`. | `initVolunteer`, `resetVolunteer`, `loadMyApp`, `loadVolunteerApps`, `volunteerCard`, `volunteersSection`, `volunteerStat` |
+| `volunteer-tasks.js` | Volunteer tasks (use cases 17 and 18): a volunteer sees and updates the tasks meant for them; an admin creates and cancels tasks (audited). Rules: `volunteerTasks`. | `initTasks`, `resetTasks`, `loadMyTasks`, `loadAdminTasks`, `volunteerTasksCard`, `volunteerTasksAdmin` | `account/workspace.js` |
 
 ### 5.9 Other places
 
