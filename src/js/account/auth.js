@@ -228,7 +228,7 @@ async function enter(u) {
   const role = await fb.roleOf(u, ctx.lang());
   const ok = pick === 'user' || pick === 'driver' || pick === role;   // a driver signs in as a normal user, then applies on the driver page
   mismatch = ok ? null : pick;
-  wsRole = ok && pick !== 'driver' ? pick : 'user';
+  wsRole = ok ? role : 'user';   // the real role (an admin on the "general user" tab is still an admin)
   // The report form asked for this sign-in: go back to it (it sends the report), not to the account page.
   if (pending) { const p = pending; pending = null; closeModal(); p.onUser({ fb, user: u }); return; }
   // Closed (Esc, ×) or moved to another page while signing in: stay where the person is now.
