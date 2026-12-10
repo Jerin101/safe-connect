@@ -28,8 +28,9 @@ header.site::before { content: ""; display: block; height: 3px; background: line
 .hpill { border-radius: 12px; border-color: transparent; background: var(--surface-2); }
 .hpill:hover { background: var(--tint); }
 .round { border-radius: 12px; background: var(--surface-2); }
-.h999 { background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); color: var(--on-color); box-shadow: 0 4px 14px var(--c-coral-soft); padding-inline: 14px; }
-.h999:hover { background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); filter: brightness(1.05); }
+/* 999 (#407): a normal-size solid red pill, the first control after the logo on every page. Never hidden, never bigger than the other header buttons. */
+.h999 { background: var(--danger); color: var(--danger-ink); box-shadow: none; padding-inline: 12px; }
+.h999:hover { background: var(--red-2); }
 .hpill.acct { border: 0; background: var(--surface-2); }
 .hpill.cta { background: linear-gradient(135deg, var(--grad-1), var(--grad-2)); color: var(--on-color); }
 .hpill.lang { background: var(--surface-2); font-weight: 700; }
@@ -37,7 +38,10 @@ header.site::before { content: ""; display: block; height: 3px; background: line
 /* 431-760 px: row 1 = logo + buttons, row 2 = the area chip (the chip is last in the page order, so tab order is unchanged) */
 @media (min-width: 431px) and (max-width: 760px) { .top-actions { order: 1; margin-inline-start: auto; } .areachip { order: 2; flex: 1 1 100%; max-width: none; } }
 @media (max-width: 520px) { .logo .logo-text { display: none; } }
-@media (max-width: 430px) { .bar1 { gap: 6px; } .top-actions { gap: 4px; } .hpill { padding: 6px 9px; } .areachip { padding: 4px 8px; } }
+/* 999 keeps its place and size; the area chip is the part that gives way, so the header stays on one row at 360 px (#407) */
+@media (max-width: 430px) { .bar1 { gap: 6px; } .top-actions { gap: 4px; } .hpill { padding: 6px 9px; } .areachip { padding: 4px 8px; flex: 1 1 4rem; } .h999 { padding-inline: 10px; }
+  /* before any area is chosen the pin says nothing, so "এলাকা খুঁজুন" gets its room on one line; a real area name keeps its pin or bookmark */
+  .areachip[data-kind="none"] > svg:first-child { display: none; } }
 
 /* ---------- main tabs: a floating pill on phones ---------- */
 .dock { left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px));
@@ -259,8 +263,14 @@ body > main { flex: 1 0 auto; }
 }
 
 /* ---------- icons first, almost no text (people in danger do not read) ---------- */
-/* no big 999 button: 999 stays as one small tile in the national numbers grid */
-.h999, #call999, .sos-call, .home-999 { display: none !important; }
+/* 999 is always shown (#407): the small header pill on every page, and one compact call row on the Emergency page.
+   (The old rule that hid .h999, .sos-call and the others is removed; the large home banner button stays hidden because its section is not on any page.) */
+.sos-call { min-height: 56px; padding: 8px 14px; gap: 12px; margin-bottom: 10px; border-radius: 16px; background: var(--danger); color: var(--danger-ink); box-shadow: none; }
+.sos-call:hover { background: var(--red-2); }
+.sos-call .sos-ring { width: 40px; height: 40px; }
+.sos-call b { font-size: 1.05rem; }
+.sos-call small { font-size: 0.85rem; }
+.sos-call-src { display: inline-flex; align-items: center; margin: -6px 0 4px 4px; }   /* keeps its 44 px touch height, without a big empty gap under it */
 /* long helper paragraphs are hidden; the buttons, icons and numbers stay */
 #lead, #coverage, #greet, .trust, #fNote, #bipodHint, .hero .lead,
 .page-top + .muted, .near-head .muted, .small.credit, #iconSrc, #dirArea > .muted { display: none !important; }
@@ -278,7 +288,7 @@ body > main { flex: 1 0 auto; }
 #noLoginText, #addsSoon, .si-head .eyebrow { display: none !important; }
 
 /* ---------- Emergency page: one clear red action, two equal helper tiles, less clutter ---------- */
-.sos-call-src, #sosCats > p, #sosCats .muted, .say999 h3 { display: none !important; }   /* the source of the hidden 999 card; the intro line */
+#sosCats > p, #sosCats .muted, .say999 h3 { display: none !important; }   /* the intro line (the 999 source link is shown again, #407) */
 #sos .page-top { margin-bottom: 4px; }
 /* the one red action: an icon, what it does, and a clear next step; two equal helper tiles under it */
 .bipod { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
@@ -287,7 +297,7 @@ body > main { flex: 1 0 auto; }
   min-height: 104px; padding: 18px 20px; border-radius: 24px; text-align: start; color: var(--on-color); font-size: 1.3rem; font-weight: 800; line-height: 1.25;
   background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); box-shadow: 0 12px 30px var(--c-coral-soft); }
 .bipod-btn::before { content: ""; grid-column: 1; grid-row: 1 / span 2; width: 56px; height: 56px; border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2) center / 30px 30px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z'/%3E%3Cpath d='M12 9v4M12 17h.01'/%3E%3C/svg%3E"); }
+  background: rgba(255, 255, 255, 0.2) center / 30px 30px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z'/%3E%3Cpath d='M8.5 11h7M8.5 14h4'/%3E%3C/svg%3E"); }   /* a message bubble, so a phone means "call" and a bubble means "message" (#407) */
 .bipod-btn #bipodLabel { grid-column: 2; grid-row: 1; align-self: end; }
 .bipod-btn small { grid-column: 2; grid-row: 2; align-self: start; font-size: 0.95rem; font-weight: 600; opacity: 0.95; }
 .bipod-btn::after { content: ""; grid-column: 3; grid-row: 1 / span 2; width: 28px; height: 28px; background: center / 22px 22px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E"); opacity: 0.9; }

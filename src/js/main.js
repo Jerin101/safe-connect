@@ -1417,10 +1417,10 @@ function renderBipod() {
   if (people.length) {
     const to = isIOS() ? people.slice(0, 1) : people;
     btn.href = `sms:${to.map((p) => p.phone).join(',')}?&body=${encodeURIComponent($('sosMsg').value)}`;
-    $('bipodSub').textContent = ios ? fill(b.btnSubIos, { n: people[0].rel || people[0].name }) : fill(b.btnSub, { n: digits(people.length) });
+    $('bipodSub').textContent = `${ios ? fill(b.btnSubIos, { n: people[0].rel || people[0].name }) : fill(b.btnSub, { n: digits(people.length) })} · ${b.notCall}`;
   } else {
     btn.href = '#/send';
-    $('bipodSub').textContent = b.btnNone;
+    $('bipodSub').textContent = `${b.btnNone} · ${b.notCall}`;
   }
   $('bipodHint').textContent = ios ? b.iosHint : ''; $('bipodHint').hidden = !ios;   // only the iPhone note; the button says the rest
   $('smsParts').textContent = fill(b.parts, { n: digits(smsParts($('sosMsg').value).parts) });
