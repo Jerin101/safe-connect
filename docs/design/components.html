@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeConnect components (DS-2 reference)</title>
+<!-- Reference page for src/css/components.css. Open it from the repo root:  python -m http.server 8000  then
+     http://localhost:8000/docs/design/components.html?lang=bn&theme=dark   (lang = en|bn, theme = light|dark).
+     Test sample text only; not part of the deployed site. -->
+<link rel="stylesheet" href="../../src/css/base.css">
+<link rel="stylesheet" href="../../src/css/preview.css">
+<link rel="stylesheet" href="../../src/css/components.css">
+<link rel="stylesheet" href="../../src/css/ui.css">
+<style>
+  body { padding: 16px; display: grid; gap: 24px; max-width: 760px; margin: 0 auto; }
+    .toast { animation: none; }
+  section { display: grid; gap: 10px; } h2 { font-size: 1rem; color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<h1 data-t="title"></h1>
+
+<section><h2 data-t="h_btn"></h2>
+  <div class="row">
+    <button class="btn primary" data-t="primary"></button>
+    <button class="btn emergency" data-t="emergency"></button>
+    <button class="btn safe" data-t="safe"></button>
+    <button class="btn secondary" data-t="secondary"></button>
+    <button class="btn ghost" data-t="ghost"></button>
+    <button class="btn primary" disabled data-t="disabled"></button>
+    <button class="btn primary" aria-busy="true" data-t="busy"></button>
+  </div>
+</section>
+
+<section><h2 data-t="h_card"></h2>
+  <div class="sc-card"><b class="sc-card__title" data-t="card"></b><p class="sc-card__text" data-t="cardText"></p></div>
+  <div class="sc-card panel"><b class="sc-card__title" data-t="panel"></b><p class="sc-card__text" data-t="cardText"></p></div>
+  <div class="sc-card emergency"><b class="sc-card__title" data-t="emergencyCard"></b><p class="sc-card__text" data-t="cardText"></p></div>
+  <div class="sc-card interactive" tabindex="0"><b class="sc-card__title" data-t="interactive"></b></div>
+</section>
+
+<section><h2 data-t="h_badge"></h2>
+  <div class="row">
+    <span class="sc-badge" data-t="neutral"></span><span class="sc-badge ok" data-t="ok"></span><span class="sc-badge warn" data-t="warn"></span>
+    <span class="sc-badge error" data-t="err"></span><span class="sc-badge info" data-t="info"></span><span class="sc-badge emergency" data-t="emergency"></span><span class="sc-badge brand" data-t="brand"></span>
+  </div>
+  <div class="row">
+    <span class="sc-status ok" data-t="online"></span><span class="sc-status warn" data-t="old"></span>
+    <span class="sc-status error" data-t="failed"></span><span class="sc-status info" data-t="sending"></span><span class="sc-status" data-t="off"></span>
+  </div>
+</section>
+
+<section><h2 data-t="h_form"></h2>
+  <div class="si-form">
+    <label class="field"><span data-t="name"></span><input value="" placeholder="…"><span class="hint" data-t="hint"></span></label>
+    <label class="field valid"><span data-t="phoneOk"></span><input value="01700000000"></label>
+    <label class="field"><span data-t="phoneBad"></span><input value="12" aria-invalid="true"><span class="field-error" data-t="phoneErr"></span></label>
+    <label class="field"><span data-t="off"></span><input disabled value="…"></label>
+  </div>
+</section>
+
+<section><h2 data-t="h_dialog"></h2>
+  <div class="sc-dialog" style="position:static;width:auto"><form>
+    <b class="sc-dialog__title" data-t="dlgTitle"></b><p class="sc-dialog__text" data-t="dlgText"></p>
+    <div class="sc-dialog__actions"><button type="button" class="btn secondary" data-t="cancel"></button><button type="button" class="btn primary" data-t="confirm"></button></div>
+  </form></div>
+</section>
+
+<section><h2 data-t="h_toast"></h2>
+  <p class="toast" style="position:static;margin:0" data-t="toastOk"></p>
+  <p class="toast warn" style="position:static;margin:0" data-t="toastWarn"></p>
+  <p class="toast error" style="position:static;margin:0" data-t="toastErr"></p>
+  <p class="toast info" style="position:static;margin:0" data-t="toastInfo"></p>
+</section>
+
+<section><h2 data-t="h_note"></h2>
+  <div class="sc-note" data-t="noteInfo"></div><div class="sc-note ok" data-t="noteOk"></div>
+  <div class="sc-note warn" data-t="noteWarn"></div><div class="sc-note error" data-t="noteErr"></div>
+</section>
+
+<section><h2 data-t="h_skel"></h2>
+  <div class="skeleton"></div><div class="skeleton line"></div><div class="skeleton line" style="width:60%"></div><div class="skeleton circle"></div>
+</section>
+
+<section><h2 data-t="h_empty"></h2>
+  <div class="sc-empty"><b class="sc-state__title" data-t="emptyTitle"></b><p class="sc-state__text" data-t="emptyText"></p><button class="btn secondary" data-t="retry"></button></div>
+  <div class="sc-error" role="alert"><b class="sc-state__title" data-t="errTitle"></b><p class="sc-state__text" data-t="errText"></p><button class="btn primary" data-t="retry"></button></div>
+</section>
+
+<script>
+  const q = new URLSearchParams(location.search), lang = q.get('lang') === 'bn' ? 'bn' : 'en';
+  document.documentElement.lang = lang;
+  if (q.get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  const T = {
+    en: { title: 'Components', h_btn: 'Buttons', primary: 'Find help', emergency: 'Call 999', safe: 'I am safe', secondary: 'Cancel', ghost: 'Later', disabled: 'Disabled', busy: 'Sending…',
+      h_card: 'Cards and panels', card: 'Card', cardText: 'Short calm text about this card.', panel: 'Panel', emergencyCard: 'Emergency card', interactive: 'Tappable card',
+      h_badge: 'Badges and status', neutral: 'Neutral', ok: 'Done', warn: 'Old data', err: 'Failed', info: 'Info', emergency: 'Emergency', brand: 'New', online: 'Online', old: 'Older than 2 years', failed: 'Not sent', sending: 'Sending', off: 'Off',
+      h_form: 'Form fields', name: 'Your name', hint: 'Stays on this phone.', phoneOk: 'Phone number', phoneBad: 'Phone number', phoneErr: 'Enter 11 digits.',
+      h_dialog: 'Dialog', dlgTitle: 'Sign out?', dlgText: 'Your saved numbers stay on this phone.', cancel: 'Cancel', confirm: 'Sign out',
+      h_toast: 'Toasts', toastOk: 'Saved.', toastWarn: 'You are offline. Saved on this phone.', toastErr: 'Could not send.', toastInfo: 'Location is shared for 15 minutes.',
+      h_note: 'Notes', noteInfo: 'Info: official numbers only.', noteOk: 'Done: your family can see you.', noteWarn: 'Warning: this number may be old.', noteErr: 'Error: sign in first.',
+      h_skel: 'Skeleton loading', h_empty: 'Empty and error states', emptyTitle: 'Nothing here yet', emptyText: 'Saved places will show up here.', errTitle: 'Could not load', errText: 'Check your internet and try again.', retry: 'Try again' },
+    bn: { title: 'কম্পোনেন্ট', h_btn: 'বোতাম', primary: 'সাহায্য খুঁজুন', emergency: '৯৯৯-এ কল', safe: 'আমি নিরাপদ', secondary: 'বাতিল', ghost: 'পরে', disabled: 'বন্ধ', busy: 'পাঠানো হচ্ছে…',
+      h_card: 'কার্ড ও প্যানেল', card: 'কার্ড', cardText: 'এই কার্ড নিয়ে ছোট শান্ত লেখা।', panel: 'প্যানেল', emergencyCard: 'জরুরি কার্ড', interactive: 'ট্যাপ করার কার্ড',
+      h_badge: 'ব্যাজ ও অবস্থা', neutral: 'সাধারণ', ok: 'সম্পন্ন', warn: 'পুরোনো তথ্য', err: 'ব্যর্থ', info: 'তথ্য', emergency: 'জরুরি', brand: 'নতুন', online: 'অনলাইন', old: '২ বছরের বেশি পুরোনো', failed: 'পাঠানো হয়নি', sending: 'পাঠানো হচ্ছে', off: 'বন্ধ',
+      h_form: 'ফর্মের ঘর', name: 'আপনার নাম', hint: 'এই ফোনেই থাকে।', phoneOk: 'ফোন নম্বর', phoneBad: 'ফোন নম্বর', phoneErr: '১১ অঙ্কের নম্বর দিন।',
+      h_dialog: 'ডায়ালগ', dlgTitle: 'সাইন আউট করবেন?', dlgText: 'সংরক্ষিত নম্বর এই ফোনেই থাকবে।', cancel: 'বাতিল', confirm: 'সাইন আউট',
+      h_toast: 'টোস্ট', toastOk: 'সংরক্ষিত হয়েছে।', toastWarn: 'আপনি অফলাইনে। ফোনে সংরক্ষিত।', toastErr: 'পাঠানো যায়নি।', toastInfo: '১৫ মিনিট লোকেশন শেয়ার হবে।',
+      h_note: 'নোট', noteInfo: 'তথ্য: শুধু সরকারি নম্বর।', noteOk: 'সম্পন্ন: পরিবার আপনাকে দেখতে পাচ্ছে।', noteWarn: 'সতর্কতা: নম্বরটি পুরোনো হতে পারে।', noteErr: 'ত্রুটি: আগে সাইন ইন করুন।',
+      h_skel: 'লোড হচ্ছে (স্কেলিটন)', h_empty: 'খালি ও ত্রুটির অবস্থা', emptyTitle: 'এখানে কিছু নেই', emptyText: 'সংরক্ষিত জায়গা এখানে দেখা যাবে।', errTitle: 'লোড করা যায়নি', errText: 'ইন্টারনেট দেখে আবার চেষ্টা করুন।', retry: 'আবার চেষ্টা করুন' },
+  }[lang];
+  for (const n of document.querySelectorAll('[data-t]')) n.textContent = T[n.dataset.t];
+</script>
+</body>
+</html>

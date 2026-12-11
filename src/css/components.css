@@ -1,0 +1,83 @@
+/* SafeConnect shared components (DS-2, issue #413).
+   Loaded after preview.css and before ui.css. Colours come only from tokens in base.css (light + dark).
+   Base looks for these parts already live in base.css and are shared by selector lists there:
+     card    .wcard, .sc-card          badge   .tag, .sc-badge          dialog  .confirm, .sc-dialog (+ .sc-dialog__actions)
+     button  .btn  (+ variants below)  toast   .toast (+ variants below)
+   This file adds the missing variants and states: button kinds, badge kinds, status dots, field states, notes,
+   skeleton shimmer, empty state and error state. Reference page: docs/design/components.html */
+
+/* ---------- cards and panels ---------- */
+.sc-card { padding: 16px; gap: 10px; }
+.sc-card.panel { background: var(--tint); border-color: transparent; }
+.sc-card.emergency { border-color: var(--danger); background: var(--danger-soft); }
+.sc-card.interactive { cursor: pointer; transition: border-color var(--fade) ease; }
+.sc-card.interactive:hover { border-color: var(--accent); }
+.sc-card__title { font-size: 1.05rem; font-weight: 700; }
+.sc-card__text { color: var(--muted); font-size: 0.92rem; }
+
+/* ---------- buttons: primary, emergency, safe, secondary (default .btn) ---------- */
+.btn.primary, .btn.solid { background: var(--brand); color: var(--brand-ink); border-color: transparent; }
+.btn.primary:hover, .btn.solid:hover, .btn.violet:hover { background: var(--brand-hover); }
+.btn.emergency { background: var(--danger); color: var(--on-color); border-color: transparent; }
+.btn.emergency:hover, .btn.red:hover { background: var(--emergency-hover); }
+.btn.safe { background: var(--ok-fill); color: var(--on-color); border-color: transparent; }
+.btn.safe:hover { box-shadow: var(--shade-xs); filter: brightness(0.92); }
+.btn.secondary { background: var(--surface); border-color: var(--line-2); }
+.btn.secondary:hover, .btn.ghost:hover { border-color: var(--accent); }
+.btn[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+
+/* ---------- badges and status indicators ---------- */
+.tag.ok, .sc-badge.ok { background: var(--ok-soft); color: var(--ok); }
+.tag.info, .sc-badge.info { background: var(--info-soft); color: var(--info); }
+.tag.error, .sc-badge.error { background: var(--error-soft); color: var(--error); }
+.tag.emergency, .sc-badge.emergency { background: var(--danger-soft); color: var(--red-ink); }
+.tag.brand, .sc-badge.brand { background: var(--brand-soft); color: var(--accent); }
+.sc-badge.warn { background: var(--warn-bg); color: var(--warn); }
+.sc-status { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; font-weight: 600; color: var(--ink-2); }
+.sc-status::before { content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--muted); }
+.sc-status.ok::before { background: var(--ok-fill); }
+.sc-status.warn::before { background: var(--warn); }
+.sc-status.error::before { background: var(--error-fill); }
+.sc-status.info::before { background: var(--info); }
+
+/* ---------- form fields and validation states ---------- */
+.field input:disabled, .field select:disabled, .field textarea:disabled, textarea:disabled { opacity: 0.6; cursor: not-allowed; }
+.field input[aria-invalid="true"], .field select[aria-invalid="true"], .field textarea[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--error); }
+.field input[aria-invalid="true"]:focus, .field select[aria-invalid="true"]:focus, .field textarea[aria-invalid="true"]:focus { box-shadow: 0 0 0 3px var(--error-soft); }
+.field.valid input { border-color: var(--ok); }
+.field .hint { color: var(--muted); font-weight: 400; font-size: 0.84rem; }
+.field .field-error { color: var(--error); font-weight: 600; font-size: 0.86rem; }
+.field .field-error:empty { display: none; }
+
+/* ---------- dialogs (.confirm and .sc-dialog share their base look in base.css) ---------- */
+.sc-dialog__title { font-size: 1.15rem; font-weight: 700; }
+.sc-dialog__text { color: var(--ink-2); }
+
+/* ---------- toast kinds (default = done / green edge) ---------- */
+.toast.warn { border-left-color: var(--warn); }
+.toast.error { border-left-color: var(--error-fill); }
+.toast.info { border-left-color: var(--info); }
+
+/* ---------- notes: calm boxes inside a page ---------- */
+.sc-note { display: grid; gap: 4px; border-left: 4px solid var(--info); background: var(--info-soft); border-radius: 0 12px 12px 0; padding: 10px 14px; font-size: 0.92rem; }
+.sc-note.ok { border-left-color: var(--ok-fill); background: var(--ok-soft); }
+.sc-note.warn { border-left-color: var(--warn); background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+.sc-note.error { border-left-color: var(--error-fill); background: var(--error-soft); }
+
+/* ---------- skeleton loading (the .skeleton block is defined in preview.css; this adds the shimmer and shapes) ---------- */
+.skeleton, .sc-skeleton { background: linear-gradient(90deg, var(--surface-2) 25%, var(--tint) 50%, var(--surface-2) 75%); background-size: 200% 100%; animation: sc-shimmer 1.4s linear infinite; }
+.sc-skeleton { height: 64px; border-radius: 12px; }
+.skeleton.line, .sc-skeleton.line { height: 14px; border-radius: 7px; }
+.skeleton.circle, .sc-skeleton.circle { width: 44px; height: 44px; border-radius: 50%; }
+@keyframes sc-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .skeleton, .sc-skeleton { animation: none; background: var(--surface-2); } }
+
+/* ---------- empty state and error state ---------- */
+.sc-empty, .sc-error { display: grid; justify-items: center; text-align: center; gap: 8px; padding: 24px 16px; border-radius: var(--r); }
+.sc-empty { border: 1px dashed var(--line-2); color: var(--muted); }
+.sc-empty .sc-state__ic, .sc-error .sc-state__ic { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; background: var(--surface-2); color: var(--muted); }
+.sc-error { border: 1px solid var(--error); background: var(--error-soft); }
+.sc-error .sc-state__ic { background: transparent; color: var(--error); }
+.sc-state__ic svg { width: 24px; height: 24px; }
+.sc-state__title { font-size: 1.05rem; font-weight: 700; color: var(--ink); }
+.sc-state__text { max-width: 36ch; font-size: 0.92rem; color: var(--ink-2); }
