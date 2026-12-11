@@ -31,7 +31,13 @@ const PAIRS = [
   ['--title-2', '--bg'], ['--title-2', '--tint'], ['--title-2', '--tint-2'], ['--title-3', '--bg'], ['--title-3', '--tint'], ['--title-3', '--tint-2'],
   // white text on the coloured tiles and buttons
   ['--on-color', '--teal-2'], ['--on-color', '--green-2'],
+  // DS-1 (#411) semantic colours: brand, safe, error and info text on the page and on cards; white text on the fills
+  ['--brand-ink', '--brand'], ['--on-color', '--ok-fill'], ['--on-color', '--error-fill'],
+  ['--ok', '--bg'], ['--ok', '--surface'], ['--error', '--bg'], ['--error', '--surface'], ['--info', '--bg'], ['--info', '--surface'],
+  ['--accent', '--bg'], ['--accent', '--surface'], ['--red-ink', '--surface'],
 ];
+// icons, borders and the focus ring only need 3:1 (WCAG 1.4.11)
+const NON_TEXT = [['--accent', '--surface'], ['--accent', '--bg'], ['--ok', '--surface'], ['--info', '--surface'], ['--focus-strong', '--bg'], ['--focus-strong', '--surface']];
 
 for (const name of Object.keys(blocks)) {
   test(`text contrast is at least 4.5:1 (${name})`, () => {
@@ -45,15 +51,29 @@ for (const name of Object.keys(blocks)) {
   });
 }
 
+for (const name of Object.keys(blocks)) {
+  test(`icons and the focus ring are at least 3:1 (${name})`, () => {
+    const t = theme(name), bad = [];
+    for (const [fg, bg] of NON_TEXT) {
+      assert.ok(t[fg] && t[bg], `${name}: ${fg} or ${bg} is missing`);
+      const r = ratio(t[fg], t[bg]);
+      if (r < 3) bad.push(`${fg} on ${bg} = ${r.toFixed(2)}`);
+    }
+    assert.deepEqual(bad, []);
+  });
+}
+
 test('the site is light unless the person picks night (no automatic dark from the phone)', () => {
   assert.ok(!css.includes('prefers-color-scheme: dark'));
 });
 
-test('the accent colour is teal in day and night', () => {
+test('the brand accent is navy-blue in day and night (DS-1: navy brand, teal only for safe/done, red only for emergency)', () => {
   for (const name of Object.keys(blocks)) {
-    const a = theme(name)['--accent'];
-    const [r, g, b] = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
-    assert.ok(g > r && b > r, `${name}: --accent ${a} is not teal`);
+    const t = theme(name);
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(t['--accent'].slice(i, i + 2), 16));
+    assert.ok(b > r && b > g, `${name}: --accent ${t['--accent']} is not blue`);
+    const [ok_r, ok_g, ok_b] = [1, 3, 5].map((i) => parseInt(t['--ok'].slice(i, i + 2), 16));
+    assert.ok(ok_g > ok_r && ok_b > ok_r, `${name}: --ok ${t['--ok']} is not teal`);
   }
 });
 
