@@ -1,7 +1,7 @@
 // SafeConnect offline app (P34). After one visit with internet, the site opens with no internet.
 // Change VERSION whenever a file in FILES changes in a way that must reach every phone at once
 // (new data, a new page or script): the old cache is then deleted and everything is saved again.
-const VERSION = 'v102-2026-12-11';
+const VERSION = 'v103-2026-12-11';
 const CACHE = `safeconnect-${VERSION}`;
 
 // Every page, script, data file, font and icon the site needs (paths relative to this file).
@@ -12,7 +12,7 @@ const FILES = [
   'js/old-link.js',
   'reset.html',
   'css/base.css',
-  'css/preview.css', 'css/ui.css',
+  'css/preview.css', 'css/components.css', 'css/ui.css',
   'manifest.json',
   'js/main.js',
   'js/core/icons.js',             // line icons (A1)
