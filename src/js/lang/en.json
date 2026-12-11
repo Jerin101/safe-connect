@@ -268,6 +268,7 @@
       "btnSub": "SMS to your saved people ({n})",
       "btnSubIos": "SMS to {n} first",
       "btnNone": "Tap to save your people's numbers first",
+      "notCall": "Does not call 999",
       "hint": "The button opens your messages app with the message ready. Tap Send there. SafeConnect never sends anything itself.",
       "iosHint": "On iPhone you can send to one person at a time. Send to the others from the list below.",
       "agoNow": "The messages app was just opened. Check that you tapped Send.",
