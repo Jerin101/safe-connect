@@ -107,7 +107,8 @@ export function initProvide(ctx) {
       const sh = el('div', 'sec-head'); sh.append(el('h2', null, prov.name), el('span', 'badge b-ok', T().approved));
       status.append(sh, el('p', 'muted', `${name(prov.type)} · ${prov.vehicle} · ${prov.district}`),
         pills(btn(online ? 'btn' : 'btn solid', online ? T().goOffline : T().goOnline, null, () => act('online'))),
-        el('p', 'small', online ? T().onlineNote : T().offlineNote), online ? el('p', 'small pv-alertnote', `${alertNote || T().alertScreenOnly} ${T().alertLimit}`) : null);
+        el('p', 'small', online ? T().onlineNote : T().offlineNote));
+      if (online) status.append(el('p', 'small pv-alertnote', `${alertNote || T().alertScreenOnly} ${T().alertLimit}`));
       parts.push(status);
       if (job && ['accepted', 'arrived', 'on_trip', 'completed'].includes(job.status)) {
         const jp = el('div', 'pv-job'); jp.append(...jobPanel());
