@@ -80,7 +80,7 @@ check('home: 12 category tiles, the area card and the live-location button', awa
 check('home: the old hero and sidebar are not shown', await ev(`document.querySelector('.hero').hidden && document.getElementById('rail').hidden !== false`));
 
 // Bangla and English on every tab: the tab labels and the page change language.
-const LABELS = { bn: ['হোম', 'সেবা ডাকুন', 'জরুরি', 'সাইন ইন'], en: ['Home', 'Book a service', 'Emergency', 'Sign in'] };
+const LABELS = { bn: ['হোম', 'সেবা ডাকুন', 'জরুরি', 'সাইন ইন'], en: ['Home', 'Services', 'Emergency', 'Sign in'] };
 for (const hash of ['#/today', '#/near', '#/numbers', '#/sos']) {
   await open(hash);
   for (const lang of ['en', 'bn']) {
