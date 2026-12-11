@@ -6,6 +6,7 @@
 // "My reports" and the admin list "Check reports" (P18, issue #79) read reports with the only queries the rules allow:
 // a user lists only their own (uid == their uid); "check" is shown only to admins, and the rules check admins/{uid} again.
 // Admins also get "Users and roles" and "Audit log" (P44, issue #65, js/admin/admin.js).
+import { icon as lineIcon } from '../core/icons.js';
 import { STATUSES, REPORT_DISTRICTS, auditFields } from '../admin/reports.js';
 // "My activity" (issue #372): one honest list of my Dakun requests, reports, unsent items and live share.
 import { buildActivity, countOpen } from './activity.js';
@@ -23,20 +24,9 @@ const MAX_PEOPLE = 3;
 const MAX_PLACES = 5;
 // Keys removed when the person chooses "also remove from this phone" at sign-out.
 export const LOCAL_KEYS = ['sc-family', PLACES, 'sc-last', SYNC];
-const ICON = {
-  dash: 'M12 3 2 11h3v9h6v-6h2v6h6v-9h3L12 3Z',
-  family: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM1 20c0-3.3 3.6-6 8-6s8 2.7 8 6H1Zm17 0c0-2-.8-3.8-2.2-5.1 3 .4 5.2 2.4 5.2 5.1h-3Z',
-  places: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
-  reports: 'M5 21V4h10l1 2h4v10h-7l-1-2H7v7H5Z',
-  settings: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm9 5v-2l-2.4-.6a7 7 0 0 0-.7-1.7l1.3-2.1-1.4-1.4-2.1 1.3a7 7 0 0 0-1.7-.7L13 3h-2l-.6 2.4a7 7 0 0 0-1.7.7L6.6 4.8 5.2 6.2l1.3 2.1a7 7 0 0 0-.7 1.7L3 11v2l2.4.6c.2.6.4 1.2.7 1.7l-1.3 2.1 1.4 1.4 2.1-1.3c.5.3 1.1.5 1.7.7L11 21h2l.6-2.4c.6-.2 1.2-.4 1.7-.7l2.1 1.3 1.4-1.4-1.3-2.1c.3-.5.5-1.1.7-1.7L21 13Z',
-  out: 'M10 3H4v18h6v-2H6V5h4V3Zm6 4-1.4 1.4 2.6 2.6H9v2h8.2l-2.6 2.6L16 17l5-5-5-5Z',
-  phone: 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
-  send: 'M2 21 23 12 2 3v7l15 2-15 2v7Z',
-  check: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z',
-  users: ADMIN_ICON.users,
-  audit: ADMIN_ICON.audit,
-  rides: ADMIN_ICON.check,
-  volunteers: ADMIN_ICON.users,
+const ICON = {   // names in js/core/icons.js (DS-3)
+  dash: 'dash', family: 'users', places: 'pin', reports: 'flag', settings: 'settings', out: 'out', phone: 'phone', send: 'send', check: 'shieldcheck',
+  users: ADMIN_ICON.users, audit: ADMIN_ICON.audit, rides: ADMIN_ICON.check, volunteers: ADMIN_ICON.users,
 };
 
 let ctx = null;        // helpers from auth.js / preview.js
@@ -66,14 +56,7 @@ export const syncOn = (store) => store.get(SYNC) === '1';
 const isAdmin = () => acct && acct.role === 'admin';
 const sections = () => (isAdmin() ? [...WORK, 'check', 'rides', 'volunteers', 'users', 'audit', 'settings'] : [...WORK, 'settings']);
 
-function icon(d) {
-  const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('fill', 'currentColor'); p.setAttribute('d', d);
-  n.append(p);
-  return n;
-}
+const icon = (name) => lineIcon(name);
 function button(text, cls, onClick, id) {
   const b = ctx.el('button', cls, text); b.type = 'button';
   if (id) b.id = id;

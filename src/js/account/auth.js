@@ -4,6 +4,7 @@
 // "Open my account"), never on page load, a link, reload or Back. The phone keeps one flag, "sc-signed-in" = "1",
 // and no personal data. Sign-out keeps "sc-family", "sc-places" and "sc-last" on the phone, unless the person
 // ticks "also remove from this phone" (issue #78). The workspace itself is js/account/workspace.js.
+import { icon as lineIcon } from '../core/icons.js';
 import { initWorkspace, LOCAL_KEYS, SYNC, syncOn } from './workspace.js';
 import { initReports } from '../admin/reports.js';
 import { switchOwner, forgetOwner } from './owner.js';
@@ -11,12 +12,7 @@ import { roleAllowed } from './role-check.js';
 
 const ROLES = ['user', 'driver', 'volunteer', 'admin'];
 const FLAG = 'sc-signed-in';
-export const ICON = {
-  user: 'M12 12a5 5 0 1 1 0-10 5 5 0 0 1 0 10Zm-8 9c0-4.4 3.6-7 8-7s8 2.6 8 7H4Z',
-  driver: 'M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v6h-2v2h-2v-2H9v2H7v-2H5v-6Zm2.2 0h9.6l-1-3H8.2l-1 3ZM7.5 15a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Zm9 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4Z',
-  volunteer: 'M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10Z',
-  admin: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z',
-};
+export const ICON = { user: 'user', driver: 'carfront', volunteer: 'heart', admin: 'shieldcheck' };   // names in js/core/icons.js (DS-3)
 // Firebase error code -> key in auth.err of js/lang/*.json (calm, short texts in Bangla and English).
 const ERR = {
   'auth/invalid-credential': 'wrong', 'auth/invalid-login-credentials': 'wrong', 'auth/wrong-password': 'wrong', 'auth/user-not-found': 'wrong',
@@ -64,14 +60,7 @@ const signedIn = () => Boolean(user) || hasFlag();
 const onAccount = () => /^#\/account\/?$/.test(location.hash);
 function clearFlag() { try { localStorage.removeItem(FLAG); } catch {} }
 
-function icon(d) {
-  const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('fill', 'currentColor'); p.setAttribute('d', d);
-  n.append(p);
-  return n;
-}
+const icon = (name) => lineIcon(name);
 
 /* ---------- Firebase, loaded only after a tap ---------- */
 function loadFirebase() {

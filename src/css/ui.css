@@ -163,7 +163,7 @@ body > main { flex: 1 0 auto; }
 .role-pick { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
 .role-pick[hidden] { display: none; }
 .role-chip { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line-2); background: transparent; color: inherit; font: inherit; font-size: .9rem; cursor: pointer; }
-.role-chip .ico svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+.role-chip .ico svg { width: 16px; height: 16px; display: block; }
 .role-chip[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); font-weight: 700; }
 .si-note { margin: 8px 0 0; font-size: .85rem; opacity: .8; }
 
