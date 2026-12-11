@@ -559,7 +559,7 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 .home-sun > span { display: inline-flex; align-items: center; gap: 6px; }
 .home-sun .sc-ic { color: var(--warn); }
 .home-card .muted { color: var(--muted); margin: 0; }
-.live-big { border: 1.5px solid color-mix(in srgb, var(--violet-1) 40%, transparent); background: var(--surface); min-height: 76px; }
+.live-big { border: 1.5px solid color-mix(in srgb, var(--brand) 40%, transparent); background: var(--surface); min-height: 76px; }
 .live-big strong { font-size: 1.15rem; }
 @media (min-width: 720px) {   /* the old hero rule makes .act a column; the live button stays one wide row */
   .act.live-big { grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 14px 16px; }

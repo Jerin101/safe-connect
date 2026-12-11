@@ -11,25 +11,20 @@
 /* Portal layout from design/portal.html (rules: docs/DESIGN.md): two-row header, banner, round icon row,
    search band, situation cards, known places, side cards, about, help icons, weak-network band, FAQ, column footer.
    Colours (A1, DEMO_TO_REAL_PLAN, Jerin 18 Nov 2026): the /demo/ look: warm off-white by day, near-black by night, one
-   teal accent. The old names stay (--violet-1/2 = the teal button gradient) so no class changes in A1. */
+   teal accent. (Since the navy redesign, #411 and later, the colours are the semantic tokens below.) */
 :root {
   /* UI refresh (24 Nov 2026): light by default (the phone's dark mode no longer switches it), a calm cool background,
-     teal as the main colour, indigo-violet and coral as second colours. Night is a softer slate-navy, only by the switch. */
+     navy as the brand colour, teal for safe, red for emergency (docs/DESIGN.md). Night is a softer slate-navy, only by the switch. */
   --bg: #F4F7FB; --band: #EAF1F8; --surface: #FFFFFF; --surface-2: #EEF3F8; --line: rgba(16, 32, 58, 0.10); --line-2: rgba(16, 32, 58, 0.18);
   --tint: #E6ECF5; --tint-2: #D3DDEC;
   --ink: #10203A; --ink-2: #33415C; --muted: #566279; --accent: #14305C; --accent-ink: #FFFFFF; --link: #1D4E89;
   --danger: #DB1F45; --danger-ink: #FFFFFF; --ok-soft: rgba(15, 118, 110, 0.10); --glow: rgba(20, 48, 92, 0.12);
   --title-2: #14305C; --title-3: #14305C;
-  --sky-1: #D9EEF6; --sky-2: #EEF5FB; --sky-3: #FDEBDD; --sky-4: #F8B98A; --hill-1: #B5DCD6; --hill-2: #79BFB4; --water: #D6EEF0;
-  --stars: 0; --orb-1: #FFF7E6; --orb-2: #F59E0B;
+  --sky-1: #D9EEF6; --sky-2: #EEF5FB; --sky-3: #E3EEF9; --sky-4: #BFD6EE; --hill-1: #B5DCD6; --hill-2: #79BFB4; --water: #D6EEF0;
+  --stars: 0; --orb-1: #FFF7E6; --orb-2: #F4D58D;
   --red-1: #DB1F45; --red-2: #B8123A; --red-ink: #B8123A; --amber-1: #FFC94D; --amber-2: #FF8F3F; --amber-ink: #2A1500;
-  --violet-1: #14305C; --violet-2: #14305C; --on-color: #FFFFFF;
+  --on-color: #FFFFFF;
   /* Reds (issue #72): white text on --danger, --red-1 and --red-2 is at least 4.5:1 in both themes; --red-ink is for red text on the page. */
-  --orange-1: #FF9B5C; --orange-2: #E8542E; --green-1: #3FC98A; --green-2: #15803D; --pink-1: #FF7AB8; --pink-2: #C8327E; --blue-1: #6FA8FF; --blue-2: #2E5BD6; --teal-1: #4FD6D0; --teal-2: #0E7C86; --slate-1: #9AA3C7; --slate-2: #59618A;
-  /* second colours for icons, chips and the background wash */
-  --c-indigo: #6366F1; --c-violet: #8B5CF6; --c-coral: #F43F5E; --c-amber: #F59E0B; --c-sky: #0EA5E9; --c-green: #10B981;
-  --c-indigo-soft: rgba(99, 102, 241, 0.12); --c-coral-soft: rgba(244, 63, 94, 0.12); --c-amber-soft: rgba(245, 158, 11, 0.14);
-  --c-sky-soft: rgba(14, 165, 233, 0.12); --c-green-soft: rgba(16, 185, 129, 0.13); --c-teal-soft: rgba(14, 124, 134, 0.12);
   /* icon colours on the soft tiles (3:1 or more), and the two gradients that carry white text (4.5:1 or more at both ends) */
   --ic-coral: #E11D48; --ic-green: #15803D; --ic-indigo: #4F46E5; --ic-amber: #B45309; --ic-sky: #0369A1; --ic-teal: #0E7C86;
   --grad-1: #14305C; --grad-2: #14305C; --grad-red-1: #DB1F45; --grad-red-2: #B8123A;
@@ -65,12 +60,9 @@
   --ink: #EEF2FA; --ink-2: #CBD3E6; --muted: #A7B1CA; --accent: #8FB0EC; --accent-ink: #0B1B33; --link: #A9C4F5;
   --danger: #DB1F45; --danger-ink: #FFFFFF; --ok-soft: rgba(94, 234, 212, 0.12); --glow: rgba(143, 176, 236, 0.14);
   --title-2: #C9D8F6; --title-3: #C9D8F6;
-  --sky-1: #1A2B45; --sky-2: #22385A; --sky-3: #3B4A6B; --sky-4: #C98A4A; --hill-1: #1E3A4A; --hill-2: #17303D; --water: #1C3446;
+  --sky-1: #1A2B45; --sky-2: #22385A; --sky-3: #3B4A6B; --sky-4: #4A6FA5; --hill-1: #1E3A4A; --hill-2: #17303D; --water: #1C3446;
   --stars: 1; --orb-1: #EEF8F6; --orb-2: #5EEAD4;
   --red-1: #DB1F45; --red-2: #B8123A; --red-ink: #FDA4AF; --amber-1: #FFCB5C; --amber-2: #FF9548;
-  --violet-1: #2F5FA8; --violet-2: #2F5FA8;
-  --c-indigo-soft: rgba(129, 140, 248, 0.16); --c-coral-soft: rgba(251, 113, 133, 0.16); --c-amber-soft: rgba(252, 211, 77, 0.14);
-  --c-sky-soft: rgba(56, 189, 248, 0.15); --c-green-soft: rgba(52, 211, 153, 0.15); --c-teal-soft: rgba(94, 234, 212, 0.14);
   --ic-coral: #FB7185; --ic-green: #34D399; --ic-indigo: #A5B4FC; --ic-amber: #FCD34D; --ic-sky: #7DD3FC; --ic-teal: #5EEAD4;
   --warn: #FCD34D; --warn-bg: rgba(252, 211, 77, 0.12); --ok: #5EEAD4;
   --danger-soft: rgba(251, 113, 133, 0.14); --accent-soft: rgba(143, 176, 236, 0.14); --backdrop: rgba(0, 0, 0, 0.55);

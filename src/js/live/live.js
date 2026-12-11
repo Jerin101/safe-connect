@@ -443,7 +443,7 @@ export function initLive(ctx) {
       if (routeLayer) routeLayer.remove();
       routeLayer = RM.drawRoad(L, map, r);
       if (meMarker) meMarker.remove();
-      meMarker = L.circleMarker([me.lat, me.lon], { radius: 7, color: '#fff', weight: 2, fillColor: '#2563EB', fillOpacity: 1 }).addTo(map);
+      meMarker = L.circleMarker([me.lat, me.lon], { radius: 7, color: '#fff', weight: 2, fillColor: RM.themeColor('--brand', '#14305C'), fillOpacity: 1 }).addTo(map);
       routeNote = routeInfo.textContent = fill(T().routeInfo, { d: dist(r.metres / 1000), m: num(Math.max(1, Math.round(r.secs / 60))) });
     });
     const google = el('a', 'linkbtn small', T().otherApp); google.href = `https://www.google.com/maps/search/?api=1&query=${here}`; google.target = '_blank'; google.rel = 'noopener noreferrer';

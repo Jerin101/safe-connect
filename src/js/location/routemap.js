@@ -18,8 +18,14 @@ export async function roadRoute(a, b) {
   } catch { return null; } finally { clearTimeout(t); }
 }
 
+// Map line and marker colours come from the page's colour tokens (src/css/base.css), so they follow the navy brand and the night theme.
+export function themeColor(name, fallback) {
+  if (typeof document === 'undefined') return fallback;
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
+}
+
 // Draw a road route on an existing Leaflet map; returns the layer (remove it with layer.remove()).
-export function drawRoad(L, map, route, color = '#0B6E73') {
+export function drawRoad(L, map, route, color = themeColor('--brand', '#14305C')) {
   const line = L.polyline(route.coords, { color, weight: 6, opacity: 0.85, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map);
   map.fitBounds(line.getBounds(), { padding: [36, 36], maxZoom: 17 });
   return line;
@@ -50,7 +56,7 @@ export function createLiveMap(L, box, { el, tiles = true } = {}) {
       for (const q of pins) L.marker([q.lat, q.lon], { icon: icons.other(), keyboard: false, title: q.label || '' }).addTo(pinGroup).bindTooltip(el('span', null, q.label || ''), { direction: 'top', offset: [0, -30] });
       const a = you || other;
       if (line) { line.remove(); line = null; }
-      if (a && goal && !road) line = L.polyline([[a.lat, a.lon], [goal.lat, goal.lon]], { color: '#1F7A4F', weight: 4, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(map);
+      if (a && goal && !road) line = L.polyline([[a.lat, a.lon], [goal.lat, goal.lon]], { color: themeColor('--brand', '#14305C'), weight: 4, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(map);
       const pts = [...Object.values(marks).map((m) => m.getLatLng()), ...pins.map((q) => L.latLng(q.lat, q.lon))];
       if (pts.length && (!fitted || pins.length !== lastPins || !map.getBounds().pad(-0.1).contains(pts[pts.length - 1]))) {
         if (pts.length > 1) map.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 16, animate: false }); else map.setView(pts[0], 15);
