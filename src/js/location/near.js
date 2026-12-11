@@ -178,15 +178,22 @@ export function initNear(ctx) {
     const uSel = el('select'); uSel.setAttribute('aria-label', T().upazila);
     const ds = [...base.districts].sort((x, y) => (bnLang() ? x.bn.localeCompare(y.bn, 'bn') : x.en.localeCompare(y.en)));
     for (const d of ds) { const o = el('option', null, bnLang() ? d.bn : d.en); o.value = d.en; dSel.append(o); }
+    // No area chosen yet: both lists start empty ("Choose a district"), so nothing is assumed about where the person is.
+    const blank = (text) => { const o = el('option', null, text); o.value = ''; o.disabled = true; o.selected = true; return o; };
     const fillU = () => {
-      uSel.replaceChildren(...base.centres.filter((c) => c.district === dSel.value)
+      const list = base.centres.filter((c) => c.district === dSel.value)
         .sort((x, y) => (bnLang() ? x.upazila_bn.localeCompare(y.upazila_bn, 'bn') : x.upazila_en.localeCompare(y.upazila_en)))
-        .map((c) => { const o = el('option', null, bnLang() ? c.upazila_bn : c.upazila_en); o.value = c.upazila_en; return o; }));
+        .map((c) => { const o = el('option', null, bnLang() ? c.upazila_bn : c.upazila_en); o.value = c.upazila_en; return o; });
+      uSel.replaceChildren(...(a ? list : [blank(T().chooseUpazila), ...list]));
     };
-    dSel.value = a ? a.district : 'Dhaka'; fillU(); if (a) uSel.value = a.upazila;
+    if (!a) dSel.prepend(blank(T().chooseDistrict));
+    dSel.value = a ? a.district : ''; fillU(); if (a) uSel.value = a.upazila;
     dSel.addEventListener('change', fillU);
     const ok = el('button', 'btn solid', T().useArea); ok.type = 'button';
-    ok.addEventListener('click', () => { me = null; setArea({ district: dSel.value, upazila: uSel.value }); onChange(); });
+    ok.addEventListener('click', () => {
+      if (!dSel.value || !uSel.value) { msg.textContent = T().pickBoth; (dSel.value ? uSel : dSel).focus(); return; }
+      me = null; setArea({ district: dSel.value, upazila: uSel.value }); onChange();
+    });
     const row = el('div', 'near-selects'); row.append(dSel, uSel);
     picker.append(row, ok);
     const acts = el('div', 'pills'); acts.append(gps, change);

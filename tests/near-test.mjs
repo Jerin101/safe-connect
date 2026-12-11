@@ -116,7 +116,7 @@ await shot('r1-savar-fuel-390');
 // 4. English, all 64 districts in the picker, no position stored, no errors
 await send('Page.navigate', { url: `${BASE}#/c` }); await waitFor(`!!document.querySelector('#cat .cat-tile')`);
 await click('#cat .near-area .pills .btn:last-child');
-const districts = await ev(`document.querySelectorAll('#cat .near-selects select')[0].options.length`);
+const districts = await ev(`[...document.querySelectorAll('#cat .near-selects select')[0].options].filter((o) => o.value).length`);
 check('the district picker lists all 64 districts', districts === 64, `${districts}`);
 await ev(`document.getElementById('langBtn').click()`); await waitFor(`document.documentElement.lang === 'en'`);
 check('English: the hub title and tiles change', await ev(`document.querySelector('#cat h1')?.textContent === 'What do you need?' && document.querySelector('#cat .cat-tile span:last-child').textContent === 'Hospitals and clinics'`));

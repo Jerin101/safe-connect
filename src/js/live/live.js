@@ -119,6 +119,16 @@ export function initLive(ctx) {
     return flushing;
   }
 
+  // Up front, before any tap: what sharing needs and that it is off now (never implies that sharing is on).
+  function needs(signedIn, verified) {
+    const row = (state, text) => { const li = el('li', `sc-status ${state}`, text); return li; };
+    const ul = el('ul', 'sc-reqs');
+    ul.append(row(navigator.onLine ? 'ok' : 'warn', T().reqNet), row(signedIn ? 'ok' : 'warn', T().reqSign),
+      row(verified ? 'ok' : signedIn ? 'warn' : '', T().reqVerify), row('info', T().reqGps));
+    const off = el('p', 'small'); off.append(el('span', 'sc-status', T().sharingOff));
+    return card(el('h2', null, T().req), ul, off);
+  }
+
   /* ---------- the sharer's page ---------- */
   async function show(v) {
     view = v;
@@ -131,13 +141,14 @@ export function initLive(ctx) {
     const user = await fb.currentUser();
     if (!view.isConnected) return;
     // UC-10 2.1: not signed in → sign in first; not verified → verify first
-    if (!user) { v.replaceChildren(head, card(note(T().needSignIn), btn('btn solid', T().signIn, 'user', (e) => ctx.signIn(e.currentTarget)))); return; }
-    if (!(await fb.isVerified())) { v.replaceChildren(head, card(note(T().needVerify))); return; }
+    if (!user) { v.replaceChildren(head, needs(false, false), card(note(T().needSignIn), btn('btn solid', T().signIn, 'user', (e) => ctx.signIn(e.currentTarget)))); return; }
+    const verified = await fb.isVerified();
+    if (!verified) { v.replaceChildren(head, needs(true, false), card(note(T().needVerify))); return; }
     if (!share) { const s = saved(); if (s) share = fromSaved(s); }
     if (share) { if (share.resumed && watchId == null) startWatch(); paintActive(head); return; }
-    paintStart(head);
+    paintStart(head, needs(true, true));
   }
-  function paintStart(head) {
+  function paintStart(head, req) {
     const opts = el('div', 'pills live-durations');
     for (const m of TR.DURATIONS) {
       const b = btn('pill', T().durations[m], null, () => { minutes = m; opts.querySelectorAll('.pill').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); });
@@ -146,7 +157,7 @@ export function initLive(ctx) {
     const start = btn('btn solid big', T().start, 'locate', startShare);
     const commute = btn('btn', T().safeCommute, 'car', () => say(T().startFirst));   // UC-11 5.2
     const ride = pendingCommute ? note(fill(T().fromRide, { v: [pendingCommute.vehicleNo, pendingCommute.destination].filter(Boolean).join(' → ') })) : null;
-    view.replaceChildren(head, arrivalCard(), card(el('h2', null, T().howLong), ride, opts, start, msg(), pendingCommute ? null : pills(commute)));
+    view.replaceChildren(head, req, arrivalCard(), card(el('h2', null, T().howLong), ride, opts, start, msg(), pendingCommute ? null : pills(commute)));
   }
   // Safe Arrival check (guide section 6). A browser cannot wake itself when closed, so the question is asked when the time
   // ends (page open) and, if that was missed, the next time the person opens this page. Nothing is sent without a tap.
