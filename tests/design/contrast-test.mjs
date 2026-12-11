@@ -25,12 +25,12 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 // [text, background] pairs as the site uses them (css/base.css, css/preview.css)
 const PAIRS = [
   ['--ink', '--bg'], ['--ink', '--surface'], ['--ink', '--surface-2'], ['--ink-2', '--surface'], ['--muted', '--bg'], ['--muted', '--surface'],
-  ['--link', '--bg'], ['--link', '--surface'], ['--accent-ink', '--accent'], ['--on-color', '--violet-1'], ['--on-color', '--violet-2'],
+  ['--link', '--bg'], ['--link', '--surface'], ['--accent-ink', '--accent'], ['--on-color', '--brand'],
   ['--on-color', '--danger'], ['--on-color', '--red-1'], ['--on-color', '--red-2'], ['--foot-ink', '--foot-bg'], ['--foot-muted', '--foot-bg'],
   // the two-tone gradient titles (.grad) on the page and on the soft banner backgrounds
   ['--title-2', '--bg'], ['--title-2', '--tint'], ['--title-2', '--tint-2'], ['--title-3', '--bg'], ['--title-3', '--tint'], ['--title-3', '--tint-2'],
   // white text on the coloured tiles and buttons
-  ['--on-color', '--teal-2'], ['--on-color', '--green-2'],
+  ['--on-color', '--ok-fill'],
   // DS-1 (#411) semantic colours: brand, safe, error and info text on the page and on cards; white text on the fills
   ['--brand-ink', '--brand'], ['--on-color', '--ok-fill'], ['--on-color', '--error-fill'],
   ['--ok', '--bg'], ['--ok', '--surface'], ['--error', '--bg'], ['--error', '--surface'], ['--info', '--bg'], ['--info', '--surface'],

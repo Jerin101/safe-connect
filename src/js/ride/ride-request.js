@@ -140,7 +140,7 @@ export function initDakun(ctx) {
     if (!lines) lines = L.layerGroup().addTo(map);
     lines.clearLayers();
     const css = getComputedStyle(document.documentElement);
-    const ok = css.getPropertyValue('--ok').trim() || '#1F7A4F', brand = css.getPropertyValue('--accent').trim() || '#0B4A4E';
+    const ok = css.getPropertyValue('--ok').trim() || '#1F7A4F', brand = css.getPropertyValue('--accent').trim() || '#14305C';
     const dash = (a, b, color) => L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color, weight: 4, opacity: 0.9, dashArray: '2 9', lineCap: 'round', interactive: false }).addTo(lines);
     const st = ride ? ride.status : 'new';
     const prov = live ? other : null;
