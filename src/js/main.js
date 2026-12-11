@@ -1773,16 +1773,22 @@ const NAV = [
 ];
 function renderNav() {
   const d = P().dock;
-  $('dock').replaceChildren(...NAV.map(([key, ic, fn]) => {
+  const tabs = NAV.map(([key, ic, fn]) => {
     const b = el('button', key === 'send' ? 'dock-btn sos' : 'dock-btn');
     b.type = 'button'; b.dataset.key = key;
     b.append(lineIcon(ic), el('span', null, key === 'account' ? (acctOn ? d.account : d.signIn) : d[key]));
     b.addEventListener('click', fn);
     return b;
-  }));
+  });
+  // Guide, About and Questions (#408): small links under the tabs of the wide-screen side menu (CSS shows them from 960 px; phones use the footer).
+  const more = el('div', 'dock-more');
+  for (const key of ['guide', 'about', 'faq']) { const a = el('a', 'dock-link', P().nav[key]); a.href = `#/${key}`; a.dataset.key = key; more.append(a); }
+  const account = tabs.pop();
+  $('dock').replaceChildren(...tabs, more, account);
   markTab();
 }
 function markTab() {
+  $('dock').querySelectorAll('.dock-link').forEach((a) => { if (a.dataset.key === activeTab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   $('dock').querySelectorAll('button').forEach((b) => {
     if (b.dataset.key === activeTab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
@@ -1833,7 +1839,10 @@ function renderFooter() {
     col(iT, [textBtn(i[0], () => go('about')), textBtn(i[1], () => go('faq')), textBtn(i[2], () => findArea('')), textBtn(i[3], () => openFaq('source'))]),
     help);
   const nav = el('nav'); nav.setAttribute('aria-label', f.navLabel);
-  nav.append(textBtn(f.bottom[0], () => openFaq('privacy')), textBtn(f.bottom[1], () => openFaq('source')), extLink(f.bottom[2], SITE.repo));   // the search test is linked from README only (#108)
+  // The three information pages (#408): real links, always reachable from the footer of every page.
+  const pageLink = (label, page) => { const a = el('a', null, label); a.href = `#/${page}`; return a; };
+  nav.append(pageLink(P().nav.about, 'about'), pageLink(P().nav.guide, 'guide'), pageLink(P().nav.faq, 'faq'),
+    textBtn(f.bottom[0], () => openFaq('privacy')), textBtn(f.bottom[1], () => openFaq('source')), extLink(f.bottom[2], SITE.repo));   // the search test is linked from README only (#108)
   // Phones: night / day lives here, so the header has room for the area name (#108); wide screens keep it in the header.
   const theme = el('button', 'btn foot-theme', P().head.themeLabel); theme.type = 'button'; theme.addEventListener('click', toggleTheme);
   $('footBottom').replaceChildren(el('span', null, f.copy), nav, theme, el('p', 'credit', f.credit));

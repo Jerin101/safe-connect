@@ -230,7 +230,7 @@ body > main { flex: 1 0 auto; }
 .disp-menu { position: absolute; z-index: 30; inset-block-start: calc(100% + 8px); inset-inline-end: 0; display: grid; gap: 6px; min-width: 210px; padding: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .disp-menu[hidden] { display: none; }
 .disp-menu .btn { justify-content: flex-start; }
-.disp-menu .btn[aria-pressed="true"]::after { content: "¹3"; margin-inline-start: auto; font-weight: 700; }
+.disp-menu .btn[aria-pressed="true"]::after { content: "\2713"; margin-inline-start: auto; font-weight: 700; }
 @media (min-width: 431px) { .disp-menu { display: none; } }
 
 /* Family live map: the place and the age of the point sit with the map; "not live" is shown in the danger colour. */
@@ -260,7 +260,13 @@ body > main { flex: 1 0 auto; }
   .dock-btn.sos { margin-block: 4px; background: var(--c-coral-soft); }
   .dock-btn.sos[aria-current="page"] { background: linear-gradient(135deg, var(--grad-red-1), var(--grad-red-2)); }
   .dock-btn[data-key="account"] { margin-top: auto; border: 1px solid var(--line); }
+  /* Guide, About, Questions (#408): quiet links under the tabs; phones reach them from the footer */
+  .dock .dock-more { display: grid; gap: 2px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .dock-link { display: flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 12px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
+  .dock-link:hover { background: var(--surface-2); color: var(--ink); }
+  .dock-link[aria-current="page"] { background: var(--tint); color: var(--ink); }
 }
+.dock-more { display: none; }   /* phones: the footer carries these links */
 
 /* ---------- icons first, almost no text (people in danger do not read) ---------- */
 /* 999 is always shown (#407): the small header pill on every page, and one compact call row on the Emergency page.
