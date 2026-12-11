@@ -37,12 +37,7 @@ let verify;            // undefined: not loaded yet; null: no report found; obje
 const USERS_MAX = 200; // the same limit as listUsers() in js/account/firebase.js
 const DAY = 86400000;
 
-export const ADMIN_ICON = {
-  users: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5Z',
-  audit: 'M6 2h9l5 5v15H6V2Zm8 1.5V8h4.5L14 3.5ZM8 11v2h8v-2H8Zm0 4v2h8v-2H8Z',
-  apps: 'M4 4h16v4H4V4Zm0 6h16v10H4V10Zm3 3v2h6v-2H7Z',
-  check: 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1 14-4-4 1.4-1.4L11 13.2l4.6-4.6L17 10l-6 6Z',
-};
+export const ADMIN_ICON = { users: 'users', audit: 'audit', apps: 'apps', check: 'shieldcheck' };   // names in js/core/icons.js (DS-3)
 
 const W = () => h.ctx.texts().auth.ws;
 const A = () => h.ctx.texts().auth;

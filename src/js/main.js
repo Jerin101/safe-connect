@@ -767,10 +767,7 @@ async function route() {
   finish(['numbers', 'area'].includes(name) ? 'home' : name, titleOf(name), HEADING[name], intent);
 }
 // Header area chip: the last opened area (saved on this phone only), or "choose your area".
-const CHIP_ICON = {
-  pin: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
-  saved: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z',
-};
+const CHIP_ICON = { pin: 'pin', saved: 'saved' };
 function renderChip() {
   const last = getLast();
   const h = P().head;
@@ -786,7 +783,7 @@ function renderChip() {
   const saved = (n) => (known && !found && remembers() ? fill(t().savedChip, { n }) : n);
   $('areaChipT').textContent = saved(name);
   $('areaChipShort').textContent = saved(short);
-  $('areaChip').querySelector('svg:not(.chev) path').setAttribute('d', CHIP_ICON[known && !found ? 'saved' : 'pin']);
+  $('areaChip').querySelector('svg:not(.chev)').replaceWith(lineIcon(CHIP_ICON[known && !found ? 'saved' : 'pin']));
   $('areaChip').dataset.kind = known ? (found ? 'found' : 'saved') : 'none';
   $('areaChip').title = saved(name);
   $('areaChipS').textContent = nearName ? P().near.home.yourArea : h.chipSub;
@@ -1675,15 +1672,8 @@ $('addForm').addEventListener('submit', (e) => {
 });
 
 /* ---------- home extras ---------- */
-const ICONS = {
-  phone: 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
-  map: 'M15 4 9 2 3 4v18l6-2 6 2 6-2V2l-6 2Zm-1 15.3-4-1.3V4.7l4 1.3v13.3Z',
-  pin: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
-  check: 'M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L21 7.5l-1.4-1.4z',
-  open: 'M14 3h7v7h-2V6.4l-9.3 9.3-1.4-1.4L17.6 5H14V3ZM5 5h6v2H5v12h12v-6h2v8H3V5h2Z',
-};
-const svg = (d) => { const n = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); n.setAttribute('viewBox', '0 0 24 24'); n.setAttribute('aria-hidden', 'true');
-  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('fill', 'currentColor'); p.setAttribute('d', d); n.append(p); return n; };
+const ICONS = { phone: 'phone', map: 'map', pin: 'pin', check: 'check', open: 'ext' };   // names in js/core/icons.js (DS-3)
+const svg = (name) => lineIcon(name);
 function renderStats() {
   const docs = Object.values(data.docs);
   const numbers = docs.reduce((n, d) => n + d.records.filter(withPhone).length, 0) + data.national.length;
@@ -1744,10 +1734,7 @@ const SITE = {
   repo: 'https://github.com/Jerin101/safe-connect',
 };
 const P = () => LANG[lang].page;
-const MORE_ICONS = {
-  signal: 'M2 9.5a15 15 0 0 1 20 0l-1.4 1.4a13 13 0 0 0-17.2 0L2 9.5Zm3.5 3.5a10 10 0 0 1 13 0l-1.4 1.4a8 8 0 0 0-10.2 0L5.5 13Zm3.5 3.5a5 5 0 0 1 6 0L12 19.5l-3-3Z',
-  lock: 'M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3Z',
-};
+const MORE_ICONS = { signal: 'signal', lock: 'lock' };
 // The area search page; focusInput = true when the person tapped a search box or "change area".
 function findArea(district = '', focusInput = true) {
   go('area', { after: () => { setDistrict(district); if (focusInput) $('areaInput').focus({ preventScroll: true }); } });
@@ -1847,22 +1834,7 @@ function renderFooter() {
   const theme = el('button', 'btn foot-theme', P().head.themeLabel); theme.type = 'button'; theme.addEventListener('click', toggleTheme);
   $('footBottom').replaceChildren(el('span', null, f.copy), nav, theme, el('p', 'credit', f.credit));
 }
-const GP_ICONS = {
-  phone: 'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
-  fire: 'M13.5 2s1 3.5-1.5 6.5c-1.6 1.9-4 3.4-4 6.6A6 6 0 0 0 20 15c0-3-1.4-4.6-2.6-6-.4 1.6-1.3 2.6-2.4 3 .9-3.6-.2-7.4-1.5-10Z',
-  health: 'M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z',
-  woman: 'M12 2a4 4 0 1 1 0 8 4 4 0 0 1 0-8Zm-1 10h2a5 5 0 0 1 5 5v1h-3v4h-6v-4H6v-1a5 5 0 0 1 5-5Z',
-  child: 'M12 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Zm-4 8h8l-1 6h-2v4h-2v-4H9l-1-6Z',
-  bag: 'M9 3h6a1 1 0 0 1 1 1v2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3V4a1 1 0 0 1 1-1Zm1 3h4V5h-4v1Z',
-  info: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 8v7h2v-7h-2Zm0-4v2h2V6h-2Z',
-  send: 'M2.5 11.2 20.6 3.4c.8-.34 1.6.46 1.26 1.26L14.1 22.8c-.37.86-1.62.78-1.87-.12l-1.9-6.98-6.98-1.9c-.9-.25-.98-1.5-.12-1.87Zm8.7 3.2 1.3 4.8 5.5-12.8-6.8 8Zm-1.2-1.2 8-6.8-12.8 5.5 4.8 1.3Z',
-  pin: 'M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z',
-  flag: 'M5 3h2v18H5V3Zm3 1h11l-2.5 4L19 12H8V4Z',
-  question: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20Zm-1 14v2h2v-2h-2Zm1-10a4 4 0 0 0-4 4h2a2 2 0 1 1 3 1.7c-1.2.7-2 1.6-2 3.3h2c0-1 .4-1.4 1.2-1.9A4 4 0 0 0 12 6Z',
-  db: 'M12 2c4.4 0 8 1.3 8 3v14c0 1.7-3.6 3-8 3s-8-1.3-8-3V5c0-1.7 3.6-3 8-3Zm6 6.2C16.5 9 14.4 9.5 12 9.5S7.5 9 6 8.2V11c0 .6 2.4 1.6 6 1.6s6-1 6-1.6V8.2Zm0 6c-1.5.8-3.6 1.3-6 1.3s-4.5-.5-6-1.3V17c0 .6 2.4 1.6 6 1.6s6-1 6-1.6v-2.8Z',
-  lock: 'M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5Zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3Z',
-  arrow: 'M13.2 5.3 20 12l-6.8 6.7-1.4-1.4 4.3-4.3H4v-2h12.1l-4.3-4.3z',
-};
+const GP_ICONS = { phone: 'phone', fire: 'fire', health: 'health', woman: 'person', child: 'baby', bag: 'bag', info: 'info', send: 'send', pin: 'pin', flag: 'flag', question: 'help', db: 'db', lock: 'lock', arrow: 'arrow' };
 // Quiet single-colour tiles; only 999's tile is soft red (DESIGN.md §3).
 const ICON_ROW = [['national-emergency-999', 'phone', 'soft-red'], ['fire-service-102', 'fire', ''], ['health-call-centre-16263', 'health', ''],
   ['women-children-violence-109', 'woman', ''], ['child-helpline-1098', 'child', ''], ['tourist-police-helpline', 'bag', ''], ['info-service-333', 'info', '']];
