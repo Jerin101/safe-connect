@@ -36,7 +36,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, devi
 
 let failed = 0;
 const check = (name, ok, info = '') => { if (!ok) failed += 1; console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${info ? `  (${info})` : ''}`); };
-const state = () => ev(`({ hash: location.hash, page: document.getElementById('main').dataset.page, tab: document.querySelector('#dock [aria-current="page"]')?.dataset.key || null,
+const state = () => ev(`({ hash: location.hash, page: document.getElementById('main').dataset.page, tab: document.querySelector('#dock .dock-btn[aria-current="page"]')?.dataset.key || null,
   focus: document.activeElement?.id || '' })`);
 async function open(hash) {
   await send('Page.navigate', { url: BASE + hash });
