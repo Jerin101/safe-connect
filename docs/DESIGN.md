@@ -50,17 +50,29 @@ Build each part from its own issue in milestone v1.0.
 - Every rule in §5 "Must always be true" still applies to every v3 part.
 
 ## 4. Look (classy, calm, ours: `docs/SYSTEM_DESIGN.md` §7)
-- **Background:** warm off-white by day (`--bg` #F4F5F2), near-black by night (#0A0E0D). Thin 1 px borders; soft shadows only on parts that float (cards over the banner, menus).
-- **One accent colour: teal** (`--accent` #0B4A4E by day, #6FC7C3 by night; A1 of `docs/plans/DEMO_TO_REAL_PLAN.md`, Jerin's
-  decision of 18 Nov 2026; it replaced violet), for main buttons, links, focus rings and small accent eyebrows ("● জরুরি সাহায্য").
-  The old variable names stay (`--violet-1/2` is now the teal button gradient) until A8 removes the old screens.
-  - **Red only for 999 and danger.**
-  - **Amber only for warnings** (e.g. "পুরোনো তথ্য হতে পারে", the offline notice).
-  - **Green only for "done"** (e.g. a tick, "ঠিক করা হয়েছে").
-  - No other colours for decoration.
+- **Background:** off-white by day (`--bg`), deep navy-black by night. Thin 1 px borders; soft shadows only on parts that float (cards over the banner, menus). The page background is flat, with no gradient.
+- **Three colours, three jobs** (issue #411, decided Dec 2026; it replaced the teal accent):
+  - **Navy = the brand.** `--brand` (day #14305C, night #2F5FA8) is the fill for main buttons and tiles, always with white text (`--brand-ink`). `--accent` (day #14305C, night #8FB0EC) is the colour for text, icons and focus rings on a surface. `--link` is for inline links.
+  - **Teal = safe or done only.** `--ok` for text and icons (a tick, "ঠিক করা হয়েছে", "you are safe"); `--ok-fill` for filled "safe" buttons, with white text.
+  - **Red = emergency only.** `--danger` (alias `--emergency`, hover `--emergency-hover`) and `--danger-soft` are for 999, SOS and real danger. Nothing else is red.
+- **Status colours keep their meaning:**
+  - **Amber** (`--warn`, `--warn-bg`) is only for warnings ("পুরোনো তথ্য হতে পারে", the offline notice).
+  - **Error** (`--error`, `--error-fill`, `--error-soft`) is for failures and invalid fields. It is not the emergency red.
+  - **Info** (`--info`, `--info-soft`) is for neutral notes.
+- **No rainbow, no decoration:** no multi-colour icon or category tiles, no decorative gradients. Category icons use `--brand-soft` with `--accent`. The only exception is the About-page sky scene.
+- **Focus:** the focus ring is `--accent` (3 px). Easy mode uses `--focus-strong` (4 px; navy by day, yellow by night).
+- **Shared helper tokens:** `--on-color` and `--on-color-soft` (text and overlays on coloured fills), `--shade-xs/m/l` (shadows), `--tint` and `--tint-2` (panels). The old names `--violet-1/2`, `--grad-1/2` and `--title-2/3` stay as aliases of the navy brand until the old screens are removed.
 - **Icons:** single-colour line icons in quiet tiles. No rainbow icon circles. The set is `src/js/core/icons.js` (the same icons as
   `/demo/`): `icon('phone')` returns an `<svg class="sc-ic">` built with DOM calls (never `innerHTML`); sizes `--ic`, `--ic-sm`, `--ic-lg`.
-- **Every colour is a CSS variable** in `:root`, with night values in both dark-mode blocks. No colour written directly in a component.
+- **Every colour is a CSS variable** in `:root`, with night values in the dark block. No colour is written directly in a component. Known exceptions, to be moved to tokens later: map colours in JS (Leaflet) and the About-page sky scene.
+- **Shared components** live in `src/css/components.css` (issue #413), and `docs/design/components.html` is the reference page. Use them before writing new styles:
+  - **Buttons:** `.btn` is secondary; add `.primary`, `.emergency` or `.safe`.
+  - **Badges:** `.tag` or `.sc-badge` plus `.ok`, `.warn`, `.error`, `.info`, `.emergency` or `.brand`; `.sc-status` for a dot with a label.
+  - **Cards:** `.sc-card` plus `.panel`, `.emergency` or `.interactive`.
+  - **Forms:** `.field` with `aria-invalid="true"`, `.hint` and `.field-error`.
+  - **Dialogs and toasts:** `.sc-dialog` (the old `.confirm` still works); `.toast` plus `.warn`, `.error` or `.info`.
+  - **Notes:** `.sc-note`.
+  - **Loading, empty and failed states:** `.skeleton`, `.sc-empty`, `.sc-error`.
 - **Fonts:** Manrope (English) + Noto Sans Bengali (Bangla), self-hosted (#50). No letter-spacing on Bangla text.
   Headlines can be two-tone: a bright first line and a softer second line ("বিপদে আছেন? / সরকারি নম্বর, এক জায়গায়।").
 - **Sizes:** body 16–17 px, buttons at least 44 px tall, phone numbers large and in Bangla digits on screen (`tel:` links keep 0–9).
@@ -80,10 +92,12 @@ Build each part from its own issue in milestone v1.0.
 - Every number shows its official source link and check date.
 - Location is read only after the person taps, or while "Update my area automatically" is on (off by default; turning it on explains first, then the browser asks). Only the area name is saved, never the position; the area changes with a small note and never moves the person away from the page they are on. Family numbers stay on the phone.
 - Works at 360 px width, in night and day, in Bangla and English, with keyboard and screen reader.
+- Text is at least 4.5:1 and icons and the focus ring at least 3:1, in day and night (tested by `tests/design/contrast-test.mjs`).
 
 ## 6. Check before every PR that changes the page
 - [ ] Read every new sentence aloud: is it short, calm, true?
 - [ ] bangla-reviewer agent checked the Bangla
 - [ ] 360 px phone, night and day, Bangla and English
-- [ ] `node --test tests/design/contrast-test.mjs` passes (text at least 4.5:1 in day and night)
+- [ ] `node --test tests/design/contrast-test.mjs` passes (text at least 4.5:1, icons and focus ring at least 3:1, day and night)
+- [ ] New parts use the shared components and tokens, with no colour written in the component
 - [ ] `tests/search-test.html` says 0 failed
