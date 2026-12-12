@@ -5,7 +5,7 @@
 🌐 **Live site:** https://jerin101.github.io/safe-connect/ (everything below is on the live site)
 
 > B1 Capstone Project · Team: Israt Jerin (lead: planning, data and backend) and Tasmin Toshi (frontend and testing)  
-> Documents: [SRS Specification (PDF)](docs/srs/SafeConnect_SRS.pdf) ([SRS Markdown](docs/srs/SafeConnect_SRS.md) · [Screenshots](docs/srs/screenshots/README.md)) · [Development Journal](journal/) · [Project Brief](docs/PROJECT_BRIEF.md) · [From Demo to the Real Site: The Plan](docs/plans/DEMO_TO_REAL_PLAN.md) · [Notion Workspace](https://app.notion.com/p/421039f69acf80cd9fc5c42e309e6fdf?v=93206128c6504033a32d3dfc1d983eab&source=copy_link)
+> Documents: [SRS Specification (PDF)](docs/srs/SafeConnect_SRS.pdf) ([SRS Markdown](docs/srs/SafeConnect_SRS.md) · [Screenshots](docs/srs/screenshots/README.md)) · [Development Journal](journal/) · [Project Brief](docs/PROJECT_BRIEF.md) · [From Demo to the Real Site: The Plan](docs/plans/DEMO_TO_REAL_PLAN.md) · [Notion Workspace](https://app.notion.com/p/42f039f69acf81968cf7eb4567889e5a)
 
 ---
 
@@ -162,7 +162,7 @@ project_management/  journal and Git contribution tracker
 | Tasmin Toshi | [@tasmintoshi](https://github.com/tasmintoshi) | Frontend, testing, UI/UX | Reviewed and merged #166, #187, #240 and #250; frontend pull requests of the real site: home and tabs, categories, ডাকুন, সেবা দিন, জরুরি সাহায্য (#269–#296); SRS pull requests PR-1 to PR-8 (#287–#296); testing reports; SRS diagrams and user manual |
 
 - **Day-by-day work log:** [`journal/`](journal/)
-- **Shared Workspace:** [Notion Workspace](https://app.notion.com/p/421039f69acf80cd9fc5c42e309e6fdf?v=93206128c6504033a32d3dfc1d983eab&source=copy_link)
+- **Shared Workspace:** [Notion Workspace](https://app.notion.com/p/42f039f69acf81968cf7eb4567889e5a)
 
 ### Tools and AI Use
 Code was written with the help of AI coding assistants (Claude Code, Claude). Every change went through a pull request with automated tests (security rules, data, contrast, width checks) and review (AI reviewer agents for testing, Bangla text, and security, alongside team member review), and was merged by a team member. The SRS document was written by the team without AI.

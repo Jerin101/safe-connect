@@ -1,6 +1,6 @@
 # SafeConnect Capstone - Combined Team Development Journal
 
-*Auto-compiled from individual member logs. Total Logged Entries: 29*
+*Auto-compiled from individual member logs. Total Logged Entries: 45*
 
 ---
 
@@ -1533,6 +1533,170 @@
 
 ---
 
+## 2026-11-27 - Israt Jerin Nafisa `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #338 from Jerin101/docs/340-clean-repository
+- **Completed Tasks:**
+  - Merge pull request #338 from Jerin101/docs/340-clean-repository
+  - Merge pull request #341 from Jerin101/fix/344-night-switch-visible
+  - Bump service worker cache to v73
+  - Merge pull request #342 from Jerin101/chore/service-worker-v73
+  - Add approximate nationwide upazila centre lookup
+  - Show approximate nationwide location in SOS
+  - Add bn approximate location labels
+  - Add en approximate location labels
+  - Show approximate place on family live map
+  - Cover approximate nationwide upazila lookup
+  - Bump cache to v74 for nationwide location labels
+  - Validate approximate location translations
+  - Validate approximate location translations
+  - Run nationwide location estimate in CI
+  - Merge pull request #343 from Jerin101/feat/m1-nationwide-location-labels
+  - Add internal map to family SOS page
+  - Render SOS location on SafeConnect map
+  - Size the in-page SOS location map
+  - I18n: label SafeConnect SOS map in English
+  - I18n: label SafeConnect SOS map in Bangla
+  - Refresh cached in-page SOS map assets
+  - Add exact-location map slots
+  - Preserve device location accuracy in SOS links
+  - Cover SOS GPS accuracy sharing
+  - Show GPS point inside SafeConnect with accuracy
+  - Size exact location map
+  - I18n: show shared location accuracy in English
+  - I18n: show shared location accuracy in Bangla
+  - Refresh cache for GPS accuracy map
+  - Reset both in-page location maps safely
+  - Prevent demo coordinates being shared as real SOS locations
+  - I18n: warn that preview locations are not real (en)
+  - I18n: warn that preview locations are not real (bn)
+  - Validate SOS location accuracy links in CI
+  - Preserve six-decimal SOS coordinates
+  - Show six-decimal SOS coordinates
+  - Assert six-decimal SOS coordinate precision
+  - Correct six-decimal SOS coordinate cases
+  - Preserve six-decimal family GPS coordinates
+  - I18n: distinguish GPS point from nearby upazila centre
+  - I18n: distinguish GPS point from nearby upazila centre
+  - Merge pull request #344 from Jerin101/fix/sos-map-inside-site
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Explain SOS shared-location limitations
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Require confirmation for coarse SOS location
+  - Refresh cache for SOS best-fix
+  - Run SOS best-fix acquisition tests in CI
+  - Fix SOS language test scope
+  - Tighten automatic SOS location accuracy target
+  - Copy: clarify device accuracy confidence
+  - Copy: clarify device accuracy confidence
+  - Merge pull request #345 from Jerin101/fix/sos-location-limitations
+  - Merge pull request #350 from Jerin101/fix/348-live-share-reliability
+  - Merge pull request #352 from Jerin101/docs/347-project-completion-plan
+  - Merge pull request #351 from Jerin101/fix/349-prev-tests
+  - Merge pull request #353 from Jerin101/chore/353-bump-version-v79
+  - Merge pull request #355 from Jerin101/fix/354-family-live-map
+  - Merge pull request #357 from Jerin101/chore/356-bump-version-v80
+  - Merge pull request #359 from Jerin101/fix/358-account-bound-local-data
+  - Merge pull request #361 from Jerin101/fix/359-family-map-nearby
+  - Merge pull request #364 from Jerin101/feature/363-m1-2-upazila-polygons-location-card
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `bff1600` — Merge pull request #338 from Jerin101/docs/340-clean-repository *(PR Merge)*
+  - `20d79a7` — Merge pull request #341 from Jerin101/fix/344-night-switch-visible *(PR Merge)*
+  - `40ed9cb` — chore: bump service worker cache to v73
+  - `e5e2c87` — Merge pull request #342 from Jerin101/chore/service-worker-v73 *(PR Merge)*
+  - `414f588` — feat: add approximate nationwide upazila centre lookup
+  - `80dcb62` — feat: show approximate nationwide location in SOS
+  - `91344bc` — feat: add bn approximate location labels
+  - `9f6e879` — feat: add en approximate location labels
+  - `3c1e85a` — feat: show approximate place on family live map
+  - `7b5cf84` — test: cover approximate nationwide upazila lookup
+  - `c571810` — chore: bump cache to v74 for nationwide location labels
+  - `945c64d` — fix: validate approximate location translations
+  - `5b72e64` — fix: validate approximate location translations
+  - `e3df004` — test: run nationwide location estimate in CI
+  - `686c192` — Merge pull request #343 from Jerin101/feat/m1-nationwide-location-labels *(PR Merge)*
+  - `79b8443` — feat: add internal map to family SOS page
+  - `f45dcfa` — feat: render SOS location on SafeConnect map
+  - `3df57cb` — style: size the in-page SOS location map
+  - `b280074` — i18n: label SafeConnect SOS map in English
+  - `8b6a8ed` — i18n: label SafeConnect SOS map in Bangla
+  - `4fdac90` — chore: refresh cached in-page SOS map assets
+  - `1040879` — feat: add exact-location map slots
+  - `476e2d2` — feat: preserve device location accuracy in SOS links
+  - `51a1db4` — test: cover SOS GPS accuracy sharing
+  - `86d830e` — fix: show GPS point inside SafeConnect with accuracy
+  - `0e04025` — style: size exact location map
+  - `9633ee0` — i18n: show shared location accuracy in English
+  - `ab3ac8a` — i18n: show shared location accuracy in Bangla
+  - `5024cc2` — chore: refresh cache for GPS accuracy map
+  - `ed553f6` — fix: reset both in-page location maps safely
+  - `c0a8c45` — fix: prevent demo coordinates being shared as real SOS locations
+  - `8e2851b` — i18n: warn that preview locations are not real (en)
+  - `7d8e8b9` — i18n: warn that preview locations are not real (bn)
+  - `b149c81` — test: validate SOS location accuracy links in CI
+  - `890938a` — fix: preserve six-decimal SOS coordinates
+  - `c1ca94d` — fix: show six-decimal SOS coordinates
+  - `3a4a971` — test: assert six-decimal SOS coordinate precision
+  - `8880d20` — test: correct six-decimal SOS coordinate cases
+  - `5887ffb` — fix: preserve six-decimal family GPS coordinates
+  - `2189256` — i18n: distinguish GPS point from nearby upazila centre
+  - `cb58d5d` — i18n: distinguish GPS point from nearby upazila centre
+  - `53e33e9` — Merge pull request #344 from Jerin101/fix/sos-map-inside-site *(PR Merge)*
+  - `c84debc` — fix: explain SOS shared-location limitations
+  - `d96c21c` — fix: explain SOS shared-location limitations
+  - `e774497` — fix: explain SOS shared-location limitations
+  - `89f9c33` — fix: explain SOS shared-location limitations
+  - `5b23b04` — fix: explain SOS shared-location limitations
+  - `bf6b5cc` — fix: explain SOS shared-location limitations
+  - `9d71139` — fix: explain SOS shared-location limitations
+  - `f1c3a69` — fix: require confirmation for coarse SOS location
+  - `750ddd5` — fix: require confirmation for coarse SOS location
+  - `e16711d` — fix: require confirmation for coarse SOS location
+  - `d5a41dc` — fix: require confirmation for coarse SOS location
+  - `a87e049` — fix: require confirmation for coarse SOS location
+  - `4eeaefd` — fix: require confirmation for coarse SOS location
+  - `f29c435` — fix: require confirmation for coarse SOS location
+  - `55d9a76` — fix: require confirmation for coarse SOS location
+  - `fce7dfd` — fix: require confirmation for coarse SOS location
+  - `d13b900` — chore: refresh cache for SOS best-fix
+  - `16f6c33` — test: run SOS best-fix acquisition tests in CI
+  - `9aabcf9` — test: fix SOS language test scope
+  - `3a914d2` — fix: tighten automatic SOS location accuracy target
+  - `8fc3b09` — copy: clarify device accuracy confidence
+  - `578af07` — copy: clarify device accuracy confidence
+  - `00337e8` — Merge pull request #345 from Jerin101/fix/sos-location-limitations *(PR Merge)*
+  - `32e5502` — Merge pull request #350 from Jerin101/fix/348-live-share-reliability *(PR Merge)*
+  - `673b0f9` — Merge pull request #352 from Jerin101/docs/347-project-completion-plan *(PR Merge)*
+  - `2f35c70` — Merge pull request #351 from Jerin101/fix/349-prev-tests *(PR Merge)*
+  - `5c2fac0` — Merge pull request #353 from Jerin101/chore/353-bump-version-v79 *(PR Merge)*
+  - `51a4e64` — Merge pull request #355 from Jerin101/fix/354-family-live-map *(PR Merge)*
+  - `b3ae096` — Merge pull request #357 from Jerin101/chore/356-bump-version-v80 *(PR Merge)*
+  - `b33ec02` — Merge pull request #359 from Jerin101/fix/358-account-bound-local-data *(PR Merge)*
+  - `885c045` — Merge pull request #361 from Jerin101/fix/359-family-map-nearby *(PR Merge)*
+  - `b9a0f83` — Merge pull request #364 from Jerin101/feature/363-m1-2-upazila-polygons-location-card *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
 ## 2026-11-27 - Tasmin Jahan Toshi
 - **Contributor:** Tasmin Jahan Toshi
 - **Today's Objective:** Clean the repository and the local folders so the project is readable before the presentation
@@ -1559,6 +1723,472 @@
 - **Next Day's Plan:**
   - Real-phone test on v72, then fix anything it finds on a small fix/ branch
   - Team lead deploys the Firestore rules and switches the Pages source to GitHub Actions
+
+---
+
+## 2026-11-28 - Israt Jerin Nafisa `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #367 from Jerin101/data/366-t2-gaps-locate
+- **Completed Tasks:**
+  - Merge pull request #367 from Jerin101/data/366-t2-gaps-locate
+  - Merge pull request #368 from Jerin101/feature/365-driver-alert-nid
+  - Merge pull request #370 from Jerin101/feature/369-driver-alert-everywhere
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `3dbae2e` — Merge pull request #367 from Jerin101/data/366-t2-gaps-locate *(PR Merge)*
+  - `45f5815` — Merge pull request #368 from Jerin101/feature/365-driver-alert-nid *(PR Merge)*
+  - `2618f21` — Merge pull request #370 from Jerin101/feature/369-driver-alert-everywhere *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-11-28 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Preserve shared polygon borders and add location classifier (#366)
+- **Completed Tasks:**
+  - Preserve shared polygon borders and add location classifier (#366)
+  - Add driver alerts and private NID verification (#365)
+  - Driver alert on every page, keep online after reload, fix consent checkbox (#369)
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `2f3df1d` — fix: preserve shared polygon borders and add location classifier (#366)
+  - `3ea90f0` — feat: add driver alerts and private NID verification (#365)
+  - `16a8a41` — fix: driver alert on every page, keep online after reload, fix consent checkbox (#369)
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-11-30 - Israt Jerin Nafisa `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #372 from Jerin101/fix/stop-retry-live-share
+- **Completed Tasks:**
+  - Merge pull request #372 from Jerin101/fix/stop-retry-live-share
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `a8aa48c` — Merge pull request #372 from Jerin101/fix/stop-retry-live-share *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-11-30 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Start live location sharing from the SOS page, add the live link to the SOS message
+- **Completed Tasks:**
+  - Start live location sharing from the SOS page, add the live link to the SOS message
+  - Merge pull request #371 from Jerin101/feature/phase-1-emergency-integration
+  - Keep a failed live-share stop and retry it (F1, F2)
+  - Shorter Emergency Help page, one 999 action
+  - Merge origin/main into feature/sos-page-reorganize; SOS page final fixes
+  - Merge pull request #373 from Jerin101/feature/sos-page-reorganize
+  - Emergency Help shows six kinds of help; choosing one shows only that help (P0)
+  - Merge pull request #374 from Jerin101/feature/p0-emergency-categories
+  - Wait for the numbers to load before checking them (P0 browser test)
+  - Merge pull request #375 from Jerin101/fix/p0-test-wait-for-data
+  - P1 browser regression tests (GPS, SMS, Silent SOS, sign-in, PWA) and real-device checklist
+  - Merge pull request #376 from Jerin101/feature/p1-regression-tests
+  - Family can confirm an SOS (acknowledgement), honest status for the owner (P2)
+  - Merge pull request #378 from Jerin101/feature/p2-family-ack
+  - Offline queue for the SOS confirm request, honest states, safe retry (P4)
+  - Merge pull request #379 from Jerin101/feature/p4-offline-sos-queue
+  - Honest place verification states, report wrong location/closed, place coverage report (P3)
+  - Merge pull request #380 from Jerin101/feature/p3-service-verification
+  - Test+fix: signed-in browser tests on the Firebase emulators; time limit on Live Share deletes and the SOS queue; layout/routes tests updated; shelter data research
+  - Service worker v92 (live.js, sosack.js and language files changed)
+  - Merge pull request #381 from Jerin101/test/phase2-verification
+  - Add system audit and role permission matrix
+  - Add My activity list to the user dashboard (#372)
+  - Provider job history, admin counts and service-requests list, audit paging (#373, #374)
+  - System audit, role matrix, security review, architecture, SRS update, status and test reports
+  - Plainer Bangla wording after review of the new texts (#372-#374)
+  - SOS acknowledgement by link, "someone with the link confirmed" (#375)
+  - Volunteer application form and admin review, application only (#376)
+  - Update status, SRS, test and security reports for #375 and #376
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `4152d78` — feat: start live location sharing from the SOS page, add the live link to the SOS message
+  - `da06d34` — Merge pull request #371 from Jerin101/feature/phase-1-emergency-integration *(PR Merge)*
+  - `0e4f7a4` — fix: keep a failed live-share stop and retry it (F1, F2)
+  - `1d91176` — feat: shorter Emergency Help page, one 999 action
+  - `7d69613` — Merge origin/main into feature/sos-page-reorganize; SOS page final fixes *(PR Merge)*
+  - `6d7fab5` — Merge pull request #373 from Jerin101/feature/sos-page-reorganize *(PR Merge)*
+  - `dd7f5ea` — feat: Emergency Help shows six kinds of help; choosing one shows only that help (P0)
+  - `0057f70` — Merge pull request #374 from Jerin101/feature/p0-emergency-categories *(PR Merge)*
+  - `78092d9` — test: wait for the numbers to load before checking them (P0 browser test)
+  - `e0d5df4` — Merge pull request #375 from Jerin101/fix/p0-test-wait-for-data *(PR Merge)*
+  - `ef6bb9e` — test: P1 browser regression tests (GPS, SMS, Silent SOS, sign-in, PWA) and real-device checklist
+  - `f3ef9d9` — Merge pull request #376 from Jerin101/feature/p1-regression-tests *(PR Merge)*
+  - `38baecd` — feat: family can confirm an SOS (acknowledgement), honest status for the owner (P2)
+  - `f27cbec` — Merge pull request #378 from Jerin101/feature/p2-family-ack *(PR Merge)*
+  - `fab854d` — feat: offline queue for the SOS confirm request, honest states, safe retry (P4)
+  - `4beb3fb` — Merge pull request #379 from Jerin101/feature/p4-offline-sos-queue *(PR Merge)*
+  - `0a84bca` — feat: honest place verification states, report wrong location/closed, place coverage report (P3)
+  - `70662ad` — Merge pull request #380 from Jerin101/feature/p3-service-verification *(PR Merge)*
+  - `4e963d0` — test+fix: signed-in browser tests on the Firebase emulators; time limit on Live Share deletes and the SOS queue; layout/routes tests updated; shelter data research
+  - `ef4587b` — chore: service worker v92 (live.js, sosack.js and language files changed)
+  - `6f933ed` — Merge pull request #381 from Jerin101/test/phase2-verification *(PR Merge)*
+  - `66356fd` — docs: add system audit and role permission matrix
+  - `629fb68` — feat: add My activity list to the user dashboard (#372)
+  - `5522b97` — feat: provider job history, admin counts and service-requests list, audit paging (#373, #374)
+  - `61ca402` — docs: system audit, role matrix, security review, architecture, SRS update, status and test reports
+  - `b48109c` — fix: plainer Bangla wording after review of the new texts (#372-#374)
+  - `c1ddd6d` — feat: SOS acknowledgement by link, "someone with the link confirmed" (#375)
+  - `167496d` — feat: volunteer application form and admin review, application only (#376)
+  - `0a46d92` — docs: update status, SRS, test and security reports for #375 and #376
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-01 - Israt Jerin Nafisa `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #382 from Jerin101/feature/372-integration-on-main
+- **Completed Tasks:**
+  - Merge pull request #382 from Jerin101/feature/372-integration-on-main
+  - Merge pull request #383 from Jerin101/docs/382-deployment-verification-results
+  - Merge pull request #384 from Jerin101/docs/382-deployment-verification-results
+  - Merge pull request #386 from Jerin101/fix/385-header-layout
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `a88385e` — Merge pull request #382 from Jerin101/feature/372-integration-on-main *(PR Merge)*
+  - `cd6b2a3` — Merge pull request #383 from Jerin101/docs/382-deployment-verification-results *(PR Merge)*
+  - `8462b87` — Merge pull request #384 from Jerin101/docs/382-deployment-verification-results *(PR Merge)*
+  - `47bd6f4` — Merge pull request #386 from Jerin101/fix/385-header-layout *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-01 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Service worker v93 (volunteer.js, activity, admin centre and language files changed)
+- **Completed Tasks:**
+  - Service worker v93 (volunteer.js, activity, admin centre and language files changed)
+  - Docs+test: deployment record (indexes and rules deployed), phone-number tests for the volunteer note
+  - Record browser test results for the integrated branch
+  - Record browser test results for the integrated branch
+  - Deployment doc now says PR #382 is merged and the site is deployed (v93)
+  - Browser tests for the dashboards (activity, My jobs, admin centre, volunteers) on the emulators; record results
+  - Record manual Firebase Console check, both rides indexes Enabled; test counts stated exactly
+  - Header no longer overlaps or cuts the area name on phones (#385)
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `cadcb94` — chore: service worker v93 (volunteer.js, activity, admin centre and language files changed)
+  - `92328f4` — docs+test: deployment record (indexes and rules deployed), phone-number tests for the volunteer note
+  - `b003640` — docs: record browser test results for the integrated branch
+  - `8cd8e37` — docs: record browser test results for the integrated branch
+  - `be24392` — docs: deployment doc now says PR #382 is merged and the site is deployed (v93)
+  - `50d7b72` — test: browser tests for the dashboards (activity, My jobs, admin centre, volunteers) on the emulators; record results
+  - `0736af4` — docs: record manual Firebase Console check, both rides indexes Enabled; test counts stated exactly
+  - `28f1436` — fix: header no longer overlaps or cuts the area name on phones (#385)
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-02 - Israt Jerin Nafisa `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #387 from Jerin101/feature/cleanup-folder-structure
+- **Completed Tasks:**
+  - Merge pull request #387 from Jerin101/feature/cleanup-folder-structure
+  - Merge pull request #388 from Jerin101/docs/code-map-by-feature
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `eca4dee` — Merge pull request #387 from Jerin101/feature/cleanup-folder-structure *(PR Merge)*
+  - `50eed2c` — Merge pull request #388 from Jerin101/docs/code-map-by-feature *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-02 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Add UML class diagram (conceptual domain classes) with validation report
+- **Completed Tasks:**
+  - Add UML class diagram (conceptual domain classes) with validation report
+  - Group src/js by feature, rename 4 modules, remove root redirect stubs
+  - Record emulator test results (rules 206/206, dashboards 17/17, signed-in 10/10) in the cleanup report
+  - Group src/js by feature, rename 4 modules, remove root redirect stubs
+  - Record emulator test results (rules 206/206, dashboards 17/17, signed-in 10/10) in the cleanup report
+  - Cleanup report names the new cache version v95
+  - Add CODE_MAP.md, feature to file to function map
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `1100e26` — docs: add UML class diagram (conceptual domain classes) with validation report
+  - `8b0596b` — refactor: group src/js by feature, rename 4 modules, remove root redirect stubs
+  - `d5a336b` — docs: record emulator test results (rules 206/206, dashboards 17/17, signed-in 10/10) in the cleanup report
+  - `da5a603` — refactor: group src/js by feature, rename 4 modules, remove root redirect stubs
+  - `337d4b4` — docs: record emulator test results (rules 206/206, dashboards 17/17, signed-in 10/10) in the cleanup report
+  - `407ad19` — docs: cleanup report names the new cache version v95
+  - `dfa96fd` — docs: add CODE_MAP.md, feature to file to function map
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-03 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-04]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Less text, tidy menu, remove big 999 buttons and empty details box
+- **Completed Tasks:**
+  - Less text, tidy menu, remove big 999 buttons and empty details box
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `8e7bd9d` — fix: less text, tidy menu, remove big 999 buttons and empty details box
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-04 - Israt Jerin Nafisa
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #390 from Jerin101/fix/less-text-cleaner-ui-v2
+- **Completed Tasks:**
+  - Merge pull request #390 from Jerin101/fix/less-text-cleaner-ui-v2
+  - Merge pull request #391 from Jerin101/fix/less-text-cleaner-ui-v2
+  - Merge pull request #392 from Jerin101/fix/less-text-cleaner-ui-v2
+  - Merge pull request #393 from Jerin101/fix/less-text-cleaner-ui-v2
+  - Merge pull request #394 from Jerin101/fix/less-text-cleaner-ui-v2
+  - Merge pull request #400 from Jerin101/feature/399-disaster-guidance
+  - Merge pull request #402 from Jerin101/feature/401-volunteer-tasks
+  - Merge pull request #404 from Jerin101/feature/403-emergency-sos-ui
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `5febbb9` — Merge pull request #390 from Jerin101/fix/less-text-cleaner-ui-v2 *(PR Merge)*
+  - `512ceae` — Merge pull request #391 from Jerin101/fix/less-text-cleaner-ui-v2 *(PR Merge)*
+  - `59ce0ef` — Merge pull request #392 from Jerin101/fix/less-text-cleaner-ui-v2 *(PR Merge)*
+  - `5dc7c7f` — Merge pull request #393 from Jerin101/fix/less-text-cleaner-ui-v2 *(PR Merge)*
+  - `754a225` — Merge pull request #394 from Jerin101/fix/less-text-cleaner-ui-v2 *(PR Merge)*
+  - `f6685dd` — Merge pull request #400 from Jerin101/feature/399-disaster-guidance *(PR Merge)*
+  - `075fb21` — Merge pull request #402 from Jerin101/feature/401-volunteer-tasks *(PR Merge)*
+  - `f28e546` — Merge pull request #404 from Jerin101/feature/403-emergency-sos-ui *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-04 - Tasmin Jahan Toshi
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Tell Vercel to serve the src/ folder (no build step)
+- **Completed Tasks:**
+  - Tell Vercel to serve the src/ folder (no build step)
+  - Wider full-height side menu, labels no longer cut, account at the bottom
+  - Sign-in dialog without the 999 button and with less text
+  - Sign-in keeps the real role (admin, driver) instead of always opening the user view
+  - Sign-in only works for the account's real role, otherwise an error and sign out
+  - Sign-in only works for the account's real role, otherwise an error and sign out
+  - Role error names the real role and the tried role
+  - Merge pull request #395 from Jerin101/fix/role-must-match
+  - Fix flaky sos-layout check, add npm test / test:browser / test:all, update routes-test to the new design
+  - Merge pull request #396 from Jerin101/fix/flaky-sos-layout-test
+  - Ci: run the browser tests on every pull request
+  - Merge pull request #397 from Jerin101/feature/ci-browser-tests
+  - Cleaner Emergency page, sign-in role test (role rule in its own module), cache version bump
+  - Merge pull request #398 from Jerin101/feature/sos-page-ux-and-role-test
+  - Official cyclone advice on the Disaster page, Stop sharing button (#399)
+  - Test runner finds Python on Windows and shows start errors (#401)
+  - Clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - Untracked files on fix/402-disaster-page-ux-tap-targets: 82b5513 fix: clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - Index on fix/402-disaster-page-ux-tap-targets: 82b5513 fix: clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - On fix/402-disaster-page-ux-tap-targets: backup all work before issue 401 volunteer tasks
+  - Add volunteer task management (#401)
+  - Ui: improve emergency SOS action card (#403)
+  - Ui: improve emergency SOS action card (#403)
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `f417934` — fix: tell Vercel to serve the src/ folder (no build step)
+  - `18c70fb` — fix: wider full-height side menu, labels no longer cut, account at the bottom
+  - `3053b0c` — fix: sign-in dialog without the 999 button and with less text
+  - `2cabc78` — fix: sign-in keeps the real role (admin, driver) instead of always opening the user view
+  - `8d3eca7` — fix: sign-in only works for the account's real role, otherwise an error and sign out
+  - `546da0a` — fix: sign-in only works for the account's real role, otherwise an error and sign out
+  - `59802ea` — fix: role error names the real role and the tried role
+  - `2065b9c` — Merge pull request #395 from Jerin101/fix/role-must-match *(PR Merge)*
+  - `d940d5e` — test: fix flaky sos-layout check, add npm test / test:browser / test:all, update routes-test to the new design
+  - `08e7f88` — Merge pull request #396 from Jerin101/fix/flaky-sos-layout-test *(PR Merge)*
+  - `b7f56e0` — ci: run the browser tests on every pull request
+  - `f197d71` — Merge pull request #397 from Jerin101/feature/ci-browser-tests *(PR Merge)*
+  - `1b793ff` — feat: cleaner Emergency page, sign-in role test (role rule in its own module), cache version bump
+  - `87c54a8` — Merge pull request #398 from Jerin101/feature/sos-page-ux-and-role-test *(PR Merge)*
+  - `48df0bd` — feat: official cyclone advice on the Disaster page, Stop sharing button (#399)
+  - `cfefb0b` — fix: test runner finds Python on Windows and shows start errors (#401)
+  - `82b5513` — fix: clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - `c17cd2d` — untracked files on fix/402-disaster-page-ux-tap-targets: 82b5513 fix: clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - `9d1cf51` — index on fix/402-disaster-page-ux-tap-targets: 82b5513 fix: clearer Disaster page, purpose lines under hotlines, 44 px tap targets (#402)
+  - `9c10bfe` — On fix/402-disaster-page-ux-tap-targets: backup all work before issue 401 volunteer tasks *(PR Merge)*
+  - `f89c24f` — feat: add volunteer task management (#401)
+  - `25c000f` — ui: improve emergency SOS action card (#403)
+  - `afc3f01` — ui: improve emergency SOS action card (#403)
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-10 - Tasmin Jahan Toshi `[RETROSPECTIVE ENTRY - Logged on 2026-12-11]`
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Show 999 on every screen and separate call from SOS message (#407)
+- **Completed Tasks:**
+  - Show 999 on every screen and separate call from SOS message (#407)
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `d7fc308` — fix: show 999 on every screen and separate call from SOS message (#407)
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-11 - Israt Jerin Nafisa
+- **Contributor:** Israt Jerin Nafisa
+- **Today's Objective:** Merge pull request #414 from Jerin101/feature/413-shared-components
+- **Completed Tasks:**
+  - Merge pull request #414 from Jerin101/feature/413-shared-components
+  - Merge pull request #416 from Jerin101/docs/415-design-md-colours
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `beb9e66` — Merge pull request #414 from Jerin101/feature/413-shared-components *(PR Merge)*
+  - `988f887` — Merge pull request #416 from Jerin101/docs/415-design-md-colours *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-11 - Tasmin Jahan Toshi
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Make About, Guide and FAQ reachable and fix the display-menu tick (#408)
+- **Completed Tasks:**
+  - Make About, Guide and FAQ reachable and fix the display-menu tick (#408)
+  - Merge pull request #409 from Jerin101/fix/407-restore-999
+  - Merge pull request #410 from Jerin101/fix/408-reach-about-guide-faq
+  - Navy brand palette and semantic colour tokens (#411)
+  - Merge pull request #412 from Jerin101/fix/411-design-tokens
+  - Shared component styles in components.css (#413)
+  - Update DESIGN.md for navy brand, teal safe, red emergency and shared components (#415)
+  - One icon system with Lucide line shapes (#417)
+  - Merge pull request #418 from Jerin101/feature/417-icon-system
+  - No default area on Home, and a "what you need" list on live location (#419)
+  - Merge pull request #420 from Jerin101/feature/419-home-live-notice
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `ed9cf7c` — fix: make About, Guide and FAQ reachable and fix the display-menu tick (#408)
+  - `34b3ea4` — Merge pull request #409 from Jerin101/fix/407-restore-999 *(PR Merge)*
+  - `0019ca8` — Merge pull request #410 from Jerin101/fix/408-reach-about-guide-faq *(PR Merge)*
+  - `68c86ee` — fix: navy brand palette and semantic colour tokens (#411)
+  - `301c0a2` — Merge pull request #412 from Jerin101/fix/411-design-tokens *(PR Merge)*
+  - `7483895` — feat: shared component styles in components.css (#413)
+  - `f5db105` — docs: update DESIGN.md for navy brand, teal safe, red emergency and shared components (#415)
+  - `e4e994f` — feat: one icon system with Lucide line shapes (#417)
+  - `ebc7bbf` — Merge pull request #418 from Jerin101/feature/417-icon-system *(PR Merge)*
+  - `c075735` — feat: no default area on Home, and a "what you need" list on live location (#419)
+  - `3ccba52` — Merge pull request #420 from Jerin101/feature/419-home-live-notice *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
+
+---
+
+## 2026-12-12 - Tasmin Jahan Toshi
+- **Contributor:** Tasmin Jahan Toshi
+- **Today's Objective:** Map, manifest, icon and About-sky colours follow the navy brand; remove unused rainbow tokens (#425)
+- **Completed Tasks:**
+  - Map, manifest, icon and About-sky colours follow the navy brand; remove unused rainbow tokens (#425)
+  - Merge pull request #426 from Jerin101/chore/425-colour-followups
+  - Volunteer wording says what really works (applications and tasks) and what is not built (teams, public list) (#427)
+  - Stray 'null' text on the signed-in live-location page (#429)
+  - The phone's address bar follows the night theme (#431)
+  - DESIGN.md matches the colour follow-ups (#433)
+  - Merge pull request #428 from Jerin101/fix/427-volunteer-wording
+  - Merge pull request #430 from Jerin101/fix/429-live-null
+  - Merge pull request #432 from Jerin101/fix/431-theme-color
+  - Merge pull request #434 from Jerin101/docs/433-design-md-followups
+- **Pending Tasks:**
+  - None
+- **Encountered Problems:**
+  - None
+- **Problem Resolutions:**
+  - N/A
+- **Linked Git Commits:**
+  - `7808198` — chore: map, manifest, icon and About-sky colours follow the navy brand; remove unused rainbow tokens (#425)
+  - `d27aa1f` — Merge pull request #426 from Jerin101/chore/425-colour-followups *(PR Merge)*
+  - `e679d32` — fix: volunteer wording says what really works (applications and tasks) and what is not built (teams, public list) (#427)
+  - `97eae1b` — fix: stray 'null' text on the signed-in live-location page (#429)
+  - `410cb52` — fix: the phone's address bar follows the night theme (#431)
+  - `9256c04` — docs: DESIGN.md matches the colour follow-ups (#433)
+  - `9a5279e` — Merge pull request #428 from Jerin101/fix/427-volunteer-wording *(PR Merge)*
+  - `a939474` — Merge pull request #430 from Jerin101/fix/429-live-null *(PR Merge)*
+  - `915c029` — Merge pull request #432 from Jerin101/fix/431-theme-color *(PR Merge)*
+  - `3cd88e1` — Merge pull request #434 from Jerin101/docs/433-design-md-followups *(PR Merge)*
+- **Next Day's Plan:**
+  - Continue next planned module and review progress
 
 ---
 
