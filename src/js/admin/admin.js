@@ -8,7 +8,7 @@ import { volunteerStat, loadVolunteerApps } from './volunteer.js';   // counts o
 
 // The only roles the site can set. New admins are added only in the Firebase console (admins/{uid}).
 export const SITE_ROLES = ['user', 'volunteer'];
-export const AUDIT_ACTIONS = ['ROLE_CHANGED', 'REPORT_STATUS_CHANGED', 'PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'VOLUNTEER_APPROVED', 'VOLUNTEER_REJECTED', 'RATES_CHANGED'];
+export const AUDIT_ACTIONS = ['ROLE_CHANGED', 'REPORT_STATUS_CHANGED', 'PROVIDER_APPROVED', 'PROVIDER_REJECTED', 'VOLUNTEER_APPROVED', 'VOLUNTEER_REJECTED', 'VOLUNTEER_LISTED', 'VOLUNTEER_RESUMED', 'VOLUNTEER_RENEWED', 'TASK_CREATED', 'TASK_CANCELLED', 'RATES_CHANGED'];
 const ID_OK = /^[A-Za-z0-9_-]{1,128}$/;   // the same check as firestore.rules
 
 // The audit entry written in the same batch as a role change (js/account/firebase.js adds "at").
@@ -145,21 +145,54 @@ function appsCard() {
 // Volunteers have no collection yet (P38): the cards say so instead of showing a made-up number.
 export function dashCards(reportIcon) {   // + server counts of accounts, providers and requests (#374)
   const w = W(), c = h.ctx, all = h.reports();
-  const grid = c.el('div', 'wstats');
   const open = all ? all.filter((r) => r.status === 'open').length : null;
   const review = all ? all.filter((r) => r.status === 'review').length : 0;
   const repSub = all ? c.fill(w.reviewSub, { n: c.digits(review) }) : online() ? A().wait : w.statNet;
   const last = checkSummary();
-  grid.append(
-    adminStat(w.openReports, reportIcon, open === null ? '—' : c.digits(open), repSub, 'check'),
-    appsCard(),
-    ...countStats(adminStat, ADMIN_ICON),
-    volunteerStat(adminStat, ADMIN_ICON.users),   // waiting volunteer applications (#376)
-    adminStat(w.recheck, ADMIN_ICON.check, recheck ? c.digits(recheck.due) : '—', recheck ? c.fill(w.recheckSub, { soon: c.digits(recheck.soon), fresh: c.digits(recheck.fresh) }) : recheck === null ? w.lastCheckNone : A().wait),
-    adminStat(w.coverage, ADMIN_ICON.check, recheck ? `${c.digits(Math.round(100 * recheck.sourced / (recheck.total || 1)))}%` : '—', recheck ? c.fill(w.coverageSub, { n: c.digits(recheck.sourced), t: c.digits(recheck.total) }) : A().wait),
-    adminStat(w.overduePct, ADMIN_ICON.check, recheck ? `${c.digits(Math.round(100 * recheck.due / (recheck.total || 1)))}%` : '—', w.impact),
-    adminStat(w.lastCheck, ADMIN_ICON.check, last.value, last.sub, null, 'date'));
-  return h.card(w.overview, [grid]);
+  const [users, providers, requests] = countStats(adminStat, ADMIN_ICON);
+  const reportsCard = adminStat(w.openReports, reportIcon, open === null ? '—' : c.digits(open), repSub, 'check');
+  const waitingApps = appsCard(), waitingVol = volunteerStat(adminStat, ADMIN_ICON.users);   // waiting volunteer applications (#376)
+  const overdue = recheck && recheck.total ? Math.round(100 * recheck.due / recheck.total) : null;
+  const overdueCard = adminStat(w.overduePct, ADMIN_ICON.check, overdue === null ? '—' : `${c.digits(overdue)}%`,
+    recheck ? c.fill(w.overdueSub, { n: c.digits(recheck.due), t: c.digits(recheck.total) }) : recheck === null ? w.lastCheckNone : A().wait);
+  // A warm edge marks a card that asks for a decision, only when its number is really above 0 (never for "—").
+  if (open > 0) reportsCard.classList.add('attn');
+  if (pendProv > 0) waitingApps.classList.add('attn');
+  if (overdue > 0) overdueCard.classList.add('attn');
+  const overview = h.card(w.overview, [
+    statGroup(w.grpAttention, [reportsCard, waitingApps, waitingVol, requests]),
+    statGroup(w.grpPlatform, [users, providers]),
+    statGroup(w.grpData, [
+      adminStat(w.recheck, ADMIN_ICON.check, recheck ? c.digits(recheck.due) : '—', recheck ? c.fill(w.recheckSub, { soon: c.digits(recheck.soon), fresh: c.digits(recheck.fresh) }) : recheck === null ? w.lastCheckNone : A().wait),
+      adminStat(w.coverage, ADMIN_ICON.check, recheck ? `${c.digits(Math.round(100 * recheck.sourced / (recheck.total || 1)))}%` : '—', recheck ? c.fill(w.coverageSub, { n: c.digits(recheck.sourced), t: c.digits(recheck.total) }) : A().wait),
+      overdueCard,
+      adminStat(w.lastCheck, ADMIN_ICON.check, last.value, last.sub, null, 'date')]),
+  ]);
+  const wrap = c.el('div', 'wdash');
+  wrap.append(overview, recentCard());
+  return wrap;
+}
+function statGroup(title, cards) {
+  const c = h.ctx, g = c.el('section', 'wgroup'), grid = c.el('div', 'wstats');
+  grid.append(...cards);
+  g.append(c.el('h3', null, title), grid);
+  return g;
+}
+// The newest audit entries on the dashboard: the list the Audit log page already loads (no extra query).
+// If a filter is set on that page the list is a filtered one, so the card says so instead of showing part of the story.
+const FEED_N = 5;
+function recentCard() {
+  const w = W(), c = h.ctx;
+  const filtered = Object.values(aFilter).some(Boolean);
+  if (!audit && !auditBusy && !auditErr && online()) queueMicrotask(loadAudit);
+  let body;
+  if (!online()) body = [c.el('p', 'wempty', w.auditNet)];
+  else if (auditErr) body = [c.el('p', 'err wpad', w[auditErr] || w.auditErr)];
+  else if (!audit) { const sk = c.el('div', 'wpad wskel'); sk.setAttribute('aria-busy', 'true'); sk.append(c.el('div', 'skeleton line'), c.el('div', 'skeleton line'), c.el('div', 'skeleton line')); body = [sk]; }
+  else if (filtered) body = [c.el('p', 'wempty', w.recentFiltered)];
+  else if (!audit.length) body = [c.el('p', 'wempty', w.recentNone)];
+  else body = audit.slice(0, FEED_N).map(auditRow);
+  return h.card(w.recentTitle, body, h.button(w.seeAll, 'btn sm', () => h.show('audit', true)));
 }
 
 /* ---------- users and roles ---------- */
@@ -242,13 +275,23 @@ function metaText(e) {
   const name = (v) => (e.action === 'ROLE_CHANGED' ? roleName(v) : (W().provStates?.[v] || h.ctx.texts().report.statuses[v] || v));
   return m.from || m.to ? `${name(String(m.from || '—'))} → ${name(String(m.to || '—'))}` : '';
 }
+// What an entry is about, by the kind of thing it changed (the rules allow exactly these entities).
+function auditAbout(e) {
+  const w = W(), c = h.ctx, id = shortId(e.entityId);
+  if (e.entity === 'users') return personName(e.entityId);
+  if (e.entity === 'volunteers') return personName(e.entityId);
+  if (e.entity === 'volunteerApplications') return c.fill(w.aboutVolunteer, { id });
+  if (e.entity === 'volunteerTasks') return c.fill(w.aboutTask, { id });
+  if (e.entity === 'reports') return c.fill(w.aboutReport, { id });
+  if (e.entity === 'fare_rates') return c.fill(w.aboutRate, { id: String(e.entityId || '').replace('__', ' · ') });
+  return c.fill(w.aboutProvider, { id });
+}
 function auditRow(e) {
   const w = W(), c = h.ctx;
   const row = c.el('div', 'wrow');
   const ic = c.el('span', 'avatar'); ic.append(h.icon(e.action === 'ROLE_CHANGED' ? ADMIN_ICON.users : ADMIN_ICON.check));
   const txt = c.el('div');
-  const about = e.entity === 'volunteerApplications' ? c.fill(w.aboutVolunteer, { id: shortId(e.entityId) }) : e.entity === 'users' ? personName(e.entityId) : e.entity === 'reports' ? c.fill(w.aboutReport, { id: shortId(e.entityId) })
-    : e.entity === 'fare_rates' ? c.fill(w.aboutRate, { id: String(e.entityId || '').replace('__', ' · ') }) : c.fill(w.aboutProvider, { id: shortId(e.entityId) });
+  const about = auditAbout(e);
   txt.append(c.el('b', null, w.actions[e.action] || String(e.action || '')),
     c.el('small', null, [about, metaText(e)].filter(Boolean).join(' · ')),
     c.el('small', null, [c.fill(w.by, { who: personName(e.actorUid) }), e.at ? when(e.at) : ''].filter(Boolean).join(' · ')));
