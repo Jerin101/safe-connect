@@ -322,6 +322,13 @@ main > .wrap.ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22p
 .wstat .top svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .wstat b { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .wstat small { color: var(--muted); font-size: 0.8rem; }
+.wdash { display: grid; gap: 16px; min-width: 0; }
+.wgroup { display: grid; gap: 10px; padding: 12px 16px 16px; }
+.wgroup + .wgroup { border-top: 1px solid var(--line); }
+.wgroup h3 { font-size: 0.88rem; font-weight: 700; color: var(--muted); text-transform: none; }
+.wgroup .wstats { grid-template-columns: repeat(auto-fit, minmax(min(100%, 128px), 1fr)); }
+.wstat.attn { border-color: var(--warn); box-shadow: 0 0 0 1px var(--warn); }
+.wskel { display: grid; gap: 12px; }
 .ws-more { justify-self: start; min-height: 32px; font-size: 0.86rem; color: var(--link); background: none; border: 0; padding: 0; cursor: pointer; font-weight: 600; }
 .wcard, .sc-card { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); display: grid; align-content: start; min-width: 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
