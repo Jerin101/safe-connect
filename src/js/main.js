@@ -2095,7 +2095,14 @@ function setEasy(on) {
 }
 // Phones (max 430 px): the night / day button has no room in the header, so "Aa" opens a small Display menu with both switches.
 const phoneHeader = matchMedia('(max-width: 430px)');
+// The phone's address bar takes the page colour (the --bg token), so night colours reach it too.
+function syncThemeColor() {
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if (meta && bg) meta.setAttribute('content', bg);
+}
 function syncDisplay() {
+  syncThemeColor();
   $('dispTheme').setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
   $('dispEasy').setAttribute('aria-pressed', String(document.documentElement.dataset.easy === '1'));
 }
@@ -2108,6 +2115,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('disp
 phoneHeader.addEventListener('change', () => showDisplayMenu(false));
 setEasy(store.get('sc-easy') === '1');
 { const th = store.get('sc-theme'); if (th === 'dark' || th === 'light') document.documentElement.dataset.theme = th; }
+syncThemeColor();
 
 setText();
 // Sign-in (P45, #73): the account button, the sign-in modal and #/account; help never waits for it.
