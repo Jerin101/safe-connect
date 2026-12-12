@@ -525,7 +525,8 @@ const SECTION = {
       stat('places', ctx.digits(places.length), w.onPhone),
       stat('reports', mine ? ctx.digits(mine.length) : '—', reportsSub()));
     const admin = isAdmin() ? [dashCards(ICON.reports)] : [];
-    return [strip, serviceStrip(), ...admin, stats, card(w.actTitle, activityRows(), reloadBtn('wsActReload', loadRides, ridesBusy)),
+    const mineHead = admin.length ? [ctx.el('h2', 'wsec', w.myTitle)] : [];   // so the admin block and the personal cards are not mixed
+    return [strip, serviceStrip(), ...admin, ...mineHead, stats, card(w.actTitle, activityRows(), reloadBtn('wsActReload', loadRides, ridesBusy)),
       card(w.nav.family, personRows(false), button(w.seeAll, 'btn sm', () => show('family', true))), ...[volunteerCard(), volunteerTasksCard(), volunteerShowCard()].filter(Boolean)];
   },
   family() {

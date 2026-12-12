@@ -73,10 +73,10 @@ function myRow(t) {
   if (next.length) {
     extra = el('div', 'wform');
     const note = document.createElement('input'); note.type = 'text'; note.maxLength = 200; note.value = notes[t.id] || ''; note.placeholder = w.tkNotePh;
-    note.setAttribute('aria-label', w.tkNoteLabel); note.addEventListener('input', () => { notes[t.id] = note.value; });
+    note.addEventListener('input', () => { notes[t.id] = note.value; });
     const pills = el('div', 'pills');
     for (const [st, label] of next) { const b = h.button(label, 'btn sm violet', () => move(t, st)); b.disabled = busy || !online(); pills.append(b); }
-    extra.append(note, pills);
+    extra.append(field(w.tkNoteLabel, note), pills);
   }
   row.append(taskBody(t, extra));
   return row;
