@@ -157,7 +157,7 @@ export function initLive(ctx) {
     const start = btn('btn solid big', T().start, 'locate', startShare);
     const commute = btn('btn', T().safeCommute, 'car', () => say(T().startFirst));   // UC-11 5.2
     const ride = pendingCommute ? note(fill(T().fromRide, { v: [pendingCommute.vehicleNo, pendingCommute.destination].filter(Boolean).join(' → ') })) : null;
-    view.replaceChildren(head, req, arrivalCard(), card(el('h2', null, T().howLong), ride, opts, start, msg(), pendingCommute ? null : pills(commute)));
+    view.replaceChildren(...[head, req, arrivalCard()].filter(Boolean), card(el('h2', null, T().howLong), ride, opts, start, msg(), pendingCommute ? null : pills(commute)));
   }
   // Safe Arrival check (guide section 6). A browser cannot wake itself when closed, so the question is asked when the time
   // ends (page open) and, if that was missed, the next time the person opens this page. Nothing is sent without a tap.
