@@ -86,3 +86,11 @@
 .sc-reqs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .sc-reqs .sc-status { align-items: flex-start; font-weight: 500; color: var(--ink); }
 .sc-reqs .sc-status::before { margin-top: 0.4em; }
+
+/* Public volunteer list on the area page (#435): one block per person, name, area, how they can help, then the report link. */
+.vol-row { display: grid; gap: 4px; padding: 14px 0; border-top: 1px solid var(--line); }
+.vol-row:first-child { border-top: 0; }
+.vol-row > b { color: var(--ink); }
+.vol-row > small { color: var(--muted); }
+.vol-row > p { margin: 0; color: var(--ink-2); overflow-wrap: anywhere; }
+.vol-row > .linkbtn { justify-self: start; margin-top: 4px; min-height: 44px; }

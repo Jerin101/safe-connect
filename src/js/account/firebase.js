@@ -510,6 +510,60 @@ export async function reviewVolunteerApp(uid, status) {
   await batch.commit();
 }
 
+// ---------- public volunteer list (issue #435). firestore.rules: volunteers ----------
+// An entry holds only what may be shown: a name, the place and a short "how I can help" text. No phone number, no address.
+const YEAR_MS = 365 * 86400000;
+const asListing = (d) => { const x = d.data(); return { id: d.id, name: x.name || '', district: x.district || '', upazila: x.upazila || '', about: x.about || '',
+  showMe: x.showMe === true, paused: x.paused === true, expiresAt: millis(x.expiresAt) }; };
+// The signed-in volunteer's own entry, or null.
+export async function myVolunteerListing() {
+  const snap = await getDoc(doc(db, 'volunteers', me().uid));
+  return snap.exists() ? asListing(snap) : null;
+}
+// "Show me" on or off (the volunteer only).
+export const setShowMe = (on) => updateDoc(doc(db, 'volunteers', me().uid), { showMe: !!on, updatedAt: serverTimestamp() });
+// People who switched "Show me" on in one district: not paused, not expired (the site hides expired ones; see firestore.rules).
+export async function listVolunteers(district) {
+  const snap = await getDocs(query(collection(db, 'volunteers'), where('showMe', '==', true), where('paused', '==', false), where('district', '==', district), limit(50)));
+  const now = Date.now();
+  return snap.docs.map(asListing).filter((v) => v.expiresAt > now);
+}
+// "Report this volunteer": pauses the entry until an admin looks at it. It never un-pauses.
+export const reportVolunteer = (uid) => updateDoc(doc(db, 'volunteers', uid), { paused: true, pausedAt: serverTimestamp() });
+// Admins: approved applications whose person has the volunteer role and is not on the list yet, and the whole list.
+export async function volunteerListAdmin() {
+  const [apps, entries] = await Promise.all([
+    getDocs(query(collection(db, 'volunteerApplications'), where('status', '==', 'approved'), limit(50))),
+    getDocs(query(collection(db, 'volunteers'), limit(100)))]);
+  const listed = new Map(entries.docs.map((d) => [d.id, asListing(d)]));
+  const candidates = (await Promise.all(apps.docs.filter((d) => !listed.has(d.id)).map(async (d) => {
+    let u = {}; try { const x = await getDoc(doc(db, 'users', d.id)); u = x.exists() ? x.data() : {}; } catch { /* the row is skipped below */ }
+    return u.role === 'volunteer' ? { ...asApp(d), name: u.name || '' } : null;
+  }))).filter(Boolean);
+  return { candidates, entries: [...listed.values()] };
+}
+// Admins: put an approved volunteer on the list (hidden until the volunteer switches "Show me" on). Audited, one batch.
+export async function listVolunteer({ id, name, district, upazila, about }) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: 'VOLUNTEER_LISTED', entity: 'volunteers', entityId: id, at: serverTimestamp() });
+  batch.set(doc(db, 'volunteers', id), { name, district, upazila, ...(about ? { about } : {}), showMe: false, paused: false,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), expiresAt: new Date(Date.now() + YEAR_MS), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+// Admins: un-pause a reported entry, or renew an entry for another year (each audited).
+export async function resumeVolunteer(uid) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: 'VOLUNTEER_RESUMED', entity: 'volunteers', entityId: uid, meta: { from: 'paused', to: 'shown' }, at: serverTimestamp() });
+  batch.update(doc(db, 'volunteers', uid), { paused: false, updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+export async function renewVolunteer(uid) {
+  const batch = writeBatch(db), auditRef = doc(collection(db, 'audit'));
+  batch.set(auditRef, { actorUid: me().uid, action: 'VOLUNTEER_RENEWED', entity: 'volunteers', entityId: uid, at: serverTimestamp() });
+  batch.update(doc(db, 'volunteers', uid), { expiresAt: new Date(Date.now() + YEAR_MS), updatedAt: serverTimestamp(), lastAuditId: auditRef.id });
+  await batch.commit();
+}
+
 // ---------- volunteer tasks (use cases 17 and 18). firestore.rules: volunteerTasks ----------
 const asTask = (d) => { const x = d.data(); return { id: d.id, title: x.title || '', details: x.details || '', district: x.district || '', upazila: x.upazila || '',
   assignedTo: x.assignedTo || 'any', status: x.status || 'open', note: x.note || '', createdAt: millis(x.createdAt), updatedAt: millis(x.updatedAt) }; };

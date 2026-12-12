@@ -1,0 +1,199 @@
+// Security-rule tests for the public volunteer list (issue #435): volunteers/{uid} and its audit entries.
+// Same emulator and fake "demo-" project as the other rules tests. Fake accounts only. Run: npm run test:rules
+import { readFileSync } from 'node:fs';
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
+import { doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp } from 'firebase/firestore';
+
+const ADMIN = 'admin-uid', RINA = 'rina-uid', KARIM = 'karim-uid', SOMEONE = 'someone-uid';
+let env;
+const db = (uid, verified = true) => (uid ? env.authenticatedContext(uid, { email: `${uid}@example.com`, email_verified: verified }) : env.unauthenticatedContext()).firestore();
+const days = (n) => Timestamp.fromMillis(Date.now() + n * 86400000);
+before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-safeconnect-volunteer-list', firestore: { rules: readFileSync('firestore.rules', 'utf8') } }); });
+after(async () => { await env.cleanup(); });
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (c) => {
+    const f = c.firestore();
+    await setDoc(doc(f, 'admins', ADMIN), { since: new Date() });
+    // Rina: an approved volunteer with the volunteer role. Karim: a normal user.
+    await setDoc(doc(f, 'users', RINA), { name: 'Rina', role: 'volunteer' });
+    await setDoc(doc(f, 'users', KARIM), { name: 'Karim', role: 'user' });
+    await setDoc(doc(f, 'volunteerApplications', RINA), { district: 'noakhali', upazila: 'সুবর্ণচর', note: 'আমি প্রাথমিক চিকিৎসা জানি', consent: true, status: 'approved', createdAt: new Date(), updatedAt: new Date() });
+    await setDoc(doc(f, 'volunteerApplications', KARIM), { district: 'noakhali', upazila: 'সুবর্ণচর', consent: true, status: 'pending', createdAt: new Date(), updatedAt: new Date() });
+  });
+});
+// What the site writes when an admin lists a volunteer: the audit entry and the entry in one batch.
+async function list(f, uid, extra = {}, { action = 'VOLUNTEER_LISTED', actor = ADMIN } = {}) {
+  const b = writeBatch(f), a = doc(collection(f, 'audit'));
+  b.set(a, { actorUid: actor, action, entity: 'volunteers', entityId: uid, at: serverTimestamp() });
+  b.set(doc(f, 'volunteers', uid), { name: 'Rina', district: 'noakhali', upazila: 'সুবর্ণচর', about: 'আমি প্রাথমিক চিকিৎসা জানি', showMe: false, paused: false,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), expiresAt: days(365), lastAuditId: a.id, ...extra });
+  await b.commit();
+}
+// The expiry the site sends is "now + 365 days"; the rules accept about one year (give or take a day).
+const seedEntry = (uid = RINA, extra = {}) => env.withSecurityRulesDisabled(async (c) => {
+  await setDoc(doc(c.firestore(), 'volunteers', uid), { name: 'Rina', district: 'noakhali', upazila: 'সুবর্ণচর', about: 'আমি প্রাথমিক চিকিৎসা জানি',
+    showMe: true, paused: false, createdAt: new Date(), updatedAt: new Date(), expiresAt: days(300), ...extra });
+});
+// the admin's audited change (resume or renew), exactly like js/account/firebase.js
+async function adminChange(f, uid, fields, action, actor = ADMIN) {
+  const b = writeBatch(f), a = doc(collection(f, 'audit'));
+  b.set(a, { actorUid: actor, action, entity: 'volunteers', entityId: uid, at: serverTimestamp() });
+  b.update(doc(f, 'volunteers', uid), { ...fields, updatedAt: serverTimestamp(), lastAuditId: a.id });
+  await b.commit();
+}
+
+describe('listing (admin only, for an approved volunteer)', () => {
+  test('an admin lists an approved volunteer who has the volunteer role', async () => { await assertSucceeds(list(db(ADMIN), RINA)); });
+  test('the expiry must be about one year ahead, not a day or ten years', async () => {
+    await assertFails(list(db(ADMIN), RINA, { expiresAt: days(1) }));
+    await assertFails(list(db(ADMIN), RINA, { expiresAt: days(3650) }));
+  });
+  test('the area must be the one in the approved application', async () => { await assertFails(list(db(ADMIN), RINA, { upazila: 'হাতিয়া' })); });
+  test('an admin cannot list themselves', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await setDoc(doc(c.firestore(), 'users', ADMIN), { name: 'Admin', role: 'volunteer' });
+      await setDoc(doc(c.firestore(), 'volunteerApplications', ADMIN), { district: 'noakhali', upazila: 'সুবর্ণচর', consent: true, status: 'approved', createdAt: new Date(), updatedAt: new Date() });
+    });
+    await assertFails(list(db(ADMIN), ADMIN));
+  });
+  test('a normal user and a guest cannot list anyone', async () => {
+    await assertFails(list(db(KARIM), RINA, {}, { actor: KARIM }));
+    await assertFails(list(db(null), RINA, {}, { actor: 'x' }));
+  });
+  test('a person who is not an approved volunteer cannot be listed', async () => { await assertFails(list(db(ADMIN), KARIM)); });
+  test('no phone number in the text', async () => { await assertFails(list(db(ADMIN), RINA, { about: 'ফোন 01712345678' })); });
+  test('it must start hidden and not paused', async () => {
+    await assertFails(list(db(ADMIN), RINA, { showMe: true }));
+    await assertFails(list(db(ADMIN), RINA, { paused: true }));
+  });
+  test('only the allowed fields', async () => { await assertFails(list(db(ADMIN), RINA, { phone: '01712345678' })); });
+  test('the audit action must be the right one', async () => { await assertFails(list(db(ADMIN), RINA, {}, { action: 'VOLUNTEER_APPROVED' })); });
+});
+
+describe('who can read', () => {
+  test('a signed-in person reads a shown, active entry', async () => {
+    await seedEntry();
+    await assertSucceeds(getDoc(doc(db(SOMEONE), 'volunteers', RINA)));
+  });
+  test('a guest cannot read the list', async () => {
+    await seedEntry();
+    await assertFails(getDoc(doc(db(null), 'volunteers', RINA)));
+  });
+  test('a hidden or paused entry is not readable by others, but is by the volunteer and an admin', async () => {
+    for (const extra of [{ showMe: false }, { paused: true }]) {
+      await seedEntry(RINA, extra);
+      await assertFails(getDoc(doc(db(SOMEONE), 'volunteers', RINA)));
+      await assertSucceeds(getDoc(doc(db(RINA), 'volunteers', RINA)));
+      await assertSucceeds(getDoc(doc(db(ADMIN), 'volunteers', RINA)));
+    }
+  });
+  test('the list query for one district returns only shown, active entries', async () => {
+    await seedEntry(RINA);
+    const q = query(collection(db(SOMEONE), 'volunteers'), where('showMe', '==', true), where('paused', '==', false), where('district', '==', 'noakhali'));
+    await assertSucceeds(getDocs(q));
+  });
+  test('an unfiltered list query is refused', async () => {
+    await seedEntry(RINA);
+    await assertFails(getDocs(collection(db(SOMEONE), 'volunteers')));
+  });
+});
+
+describe('"Show me" (the volunteer only)', () => {
+  test('the volunteer switches it off and on', async () => {
+    await seedEntry();
+    await assertSucceeds(updateDoc(doc(db(RINA), 'volunteers', RINA), { showMe: false, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db(RINA), 'volunteers', RINA), { showMe: true, updatedAt: serverTimestamp() }));
+  });
+  test('they cannot switch it on while paused or after it expired', async () => {
+    await seedEntry(RINA, { showMe: false, paused: true });
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { showMe: true, updatedAt: serverTimestamp() }));
+    await seedEntry(RINA, { showMe: false, paused: false, expiresAt: days(-2) });
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { showMe: true, updatedAt: serverTimestamp() }));
+  });
+  test('they cannot change anything else (name, area, expiry, paused)', async () => {
+    await seedEntry();
+    for (const f of [{ name: 'Other' }, { upazila: 'হাতিয়া' }, { expiresAt: days(900) }]) {
+      await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { ...f, updatedAt: serverTimestamp() }));
+    }
+  });
+  test('they cannot un-pause themselves', async () => {
+    await seedEntry(RINA, { paused: true });
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { paused: false, updatedAt: serverTimestamp() }));
+  });
+  test('somebody else cannot switch it', async () => {
+    await seedEntry();
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { showMe: false, updatedAt: serverTimestamp() }));
+  });
+  test('a person who is no longer a volunteer cannot switch it on', async () => {
+    await seedEntry(RINA, { showMe: false });
+    await env.withSecurityRulesDisabled(async (c) => { await setDoc(doc(c.firestore(), 'users', RINA), { name: 'Rina', role: 'user' }); });
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { showMe: true, updatedAt: serverTimestamp() }));
+  });
+});
+
+describe('"Report this volunteer" pauses, and only an admin resumes', () => {
+  const report = (f) => updateDoc(doc(f, 'volunteers', RINA), { paused: true, pausedAt: serverTimestamp() });
+  test('a verified signed-in person can pause a shown volunteer', async () => {
+    await seedEntry();
+    await assertSucceeds(report(db(KARIM)));
+  });
+  test('a guest or an unverified person cannot', async () => {
+    await seedEntry();
+    await assertFails(report(db(null)));
+    await assertFails(report(db(KARIM, false)));
+  });
+  test('the volunteer cannot pause themselves through the report path', async () => {
+    await seedEntry();
+    await assertFails(report(db(RINA)));
+  });
+  test('a report changes nothing but paused and pausedAt', async () => {
+    await seedEntry();
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { paused: true, pausedAt: serverTimestamp(), name: 'x' }));
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { paused: true, pausedAt: serverTimestamp(), expiresAt: days(900) }));
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { showMe: false }));
+  });
+  test('a report can never set paused back to false', async () => {
+    await seedEntry(RINA, { paused: true });
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { paused: false, pausedAt: serverTimestamp() }));
+  });
+  test('a hidden volunteer cannot be reported (nothing to report)', async () => {
+    await seedEntry(RINA, { showMe: false });
+    await assertFails(report(db(KARIM)));
+  });
+  test('an admin resumes a paused entry with an audit entry', async () => {
+    await seedEntry(RINA, { paused: true });
+    await assertSucceeds(adminChange(db(ADMIN), RINA, { paused: false }, 'VOLUNTEER_RESUMED'));
+  });
+  test('resuming without the audit entry, or with the wrong one, fails; nobody else can resume', async () => {
+    await seedEntry(RINA, { paused: true });
+    await assertFails(updateDoc(doc(db(ADMIN), 'volunteers', RINA), { paused: false, updatedAt: serverTimestamp(), lastAuditId: 'nothing' }));
+    await assertFails(adminChange(db(ADMIN), RINA, { paused: false }, 'VOLUNTEER_RENEWED'));
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { paused: false, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { paused: false, updatedAt: serverTimestamp() }));
+  });
+  test('an admin cannot change the name or area of an entry', async () => {
+    await seedEntry(RINA, { paused: true });
+    await assertFails(adminChange(db(ADMIN), RINA, { paused: false, name: 'Other' }, 'VOLUNTEER_RESUMED'));
+  });
+});
+
+describe('expiry and leaving', () => {
+  test('an admin renews an expired entry for about a year', async () => {
+    await seedEntry(RINA, { expiresAt: days(-3) });
+    await assertSucceeds(adminChange(db(ADMIN), RINA, { expiresAt: days(365) }, 'VOLUNTEER_RENEWED'));
+  });
+  test('a renewal must be about one year, be audited, and come from an admin', async () => {
+    await seedEntry(RINA, { expiresAt: days(-3) });
+    await assertFails(adminChange(db(ADMIN), RINA, { expiresAt: days(900) }, 'VOLUNTEER_RENEWED'));
+    await assertFails(adminChange(db(ADMIN), RINA, { expiresAt: days(365) }, 'VOLUNTEER_RESUMED'));
+    await assertFails(updateDoc(doc(db(RINA), 'volunteers', RINA), { expiresAt: days(365), updatedAt: serverTimestamp() }));
+  });
+  test('the volunteer can leave the list; nobody else can delete', async () => {
+    await seedEntry();
+    await assertFails(deleteDoc(doc(db(KARIM), 'volunteers', RINA)));
+    await assertFails(deleteDoc(doc(db(ADMIN), 'volunteers', RINA)));
+    await assertSucceeds(deleteDoc(doc(db(RINA), 'volunteers', RINA)));
+  });
+});

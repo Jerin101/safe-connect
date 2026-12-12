@@ -175,6 +175,9 @@ service cloud.firestore {
           || (incoming().action == 'RATES_CHANGED' && incoming().entity == 'fare_rates')
           || (incoming().action == 'VOLUNTEER_APPROVED' && incoming().entity == 'volunteerApplications')
           || (incoming().action == 'VOLUNTEER_REJECTED' && incoming().entity == 'volunteerApplications')
+          || (incoming().action == 'VOLUNTEER_LISTED' && incoming().entity == 'volunteers')
+          || (incoming().action == 'VOLUNTEER_RESUMED' && incoming().entity == 'volunteers')
+          || (incoming().action == 'VOLUNTEER_RENEWED' && incoming().entity == 'volunteers')
           || (incoming().action == 'TASK_CREATED' && incoming().entity == 'volunteerTasks')
           || (incoming().action == 'TASK_CANCELLED' && incoming().entity == 'volunteerTasks'))
         && incoming().entityId is string
@@ -556,6 +559,57 @@ service cloud.firestore {
         && ((incoming().status == 'approved' && audited('volunteerApplications', uid, 'VOLUNTEER_APPROVED'))
           || (incoming().status == 'rejected' && audited('volunteerApplications', uid, 'VOLUNTEER_REJECTED')));
       allow delete: if isMe(uid) && resource.data.status in ['pending', 'rejected'];
+    }
+
+    // An expiry date one year ahead (give or take a day, because the phone's clock sets it, not the server's).
+    function aboutAYear(t) { return t is timestamp && t > request.time + duration.value(364, 'd') && t < request.time + duration.value(366, 'd'); }
+
+    // ---------- public volunteer list (issue #435) ----------
+    // volunteers/{uid}: the entry an admin makes for an APPROVED volunteer (audited). It holds only what may be shown:
+    // a name, a district, an upazila name and a short "how I can help" text copied from the application. No phone number
+    // and no home address. It starts hidden (showMe false): only the volunteer switches "Show me" on, and may switch it
+    // off at any time. Signed-in people read an entry only while it is shown and not paused; the volunteer and admins
+    // always read it. EXPIRY (1 year) is enforced by the site (it hides expired entries) and by these rules on writing
+    // (an expired volunteer cannot switch "Show me" on); a list query cannot be checked against the clock by a read rule,
+    // and the Spark plan has no Cloud Functions to switch entries off, so an admin renews or removes them. Any signed-in person with a verified e-mail may report a shown volunteer:
+    // that sets paused to true and nothing else (never back to false). Only an admin resumes a paused entry or renews
+    // an expired one, each with an audit entry. Nobody but the volunteer deletes an entry.
+    match /volunteers/{uid} {
+      allow read: if isMe(uid) || isAdmin()
+        || (signedIn() && resource.data.showMe == true && resource.data.paused == false);
+      allow create: if isAdmin() && uid != request.auth.uid
+        && incoming().keys().hasOnly(['name', 'district', 'upazila', 'about', 'showMe', 'paused', 'createdAt', 'updatedAt', 'expiresAt', 'lastAuditId'])
+        && placeText(incoming().name, 2, 60)
+        && incoming().district is string && incoming().district.matches('^[a-z]{3,30}$')
+        && placeText(incoming().upazila, 2, 60)
+        && shortText(incoming().get('about', ''), 300) && noPhone(incoming().get('about', ''))
+        && incoming().showMe == false && incoming().paused == false
+        && incoming().createdAt == request.time && incoming().updatedAt == request.time
+        && aboutAYear(incoming().expiresAt)
+        && exists(/databases/$(database)/documents/volunteerApplications/$(uid))
+        && get(/databases/$(database)/documents/volunteerApplications/$(uid)).data.status == 'approved'
+        && get(/databases/$(database)/documents/volunteerApplications/$(uid)).data.district == incoming().district
+        && get(/databases/$(database)/documents/volunteerApplications/$(uid)).data.upazila == incoming().upazila
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.get('role', 'user') == 'volunteer'
+        && audited('volunteers', uid, 'VOLUNTEER_LISTED');
+      // the volunteer: "Show me" on (only while not paused and not expired) or off
+      allow update: if isMe(uid) && changed().hasOnly(['showMe', 'updatedAt']) && now('updatedAt')
+        && incoming().showMe is bool
+        && (incoming().showMe == false
+          || (isVolunteer() && resource.data.paused == false && resource.data.expiresAt > request.time));
+      // "Report this volunteer": pause a shown entry, nothing else
+      allow update: if signedIn() && verified() && !isMe(uid)
+        && resource.data.showMe == true && resource.data.paused == false
+        && changed().hasOnly(['paused', 'pausedAt'])
+        && incoming().paused == true && incoming().pausedAt == request.time;
+      // an admin: resume a paused entry, or renew for another year (each audited)
+      allow update: if isAdmin() && changed().hasOnly(['paused', 'updatedAt', 'expiresAt', 'lastAuditId']) && now('updatedAt')
+        && ((resource.data.paused == true && incoming().paused == false && incoming().expiresAt == resource.data.expiresAt
+            && audited('volunteers', uid, 'VOLUNTEER_RESUMED'))
+          || (incoming().paused == resource.data.paused && aboutAYear(incoming().expiresAt)
+            && audited('volunteers', uid, 'VOLUNTEER_RENEWED')));
+      allow delete: if isMe(uid);
     }
 
     // ---------- volunteer tasks (use cases 17 View Task and 18 Update Task) ----------

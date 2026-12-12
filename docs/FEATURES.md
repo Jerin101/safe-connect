@@ -73,6 +73,8 @@ The whole site works **without** login. Login only adds the features in §5 and 
 
 ## 6. Volunteer service (logged-in users only)
 
+> **Status (Dec 2026):** built: apply, admin approve/reject, role change, tasks, and the **public list** (issue #435: an admin adds an approved volunteer; the volunteer switches "Show me"; signed-in people see name, area and a short 'how I can help' after the official contacts; any signed-in person can report, which hides the entry until an admin resumes it; entries expire after 1 year and an admin renews them; no phone number, no address). **Not built yet:** teams and team leaders, confirmation by official contacts (one-time link, weekly batches), skills and availability fields. Expiry is enforced by the site and on writing; a read rule cannot check the clock for list queries and the Spark plan has no Cloud Functions.
+
 | Feature | Priority |
 |---|---|
 | **Structure:** District → Upazila → Union/Town → Team → Volunteers | Should |
