@@ -735,8 +735,8 @@
       "signIn": "Sign in",
       "user": "Anyone can sign in. Getting your saved numbers on another phone is coming soon.",
       "driver": "For rickshaw, CNG, ambulance drivers and repair people.",
-      "volunteer": "The part for local volunteers is still being built.",
-      "volunteerTag": "Soon",
+      "volunteer": "Anyone signed in can apply. After an admin approves, you see the tasks given to you.",
+      "volunteerTag": "Needs approval",
       "admin": "Only for the SafeConnect team, to keep the numbers correct.",
       "noteB": "No sign-in needed:",
       "note": "999, sending your location, \"Find help near me\", area search and every number."
@@ -755,7 +755,7 @@
       "Updates on the wrong-number reports you send",
       "Apply to be a local volunteer"
     ],
-    "addsSoon": "These extras are still being built. 999 and all emergency numbers work without signing in.",
+    "addsSoon": "You can apply to be a volunteer now. Getting your saved numbers on another phone is coming soon. 999 and all emergency numbers work without signing in.",
     "eyebrow": "Account",
     "title1": "Sign in",
     "title2": "Choose how you want to sign in.",
@@ -777,7 +777,7 @@
       },
       "volunteer": {
         "name": "Volunteer",
-        "desc": "After your application is checked and approved. See your status, time and team.",
+        "desc": "After an admin approves, you can see the tasks given to you.",
         "tag": "Approval needed",
         "form": "Sign in as a volunteer",
         "note": "Not a volunteer yet? Sign in as a general user first and apply from \"Become a volunteer\"."
@@ -971,8 +971,8 @@
       "themeToNight": "Use night colours",
       "themeToDay": "Use day colours",
       "roleSoon": {
-        "volunteer": "Volunteer tools are not ready yet. Everything a general user has is here.",
-        "admin": "Applications, volunteers and teams are not ready yet. Everything else for admins is here."
+        "volunteer": "Tasks an admin gives you show here. Volunteer teams and a public volunteer list are not ready yet. Everything a general user has is here too.",
+        "admin": "You can review and approve volunteer applications and give tasks to volunteers. Volunteer teams are not ready yet. Everything else for admins is here."
       },
       "reportsNet": "\"My reports\" needs the internet. 999 and the numbers on this phone work without internet.",
       "reportsErr": "Your reports could not be loaded. Please try again in a little while.",
