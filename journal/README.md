@@ -1,6 +1,6 @@
 # SafeConnect Capstone - Daily Development Journal
 
-This directory tracks daily development progress, blockers, resolutions, and linked Git commits for both Capstone team members through December 9, 2026.
+This directory tracks daily development progress, blockers, resolutions, and linked Git commits for both Capstone team members through December 12, 2026.
 
 ## Directory Structure
 - israt_jerin_nafisa/ : Monthly development logs (2026-11.md, 2026-12.md) for Israt Jerin Nafisa

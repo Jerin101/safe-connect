@@ -79,11 +79,11 @@
 
 ---
 
-## 2026 - Week 48 (2026-11-23 to 2026-11-27)
+## 2026 - Week 48 (2026-11-23 to 2026-11-28)
 
-- **Total Journal Entries:** 7
-- **Israt Jerin Nafisa:** 2 logged day(s), 4 linked commit(s)
-- **Tasmin Jahan Toshi:** 5 logged day(s), 83 linked commit(s)
+- **Total Journal Entries:** 10
+- **Israt Jerin Nafisa:** 4 logged day(s), 81 linked commit(s)
+- **Tasmin Jahan Toshi:** 6 logged day(s), 86 linked commit(s)
 
 ### Highlights & Daily Objectives
 
@@ -93,7 +93,45 @@
 - **2026-11-25 (Tasmin Jahan Toshi):** Index on fix/pages-root-redirect: 363fa05 fix: root redirect pages so GitHub Pages (branch root) serves the site that now lives in src/
 - **2026-11-26 (Israt Jerin Nafisa):** Merge pull request #326 from Jerin101/feature/327-community-conflict
 - **2026-11-26 (Tasmin Jahan Toshi):** Finish the teacher's plan items that work offline, ship the v70 and v71 releases, and cut the use cases to the 21 that are finished
+- **2026-11-27 (Israt Jerin Nafisa):** Merge pull request #338 from Jerin101/docs/340-clean-repository
 - **2026-11-27 (Tasmin Jahan Toshi):** Clean the repository and the local folders so the project is readable before the presentation
+- **2026-11-28 (Israt Jerin Nafisa):** Merge pull request #367 from Jerin101/data/366-t2-gaps-locate
+- **2026-11-28 (Tasmin Jahan Toshi):** Preserve shared polygon borders and add location classifier (#366)
+
+---
+
+## 2026 - Week 49 (2026-11-30 to 2026-12-04)
+
+- **Total Journal Entries:** 9
+- **Israt Jerin Nafisa:** 4 logged day(s), 15 linked commit(s)
+- **Tasmin Jahan Toshi:** 5 logged day(s), 68 linked commit(s)
+
+### Highlights & Daily Objectives
+
+- **2026-11-30 (Israt Jerin Nafisa):** Merge pull request #372 from Jerin101/fix/stop-retry-live-share
+- **2026-11-30 (Tasmin Jahan Toshi):** Start live location sharing from the SOS page, add the live link to the SOS message
+- **2026-12-01 (Israt Jerin Nafisa):** Merge pull request #382 from Jerin101/feature/372-integration-on-main
+- **2026-12-01 (Tasmin Jahan Toshi):** Service worker v93 (volunteer.js, activity, admin centre and language files changed)
+- **2026-12-02 (Israt Jerin Nafisa):** Merge pull request #387 from Jerin101/feature/cleanup-folder-structure
+- **2026-12-02 (Tasmin Jahan Toshi):** Add UML class diagram (conceptual domain classes) with validation report
+- **2026-12-03 (Tasmin Jahan Toshi):** Less text, tidy menu, remove big 999 buttons and empty details box
+- **2026-12-04 (Israt Jerin Nafisa):** Merge pull request #390 from Jerin101/fix/less-text-cleaner-ui-v2
+- **2026-12-04 (Tasmin Jahan Toshi):** Tell Vercel to serve the src/ folder (no build step)
+
+---
+
+## 2026 - Week 50 (2026-12-10 to 2026-12-12)
+
+- **Total Journal Entries:** 4
+- **Israt Jerin Nafisa:** 1 logged day(s), 2 linked commit(s)
+- **Tasmin Jahan Toshi:** 3 logged day(s), 22 linked commit(s)
+
+### Highlights & Daily Objectives
+
+- **2026-12-10 (Tasmin Jahan Toshi):** Show 999 on every screen and separate call from SOS message (#407)
+- **2026-12-11 (Israt Jerin Nafisa):** Merge pull request #414 from Jerin101/feature/413-shared-components
+- **2026-12-11 (Tasmin Jahan Toshi):** Make About, Guide and FAQ reachable and fix the display-menu tick (#408)
+- **2026-12-12 (Tasmin Jahan Toshi):** Map, manifest, icon and About-sky colours follow the navy brand; remove unused rainbow tokens (#425)
 
 ---
 
