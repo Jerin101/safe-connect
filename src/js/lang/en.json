@@ -1003,8 +1003,8 @@
       "themeToNight": "Use night colours",
       "themeToDay": "Use day colours",
       "roleSoon": {
-        "volunteer": "Tasks an admin gives you show here. Volunteer teams and a public volunteer list are not ready yet. Everything a general user has is here too.",
-        "admin": "You can review and approve volunteer applications and give tasks to volunteers. Volunteer teams are not ready yet. Everything else for admins is here."
+        "volunteer": "Tasks an admin gives you show here. You can choose to show your name in the public volunteer list. Volunteer teams are not ready yet. Everything a general user has is here too.",
+        "admin": "You can review and approve volunteer applications, add volunteers to the public list and give tasks to volunteers. Volunteer teams are not ready yet. Everything else for admins is here."
       },
       "reportsNet": "\"My reports\" needs the internet. 999 and the numbers on this phone work without internet.",
       "reportsErr": "Your reports could not be loaded. Please try again in a little while.",
@@ -1028,6 +1028,7 @@
       "saveErr": "The status could not be saved. Please try again.",
       "usersText": "See who has which role, and change a role.",
       "auditText": "Who changed what, and when. Nobody can edit or delete these entries on this site, not even an admin.",
+      "myTitle": "For you",
       "grpAttention": "Needs your attention",
       "grpPlatform": "People and services",
       "grpData": "Number checks",

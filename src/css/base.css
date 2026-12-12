@@ -322,6 +322,7 @@ main > .wrap.ws { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22p
 .wstat .top svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
 .wstat b { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .wstat small { color: var(--muted); font-size: 0.8rem; }
+.wsec { font-size: 1.05rem; margin: 8px 2px 0; color: var(--ink-2); }
 .wdash { display: grid; gap: 16px; min-width: 0; }
 .wgroup { display: grid; gap: 10px; padding: 12px 16px 16px; }
 .wgroup + .wgroup { border-top: 1px solid var(--line); }

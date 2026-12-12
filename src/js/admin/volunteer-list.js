@@ -52,7 +52,7 @@ export function volunteerShowCard() {
     const st = stateOf(mine);
     out.push(el('p', 'wpad', w.vlShowText), el('p', 'wpad', { shown: w.vlShown, hidden: w.vlHidden, paused: w.vlPaused, expired: w.vlExpired }[st]));
     if (st !== 'expired') out.push(el('p', 'small wpad muted', c.fill(w.vlUntil, { d: dateText(mine.expiresAt) })));
-    if (st === 'shown' || st === 'hidden') { const b = h.button(mine.showMe ? w.vlSwitchOff : w.vlSwitchOn, 'btn sm violet', toggle); b.disabled = mineBusy; out.push(b); }
+    if (st === 'shown' || st === 'hidden') { const b = h.button(mine.showMe ? w.vlSwitchOff : w.vlSwitchOn, 'btn sm violet', toggle); b.disabled = mineBusy; const box = el('div', 'wpad'); box.append(b); out.push(box); }   // inside the card's spacing, not stuck to its edge
   }
   if (msg) { const m = el('p', 'err wpad', msg); m.setAttribute('role', 'alert'); out.push(m); }
   return h.card(w.vlShowTitle, out);
