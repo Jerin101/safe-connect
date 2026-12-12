@@ -420,6 +420,14 @@ export function initAuth(helpers) {
     tap: (button) => tapSignIn(button),   // the account tab: the account page, or the sign-in modal
     report(record, info, from) { rep.open(record, info, from); },
     askPlace(draft, from, done) { rep.askPlace(draft, from, done); },   // missing place (#159)
+    // The public volunteer list of a district (#435). Only when this visit is already signed in: for a guest nothing is loaded or asked.
+    // Returns null when it cannot be shown (guest, offline, error), so the page shows nothing instead of a wrong "none".
+    async volunteers(district) {
+      if (!user || !fb || !navigator.onLine) return null;
+      try { return await fb.listVolunteers(district); } catch { return null; }
+    },
+    reportVolunteer: (uid) => fb.reportVolunteer(uid),
+    signedIn: () => !!user && !!fb,
     setText() {
       renderButton();
       rep.setText();

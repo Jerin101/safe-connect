@@ -460,6 +460,35 @@ function renderArea() {
     more.append(d);
   }
   if (!groups) more.firstChild.open = true;
+  showVolunteers(p);
+}
+
+/* ---------- the public volunteer list of the district (#435) ---------- */
+// After the official contacts, and only when this visit is already signed in (nothing is loaded or asked for a guest). Offline,
+// signed out or on an error the section stays hidden: no "none" that could look like "nobody can help".
+let volSeq = 0;
+async function showVolunteers(p) {
+  const sec = $('volSec'), seq = ++volSeq;
+  sec.hidden = true; $('volList').replaceChildren();
+  if (p.outside || !auth.signedIn?.()) return;
+  const list = await auth.volunteers(p.district);
+  if (seq !== volSeq || !list || !list.length) return;
+  const w = LANG[lang].auth.ws;
+  $('volTitle').textContent = w.vlAreaTitle; $('volNote').textContent = w.vlAreaNote;
+  $('volList').replaceChildren(...list.map((v) => {
+    const row = el('div', 'vol-row');
+    row.append(el('b', null, v.name), el('small', null, `${upazilaName(v.district, v.upazila) || v.upazila}`));
+    if (v.about) row.append(el('p', 'small', `${w.vlHelps} ${v.about}`));
+    const rep = el('button', 'linkbtn', w.vlReport); rep.type = 'button';
+    rep.addEventListener('click', async () => {
+      if (!window.confirm(fill(w.vlReportAsk, { n: v.name }))) return;
+      try { await auth.reportVolunteer(v.id); row.remove(); showToast(w.vlReported); if (!$('volList').children.length) $('volSec').hidden = true; }
+      catch { showToast(w.vlReportErr); }
+    });
+    row.append(rep);
+    return row;
+  }));
+  sec.hidden = false;
 }
 
 /* ---------- views ---------- */

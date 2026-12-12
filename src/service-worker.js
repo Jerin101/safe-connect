@@ -46,6 +46,7 @@ const FILES = [
   'js/admin/reports.js',
   'js/admin/admin.js',
   'js/admin/volunteer-tasks.js',
+  'js/admin/volunteer-list.js',
   'js/reset.js',
   'js/account/firebase.js',
   'js/account/firebase-config.js',
