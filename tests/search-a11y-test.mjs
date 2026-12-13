@@ -106,14 +106,17 @@ for (const [lang, word, nothing] of [['en', 'sonapur', 'xyzqq'], ['bn', 'সু�
     if (holding && /\/data\/[^?]*\.json/.test(d.params.request.url)) paused.push(d.params.requestId); else send('Fetch.continueRequest', { requestId: d.params.requestId });
   };
   ws.addEventListener('message', hold);
-  await send('Page.navigate', { url: `${BASE}index.html#/near` }); await wait(500);
+  await send('Page.navigate', { url: `${BASE}index.html#/near` });
+  // let the first load finish (a slow network takes seconds), or the hold below races with it (#453)
+  await waitFor(`document.readyState === 'complete' && !!document.querySelector('#areaInput')`, 30000); await wait(3000);
   await ev(`localStorage.setItem('sc-lang', 'en'); true`);
   await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // every request really goes out, so it can be held
   await send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   await send('Page.reload'); await waitFor(`!!document.querySelector('#areaInput')`); await wait(1500);
   errors.length = 0;
   await typeText('sonapur');
-  check('#448: typing while the data is still loading throws no error', paused.length > 0 && errors.length === 0, `${paused.length} files held; ${errors[0] || 'no error'}`);
+  check('#448: the data files were held back (test set-up)', paused.length > 0, `${paused.length} files held`);
+  check('#448: typing while the data is still loading throws no error', errors.length === 0, errors[0] || 'no error');
   holding = false;   // files asked for after the first ones go straight through
   for (const requestId of paused.splice(0)) send('Fetch.continueRequest', { requestId });
   const late = await waitFor(`document.querySelectorAll('#suggest [role=option]').length > 0`, 30000);
