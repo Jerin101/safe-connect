@@ -127,29 +127,62 @@ function thanaOf(dkey, upazilaEn) {
   return core(list[0].name_bn) === core(upazilaName(dkey, upazilaEn)) ? '' : norm(list[0].name_bn);
 }
 function suggestButton(h) {
-  const li = el('li');
-  const b = el('button'); b.type = 'button';
+  // an option of the combobox (the input keeps the focus; the arrow keys move aria-activedescendant)
+  const li = el('li'); li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
   const { p, title, sub } = itemLabel(h);
-  b.append(el('b', null, title), el('span', null, sub));
-  b.addEventListener('click', () => openArea(p, null));
-  li.append(b);
+  li.append(el('b', null, title), el('span', null, sub));
+  li.addEventListener('click', () => openArea(p, null));
   return li;
+}
+// Combobox state of the area search (WAI-ARIA 1.2): the list is a listbox only while it holds results.
+const suggestOptions = () => [...$('suggest').querySelectorAll('[role="option"]')];
+function setActiveOption(i) {
+  const opts = suggestOptions();
+  opts.forEach((o, k) => o.setAttribute('aria-selected', String(k === i)));
+  if (i >= 0 && opts[i]) { $('areaInput').setAttribute('aria-activedescendant', opts[i].id); opts[i].scrollIntoView({ block: 'nearest' }); }
+  else $('areaInput').removeAttribute('aria-activedescendant');
+}
+function closeSuggest() {
+  $('suggest').hidden = true; $('suggest').removeAttribute('role'); $('suggest').removeAttribute('aria-label');
+  $('areaInput').setAttribute('aria-expanded', 'false'); setActiveOption(-1); $('suggestStatus').textContent = '';
+}
+function announceSuggest(text) { $('suggestStatus').textContent = text; }
+function onAreaKey(e) {
+  const box = $('suggest'), opts = suggestOptions(), open = !box.hidden && opts.length > 0;
+  const now = opts.findIndex((o) => o.getAttribute('aria-selected') === 'true');
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    if (box.hidden && norm($('areaInput').value).length >= 2) renderSuggest();
+    const list = suggestOptions(); if (!list.length) return;
+    e.preventDefault();
+    setActiveOption(e.key === 'ArrowDown' ? (now + 1) % list.length : (now <= 0 ? list.length - 1 : now - 1));
+  } else if (e.key === 'Enter' && open && now >= 0) {
+    e.preventDefault(); opts[now].click();
+  } else if (e.key === 'Escape') {
+    if (!box.hidden) { e.preventDefault(); closeSuggest(); } else if ($('areaInput').value) { e.preventDefault(); $('areaInput').value = ''; }
+  }
 }
 function renderSuggest() {
   const q = $('areaInput').value;
   const box = $('suggest');
-  if (norm(q).length < 2) { box.hidden = true; return; }
+  if (norm(q).length < 2) { closeSuggest(); return; }
   const only = $('distSel').value;
   const { hits, close, context, missing, elsewhere } = findAreas(areaIndex, q, { district: only });
   // The village or landmark list did not load (#170): say so calmly; unions, upazilas, thanas and towns still work.
   const lists = (data.partial || []).filter((x) => x === 'villages' || x === 'landmarks');
   const partNote = lists.length ? [el('li', 'none part-note', t().partialNote)] : [];
+  partNote.forEach((n) => n.setAttribute('role', 'presentation'));
   const areaLabel = (c) => (c.kind === 'district' ? (lang === 'bn' ? districtOf(c.place.district).bn : districtOf(c.place.district).en)
     : c.place.area ? `${areaName(c.place.area)}, ${upazilaName(c.place.district, c.place.upazila)}` : upazilaName(c.place.district, c.place.upazila));
   if (hits.length) {
     // not in the area the person named: say so, then the places of that name elsewhere (#151 review)
     const note = elsewhere ? [el('li', 'none', fill(t().elsewhere, { c: areaLabel(elsewhere) }))] : [];
-    box.replaceChildren(...partNote, ...note, ...hits.map(suggestButton)); box.hidden = false; return;
+    note.forEach((n) => n.setAttribute('role', 'presentation'));
+    box.replaceChildren(...partNote, ...note, ...hits.map(suggestButton));
+    box.setAttribute('role', 'listbox'); box.setAttribute('aria-label', t().areaLabel); box.hidden = false;
+    suggestOptions().forEach((o, i) => { o.id = `sg-${i}`; });
+    $('areaInput').setAttribute('aria-expanded', 'true'); setActiveOption(-1);
+    announceSuggest(fill(t().srFound, { n: digits(hits.length) }) + (elsewhere ? ` ${note[0].textContent}` : ''));
+    return;
   }
   // Never a dead end: the area the person named (#151), similar names, then the upazila list, then GPS and 999.
   const s = t();
@@ -181,7 +214,10 @@ function renderSuggest() {
   parts.push(end);
   const keep = box.contains(document.activeElement) ? document.activeElement.id : '';
   box.replaceChildren(...parts);
+  box.removeAttribute('role'); box.removeAttribute('aria-label');   // helpers, not suggestions: an ordinary list, reached with Tab
   box.hidden = false;
+  $('areaInput').setAttribute('aria-expanded', 'false'); setActiveOption(-1);
+  announceSuggest(t().srNone);
   if (keep && $(keep)) $(keep).focus({ preventScroll: true });
 }
 // Step by step (#159): upazila or thana, then the union, each with a few of its village and bazar names.
@@ -597,7 +633,7 @@ function showArea(place, pos) {
 }
 function goHome() {
   $('areaInput').value = '';
-  $('suggest').hidden = true;
+  closeSuggest();
   go('');
 }
 
@@ -2071,6 +2107,7 @@ function setText() {
 
 $('locateBtn').addEventListener('click', locate);
 $('areaInput').addEventListener('input', renderSuggest);
+$('areaInput').addEventListener('keydown', onAreaKey);
 $('distSel').addEventListener('change', () => setDistrict($('distSel').value));
 $('railDist').addEventListener('change', () => setDistrict($('railDist').value));
 $('fReset').addEventListener('click', () => setDistrict(''));
