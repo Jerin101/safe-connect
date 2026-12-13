@@ -263,7 +263,7 @@ body > main { flex: 1 0 auto; }
 .sos-call small { font-size: 0.85rem; }
 .sos-call-src { display: inline-flex; align-items: center; margin: -6px 0 4px 4px; }   /* keeps its 44 px touch height, without a big empty gap under it */
 /* long helper paragraphs are hidden; the buttons, icons and numbers stay */
-#lead, #coverage, #greet, .trust, #fNote, #bipodHint, .hero .lead,
+#lead, #coverage, #greet, #fNote, #bipodHint, .hero .lead,
 .page-top + .muted, .near-head .muted, .small.credit, #iconSrc, #dirArea > .muted { display: none !important; }
 /* touch feedback + a soft entrance, so the page feels alive */
 .cat-tile, .act, .icon-item, .btn, .dock-btn, .hc-btn { transition: transform 0.12s, box-shadow 0.15s, background-color 0.15s; }
