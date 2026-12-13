@@ -165,6 +165,7 @@ function renderSuggest() {
   const q = $('areaInput').value;
   const box = $('suggest');
   if (norm(q).length < 2) { closeSuggest(); return; }
+  if (!data) return;   // the place data is still loading (#448): the search runs again as soon as it is ready
   const only = $('distSel').value;
   const { hits, close, context, missing, elsewhere } = findAreas(areaIndex, q, { district: only });
   // The village or landmark list did not load (#170): say so calmly; unions, upazilas, thanas and towns still work.
@@ -2214,6 +2215,7 @@ try {
     loadUpazilaCentres('data/').catch(() => []),
   ]);
   areaIndex = buildAreaIndex(data);
+  if ($('areaInput').value) renderSuggest();   // something was typed while the data was loading (#448)
   renderRecent(); renderStats(); renderPlaces(); renderIconRow(); renderGuides(); renderMyArea();
   if ($('main').dataset.page === 'home') renderHome(); else syncArea();   // the pilot numbers need the data
   if ($('main').dataset.page === 'numbers') renderDirectory();   // the directory needs the official data too

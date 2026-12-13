@@ -48,6 +48,11 @@ async function open(lang) {
   await ev(`localStorage.setItem('sc-lang', '${lang}'); true`);
   await send('Page.reload'); await waitFor(`!!document.querySelector('#areaInput')`); await wait(1200);
   await ev(`location.hash = '#/near'; true`); await wait(300);
+  // the place data loads after the page: type a known word until it gives results (a slow network takes longer), then start clean
+  const ready = await waitFor(`(() => { const i = document.getElementById('areaInput'); i.value = 'sonapur'; i.dispatchEvent(new Event('input', { bubbles: true })); return document.querySelectorAll('#suggest [role=option]').length > 0; })()`, 30000);
+  if (!ready) check(`${lang}: the place data loaded`, false);
+  await ev(`(() => { const i = document.getElementById('areaInput'); i.value = ''; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  errors.length = 0; await wait(200);
 }
 const typeText = async (text) => {   // the same events as typing: set the value, then an input event
   await ev(`(() => { const i = document.getElementById('areaInput'); i.focus(); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`); await wait(500);
@@ -92,6 +97,28 @@ for (const [lang, word, nothing] of [['en', 'sonapur', 'xyzqq'], ['bn', 'সু�
     && (await count('#suggest a[href="tel:999"]')) >= 1 && (await count('#suggest button')) >= 1 && ((await ev(`document.getElementById('suggestStatus').textContent`)) || '').trim().length > 5);
   await key('ArrowDown');
   check(`${lang}: Arrow Down with nothing to move through changes nothing and throws no error`, (await attr('#areaInput', 'aria-activedescendant')) === null && errors.length === 0, errors[0] || '');
+}
+// #448: typing before the place data has loaded must not throw, and the text already typed is searched when the data arrives.
+{
+  const paused = []; let holding = true;
+  const hold = (m) => {   // hold the data files back, let every other request through at once
+    const d = JSON.parse(m.data); if (d.method !== 'Fetch.requestPaused') return;
+    if (holding && /\/data\/[^?]*\.json/.test(d.params.request.url)) paused.push(d.params.requestId); else send('Fetch.continueRequest', { requestId: d.params.requestId });
+  };
+  ws.addEventListener('message', hold);
+  await send('Page.navigate', { url: `${BASE}index.html#/near` }); await wait(500);
+  await ev(`localStorage.setItem('sc-lang', 'en'); true`);
+  await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // every request really goes out, so it can be held
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
+  await send('Page.reload'); await waitFor(`!!document.querySelector('#areaInput')`); await wait(1500);
+  errors.length = 0;
+  await typeText('sonapur');
+  check('#448: typing while the data is still loading throws no error', paused.length > 0 && errors.length === 0, `${paused.length} files held; ${errors[0] || 'no error'}`);
+  holding = false;   // files asked for after the first ones go straight through
+  for (const requestId of paused.splice(0)) send('Fetch.continueRequest', { requestId });
+  const late = await waitFor(`document.querySelectorAll('#suggest [role=option]').length > 0`, 30000);
+  check('#448: when the data arrives the text already typed is searched (no extra keystroke)', late);
+  await send('Fetch.disable'); await send('Network.setCacheDisabled', { cacheDisabled: false }); ws.removeEventListener('message', hold);
 }
 await open('en');
 await typeText('sonapur'); await key('ArrowDown');
