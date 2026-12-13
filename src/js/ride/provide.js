@@ -56,9 +56,25 @@ export function initProvide(ctx) {
     return [l, i];
   }
   const val = (id) => view.querySelector(`#${id}`)?.value || '';
+  // A wrong field is marked, explained right under it (read out when it appears) and given the focus; editing it clears the mark.
+  function clearFieldError(i) { i.removeAttribute('aria-invalid'); i.removeAttribute('aria-describedby'); view.querySelector(`#${i.id}-err`)?.remove(); }
+  const clearErrors = () => view?.querySelectorAll('[aria-invalid="true"]').forEach(clearFieldError);
+  function showFieldError(id, text) {
+    const i = view.querySelector(`#${id}`); if (!i) return say(text);
+    const p = el('p', 'err small'); p.id = `${id}-err`; p.setAttribute('role', 'alert'); p.textContent = text;
+    i.setAttribute('aria-invalid', 'true'); i.setAttribute('aria-describedby', p.id);
+    (i.closest('label.check') || i).after(p); i.focus();
+  }
+  const fail = (r) => (r.field ? showFieldError(r.field, r.error) : say(r.error));
+  function watchEdits(v) {   // once per page element: any edit of a marked field clears its mark
+    if (v.dataset.fieldErrors) return; v.dataset.fieldErrors = '1';
+    const off = (e) => { if (e.target.getAttribute?.('aria-invalid') === 'true') clearFieldError(e.target); };
+    v.addEventListener('input', off); v.addEventListener('change', off);
+  }
 
   /* ---------- the page ---------- */
   async function show(v) {
+    watchEdits(v);
     view = v;
     v.replaceChildren(el('div', 'skeleton'));
     try {
@@ -101,9 +117,14 @@ export function initProvide(ctx) {
     if (prov === null) parts.push(applyCard());
     else if (prov && !prov.approved && prov.rejected) parts.push(card(el('h2', null, T().rejectedTitle), el('p', 'muted', `${prov.name} · ${name(prov.type)} · ${prov.vehicle}`),
       el('p', 'muted', T().rejectedText), pills(btn('btn solid', T().withdraw, null, () => act('withdraw'))), msgBox()));
-    else if (prov && !prov.approved) parts.push(card(el('h2', null, T().pendingTitle), el('p', 'muted', `${prov.name} · ${name(prov.type)} · ${prov.vehicle}`),
-      el('p', 'muted', T().pendingText), ...(privOk === false ? [note(T().privMissing, 'shield'), ...privForm(), pills(btn('btn solid', T().privSave, null, () => act('savepriv')))] : []),
-      pills(btn('btn solid', T().checkAgain, null, () => show(view)), btn('btn ghost', T().withdraw, null, () => act('withdraw'))), msgBox()));
+    else if (prov && !prov.approved) {
+      const needs = privOk === false;   // the NID and family details are still missing
+      const ph = el('div', 'sec-head'); ph.append(el('h2', null, T().pendingTitle), el('span', 'tag warn', T().statusWaiting));
+      parts.push(card(ph, el('p', 'muted', `${prov.name} · ${name(prov.type)} · ${prov.vehicle}`),
+        el('p', 'muted', T().pendingText), ...(needs ? [...privForm(), pills(btn('btn solid', T().privSave, null, () => act('savepriv')))] : []),
+        // one clear main action: saving the details while they are missing, otherwise checking again
+        pills(btn(needs ? 'btn' : 'btn solid', T().checkAgain, null, () => show(view)), btn('btn ghost', T().withdraw, null, () => act('withdraw'))), msgBox()));
+    }
     else if (prov) {
       const status = card();
       const sh = el('div', 'sec-head'); sh.append(el('h2', null, prov.name), el('span', 'badge b-ok', T().approved));
@@ -137,11 +158,11 @@ export function initProvide(ctx) {
   // -> { data } or { error: text }. The same checks as firestore.rules, so a wrong entry is explained before it is sent.
   function readPriv() {
     const nid = latin(val('pvNid')), phone = latin(val('pvFamPhone')), famName = val('pvFamName').trim(), rel = val('pvFamRel') || 'other';
-    if (!/^([0-9]{10}|[0-9]{13}|[0-9]{17})$/.test(nid)) return { error: T().nidBad };
-    if (famName.length < 2 || HP(famName)) return { error: T().famNameBad };
-    if (!RELATIONS.includes(rel)) return { error: T().famNameBad };
-    if (!/^01[3-9][0-9]{8}$/.test(phone)) return { error: T().famPhoneBad };
-    if (!view.querySelector('#pvConsent')?.checked) return { error: T().consentNeed };
+    if (!/^([0-9]{10}|[0-9]{13}|[0-9]{17})$/.test(nid)) return { error: T().nidBad, field: 'pvNid' };
+    if (famName.length < 2 || HP(famName)) return { error: T().famNameBad, field: 'pvFamName' };
+    if (!RELATIONS.includes(rel)) return { error: T().famNameBad, field: 'pvFamRel' };
+    if (!/^01[3-9][0-9]{8}$/.test(phone)) return { error: T().famPhoneBad, field: 'pvFamPhone' };
+    if (!view.querySelector('#pvConsent')?.checked) return { error: T().consentNeed, field: 'pvConsent' };
     return { data: { nid, familyName: famName, familyRelation: rel, familyPhone: phone } };
   }
   function privForm() {
@@ -359,15 +380,18 @@ export function initProvide(ctx) {
       const [fb, cm] = await load();
       if (what === 'apply') {
         const nm = val('pvName').trim(), veh = val('pvVeh').trim(), type = val('pvType');
+        clearErrors();
         if (!here) return say(T().noArea);
-        if (nm.length < 2 || veh.length < 2) return say(T().needNameVehicle);
-        if (HP(nm) || HP(veh)) return say(D().check.noPhone);
-        const pv = readPriv(); if (pv.error) return say(pv.error);
+        if (nm.length < 2) return showFieldError('pvName', T().needNameVehicle);
+        if (veh.length < 2) return showFieldError('pvVeh', T().needNameVehicle);
+        if (HP(nm)) return showFieldError('pvName', D().check.noPhone);
+        if (HP(veh)) return showFieldError('pvVeh', D().check.noPhone);
+        const pv = readPriv(); if (pv.error) return fail(pv);
         await fb.applyProvider({ name: nm, type, vehicle: veh, district: cm.districtKey(here.district) });
         try { await fb.saveProviderPrivate(pv.data); } catch { ctx.toast(T().applied); privOk = false; return show(view); }   // the pending card asks again
         ctx.toast(T().applied); privOk = true; return show(view);
       }
-      if (what === 'savepriv') { const pv = readPriv(); if (pv.error) return say(pv.error); await fb.saveProviderPrivate(pv.data); privOk = true; ctx.toast(T().privSaved); return show(view); }
+      if (what === 'savepriv') { clearErrors(); const pv = readPriv(); if (pv.error) return fail(pv); await fb.saveProviderPrivate(pv.data); privOk = true; ctx.toast(T().privSaved); return show(view); }
       if (what === 'withdraw') { await fb.withdrawProvider(); prov = null; privOk = null; return paint(); }
       if (what === 'online') {
         if (online) { await fb.goOffline(); online = false; ctx.store.set(ONLINE_KEY, '0'); alerts.disarm(); alertNote = ''; keepOnline(); return paint(); }

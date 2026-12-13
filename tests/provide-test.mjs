@@ -73,22 +73,28 @@ await open(`{ ${base}, myProvider: async () => null }`);
 check('applicant sees the NID and family form with the privacy sentence', await waitFor('document.getElementById("pvNid") && document.getElementById("pvFamPhone") && document.getElementById("pvConsent")'));
 check('the form says only the applicant and admins can read it and when it is deleted', (await ev('document.getElementById("provide").textContent')).includes(en.privIntro.slice(0, 40)));
 await ev(`document.getElementById('pvName').value = 'রহিম'; document.getElementById('pvVeh').value = 'ঢাকা-মেট্রো-১২৩৪'; true`);
+const fieldErr = (id) => ev(`(() => { const i = document.getElementById(${JSON.stringify(id)}); const e = document.getElementById(${JSON.stringify(id)} + '-err'); return i && e ? JSON.stringify({ invalid: i.getAttribute('aria-invalid'), by: i.getAttribute('aria-describedby') === e.id, role: e.getAttribute('role'), text: e.textContent, focused: document.activeElement === i }) : ''; })()`);
 const apply = () => ev(`[...document.querySelectorAll('#provide button')].find((b) => b.textContent.trim() === ${JSON.stringify(en.apply)}).click(); true`);
 await apply();
-check('a wrong NID is explained and nothing is sent', await waitFor(`document.querySelector('#provide .dk-msg')?.textContent.includes(${JSON.stringify(en.nidBad)})`) && (await calls('applyProvider')) === 0, await text('#provide .dk-msg'));
+check('a wrong NID is explained under its own field (aria-invalid, described, alert, focused) and nothing is sent', await waitFor(`!!document.getElementById('pvNid-err')`) && (await calls('applyProvider')) === 0, await fieldErr('pvNid'));
+{ const f = JSON.parse(await fieldErr('pvNid') || '{}'); check('the NID error is wired for a screen reader', f.invalid === 'true' && f.by && f.role === 'alert' && f.text === en.nidBad && f.focused, JSON.stringify(f)); }
+await ev(`document.getElementById('pvNid').value = '12345678901'; document.getElementById('pvNid').dispatchEvent(new Event('input', { bubbles: true })); true`);
+check('editing the field clears its error', !(await ev(`!!document.getElementById('pvNid-err')`)) && (await ev(`document.getElementById('pvNid').getAttribute('aria-invalid')`)) === null);
 await ev(`document.getElementById('pvNid').value = '1234567890'; document.getElementById('pvFamName').value = 'করিম'; document.getElementById('pvFamPhone').value = '12345'; true`); await apply();
-check('a wrong family phone is explained', await waitFor(`document.querySelector('#provide .dk-msg')?.textContent.includes(${JSON.stringify(en.famPhoneBad)})`));
+check('a wrong family phone is explained under its own field', await waitFor(`!!document.getElementById('pvFamPhone-err')`) && JSON.parse(await fieldErr('pvFamPhone')).text === en.famPhoneBad);
 await ev(`document.getElementById('pvFamPhone').value = '01712345678'; true`); await apply();
-check('no consent: asked to tick, nothing sent', await waitFor(`document.querySelector('#provide .dk-msg')?.textContent.includes(${JSON.stringify(en.consentNeed)})`) && (await calls('applyProvider')) === 0);
+check('no consent: asked to tick under the box, nothing sent', await waitFor(`!!document.getElementById('pvConsent-err')`) && JSON.parse(await fieldErr('pvConsent')).text === en.consentNeed && (await calls('applyProvider')) === 0);
 await ev(`document.getElementById('pvConsent').click(); true`); await apply();
 check('valid: the application and the private record are both saved', await waitFor(`window.__calls.some((c) => c[0] === 'saveProviderPrivate')`) && (await calls('applyProvider')) === 1, await ev('JSON.stringify(window.__calls.filter((c) => c[0] === "saveProviderPrivate").map((c) => Object.keys(c[1])))'));
 check('the NID is sent as digits only and is not in the address or in localStorage', !(await ev('location.href')).includes('1234567890') && !(await ev('JSON.stringify(localStorage)')).includes('1234567890'));
 
 // 2. pending applicant without details: asked to add them
 await open(`{ ${base}, myProvider: async () => ({ id: 'u1', name: 'রহিম', type: 'cng', vehicle: 'ঢাকা-১২', district: 'noakhali', approved: false }), hasProviderPrivate: async () => false }`);
-check('pending applicant with no details is asked for them', await waitFor(`document.getElementById('pvNid') && document.getElementById('provide').textContent.includes(${JSON.stringify(en.privMissing)})`));
+check('pending applicant with no details is asked for them (one note, a waiting chip, one main button)', await waitFor(`document.getElementById('pvNid') && document.getElementById('provide').textContent.includes(${JSON.stringify(en.privIntro.slice(0, 40))})`)
+  && (await ev(`document.querySelectorAll('#provide .dk-note').length`)) === 1 && (await ev(`document.querySelector('#provide .sec-head .tag')?.textContent`)) === en.statusWaiting
+  && (await ev(`[...document.querySelectorAll('#provide .btn.solid')].map((b) => b.textContent.trim()).join('|')`)) === en.privSave);
 await open(`{ ${base}, myProvider: async () => ({ id: 'u1', name: 'রহিম', type: 'cng', vehicle: 'ঢাকা-১২', district: 'noakhali', approved: false }), hasProviderPrivate: async () => true }`);
-check('pending applicant who already gave them is not asked again', await waitFor(`document.getElementById('provide').textContent.includes('${en.pendingTitle}')`) && !(await ev('!!document.getElementById("pvNid")')));
+check('pending applicant who already gave them is not asked again; "Check again" is the main button', await waitFor(`document.getElementById('provide').textContent.includes('${en.pendingTitle}')`) && !(await ev('!!document.getElementById("pvNid")')) && (await ev(`[...document.querySelectorAll('#provide .btn.solid')].map((b) => b.textContent.trim()).join('|')`)) === en.checkAgain);
 
 // 3. approved driver: go online, a new call alerts, the rider's state shows
 await ev(`window.__beeps = 0; true`);
