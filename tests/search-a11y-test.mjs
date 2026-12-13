@@ -113,6 +113,8 @@ for (const [lang, word, nothing] of [['en', 'sonapur', 'xyzqq'], ['bn', 'সু�
   await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true });   // every request really goes out, so it can be held
   await send('Fetch.enable', { patterns: [{ urlPattern: '*', requestStage: 'Request' }] });
   await send('Page.reload'); await waitFor(`!!document.querySelector('#areaInput')`); await wait(1500);
+  // on a slow network the page asks for its data some seconds after it starts: wait for the first held file, then type (#458)
+  for (let i = 0; i < 300 && paused.length === 0; i++) await wait(100);
   errors.length = 0;
   await typeText('sonapur');
   check('#448: the data files were held back (test set-up)', paused.length > 0, `${paused.length} files held`);
