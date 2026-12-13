@@ -64,7 +64,7 @@
     "areaHint": "Village, union, town or upazila, in Bangla or English, any spelling.",
     "partialNote": "Some village and market names can't be searched right now.",
     "noMatch": "This name is not in our list yet. You can still get help:",
-    "didYouMean": "Similar names",
+    "srFound": "{n} places found. Use the up and down arrow keys, then Enter.", "srNone": "No exact match. Other ways to find help are listed below.", "didYouMean": "Similar names",
     "noExact": "Not found with this exact spelling. Is it one of these?",
     "tellUs": "If your place is missing, type your upazila.",
     "pickUpazila": "Pick your upazila. Its police station and UNO numbers are there.",

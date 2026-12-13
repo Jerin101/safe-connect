@@ -125,11 +125,12 @@
                 <label class="searchbar" for="areaInput">
                   <svg class="sc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
                   <span id="areaLabel" hidden></span>
-                  <input id="areaInput" type="search" autocomplete="off" aria-describedby="areaHint" aria-controls="suggest">
+                  <input id="areaInput" type="search" autocomplete="off" aria-describedby="areaHint" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="suggest">
                   <select id="distSel" aria-label="District"></select>
                 </label>
                 <p class="hint" id="areaHint"></p>
-                <ul class="suggest" id="suggest" hidden aria-live="polite"></ul>
+                <ul class="suggest" id="suggest" hidden></ul>
+                <div class="sr-only" id="suggestStatus" role="status" aria-live="polite"></div>
                 <div class="recent-row">
                   <button class="btn recent" id="recentBtn" type="button" hidden></button>
                   <button class="linkbtn recent-clear" id="recentClear" type="button" hidden></button>

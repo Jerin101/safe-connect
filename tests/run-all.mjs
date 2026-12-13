@@ -25,7 +25,7 @@ const PLAIN = ['activity', 'admincenter', 'areapoly', 'auth-role', 'category-wor
   'track', 'verification', 'verify', 'whereami'];
 const PLAIN_EXTRA = ['design/contrast-test.mjs', 'locations/upazila-shapes-test.mjs'];
 // These open Chrome or Edge on the site. width-sweep (a screenshot sweep) is left out on purpose.
-const BROWSER = ['near', 'sos-layout', 'where', 'autoloc', 'family-map', 'provide', 'ride-request', 'ride-resume', 'routes'];
+const BROWSER = ['near', 'search-a11y', 'sos-layout', 'where', 'autoloc', 'family-map', 'provide', 'ride-request', 'ride-resume', 'routes'];
 
 const jobs = [];
 if (mode !== 'browser') {
