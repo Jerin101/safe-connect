@@ -596,6 +596,8 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 .btn.ghost { background: transparent; }
 .btn.big { min-height: 52px; font-size: 1.05rem; justify-content: center; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#provide .sec-head .tag { flex: none; padding: 2px 10px; font-size: 0.82rem; }
+#provide .err { margin: 4px 0 0; color: var(--red-ink); font-weight: 600; }   /* .small would turn it grey */
 .skeleton { height: 64px; border-radius: 12px; background: var(--surface-2); }
 .okbox { background: var(--ok-soft); border-radius: 12px; padding: 10px 14px; overflow-wrap: anywhere; }
 .dk-note { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; align-items: start; }
