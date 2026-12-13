@@ -17,6 +17,8 @@ export function initProvide(ctx) {
   const T = () => ctx.texts();
   const D = () => ctx.dakunTexts();
   const num = (s) => ctx.digits(s);
+  // a district id ("noakhali") shown as its name in the current language
+  const districtLabel = (key) => ctx.near.districts().find((d) => d.key === key)?.[ctx.lang()] || key;
   const fill = (s, v) => String(s).replace(/\{(\w+)\}/g, (all, k) => (k in v ? v[k] : all));
   let RM = null, HP = null, FBM = null;
   let view = null, here = null, user = null, prov, isAdm = false, pend = null, rates = null;
@@ -105,7 +107,7 @@ export function initProvide(ctx) {
     else if (prov) {
       const status = card();
       const sh = el('div', 'sec-head'); sh.append(el('h2', null, prov.name), el('span', 'badge b-ok', T().approved));
-      status.append(sh, el('p', 'muted', `${name(prov.type)} · ${prov.vehicle} · ${prov.district}`),
+      status.append(sh, el('p', 'muted', `${name(prov.type)} · ${prov.vehicle} · ${districtLabel(prov.district)}`),
         pills(btn(online ? 'btn' : 'btn solid', online ? T().goOffline : T().goOnline, null, () => act('online'))),
         el('p', 'small', online ? T().onlineNote : T().offlineNote));
       if (online) status.append(el('p', 'small pv-alertnote', `${alertNote || T().alertScreenOnly} ${T().alertLimit}`));
@@ -158,8 +160,8 @@ export function initProvide(ctx) {
     const sel = el('select'); sel.id = 'pvType';
     for (const x of RM.RIDE_TYPES) { const o = el('option', null, name(x.id)); o.value = x.id; sel.append(o); }
     const l = el('label', null, T().serviceType); l.htmlFor = 'pvType';
-    const district = here ? here.label : T().noArea;
-    return card(el('h2', null, T().applyTitle), el('p', 'muted', fill(T().applyText, { area: district })), l, sel,
+    // no area yet: say only "choose your area on Home" (wrapping it in "Area: …" gave two full stops)
+    return card(el('h2', null, T().applyTitle), el('p', 'muted', here ? fill(T().applyText, { area: here.label }) : T().noArea), l, sel,
       ...field('pvName', T().yourName, '', { ph: T().namePh }), ...field('pvVeh', T().vehicle, '', { ph: T().vehiclePh, max: 40 }),
       ...privForm(), pills(btn('btn solid', T().apply, null, () => act('apply'))), msgBox());
   }
@@ -455,7 +457,7 @@ export function initProvide(ctx) {
       const rows = el('div', 'rows');
       for (const p of waiting) {
         const row = el('div', 'r near-row'); const sq = el('span', 'cat-ic sm'); sq.append(icon(TYPE_IC[p.type] || 'car'));
-        const b = el('div'); b.append(el('div', 't', `${p.name} · ${name(p.type)}`), el('div', 'm', `${p.vehicle} · ${p.district}`));
+        const b = el('div'); b.append(el('div', 't', `${p.name} · ${name(p.type)}`), el('div', 'm', `${p.vehicle} · ${districtLabel(p.district)}`));
         const acts = el('div', 'acts');
         if (p.id === user?.uid) b.append(el('div', 'small', T().selfNote));   // the rules do not let an admin approve their own application
         else {
