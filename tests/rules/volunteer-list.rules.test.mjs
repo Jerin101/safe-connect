@@ -1,5 +1,6 @@
 // Security-rule tests for the public volunteer list (issue #435): volunteers/{uid} and its audit entries.
 // Same emulator and fake "demo-" project as the other rules tests. Fake accounts only. Run: npm run test:rules
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
@@ -94,6 +95,20 @@ describe('who can read', () => {
     const q = query(collection(db(SOMEONE), 'volunteers'), where('showMe', '==', true), where('paused', '==', false), where('district', '==', 'noakhali'));
     await assertSucceeds(getDocs(q));
   });
+  test('#442: an unverified account and a guest cannot read or list the volunteers', async () => {
+    await seedEntry();
+    const q = (f) => getDocs(query(collection(f, 'volunteers'), where('showMe', '==', true), where('paused', '==', false), where('district', '==', 'noakhali')));
+    await assertFails(q(db(SOMEONE, false)));
+    await assertFails(getDoc(doc(db(SOMEONE, false), 'volunteers', RINA)));
+    await assertFails(q(db(null)));
+    await assertFails(getDoc(doc(db(null), 'volunteers', RINA)));
+    await assertSucceeds(q(db(SOMEONE, true)));
+  });
+  test('#442: the volunteer and an admin still read their entry without a verified e-mail check blocking them', async () => {
+    await seedEntry(RINA, { showMe: false });
+    await assertSucceeds(getDoc(doc(db(RINA), 'volunteers', RINA)));
+    await assertSucceeds(getDoc(doc(db(ADMIN), 'volunteers', RINA)));
+  });
   test('an unfiltered list query is refused', async () => {
     await seedEntry(RINA);
     await assertFails(getDocs(collection(db(SOMEONE), 'volunteers')));
@@ -134,19 +149,30 @@ describe('"Show me" (the volunteer only)', () => {
 });
 
 describe('"Report this volunteer" pauses, and only an admin resumes', () => {
-  const report = (f) => updateDoc(doc(f, 'volunteers', RINA), { paused: true, pausedAt: serverTimestamp() });
+  // exactly what js/account/firebase.js reportVolunteer writes (#442): the pause, who reported, and the daily counter, in one batch
+  const today = () => Math.floor(Date.now() / 86400000);
+  const pause = (uid, verified = true, target = RINA, o = {}) => {
+    const f = db(uid, verified), b = writeBatch(f);
+    b.update(doc(f, 'volunteers', target), { paused: true, pausedAt: serverTimestamp(), ...(o.vol || {}) });
+    if (!o.noWho) b.set(doc(f, 'volunteerPauses', target), { pausedBy: o.by || uid || 'guest', pausedAt: serverTimestamp(), ...(o.who || {}) });
+    if (!o.noLimit) b.set(doc(f, 'pauseLimits', o.limitUid || uid || 'guest'), { day: today(), count: 1, lastAt: serverTimestamp(), lastPaused: target, ...(o.lim || {}) });
+    return b.commit();
+  };
+  const report = (uid, verified = true) => pause(uid, verified);
+  const seedLimit = (uid, extra) => env.withSecurityRulesDisabled((c) => setDoc(doc(c.firestore(), 'pauseLimits', uid), { day: today(), count: 1, lastAt: new Date(Date.now() - 120000), lastPaused: 'x', ...extra }));
+  const seedShown = (...ids) => Promise.all(ids.map((id) => seedEntry(id)));
   test('a verified signed-in person can pause a shown volunteer', async () => {
     await seedEntry();
-    await assertSucceeds(report(db(KARIM)));
+    await assertSucceeds(report(KARIM));
   });
   test('a guest or an unverified person cannot', async () => {
     await seedEntry();
-    await assertFails(report(db(null)));
-    await assertFails(report(db(KARIM, false)));
+    await assertFails(report(null));
+    await assertFails(report(KARIM, false));
   });
   test('the volunteer cannot pause themselves through the report path', async () => {
     await seedEntry();
-    await assertFails(report(db(RINA)));
+    await assertFails(report(RINA));
   });
   test('a report changes nothing but paused and pausedAt', async () => {
     await seedEntry();
@@ -160,7 +186,63 @@ describe('"Report this volunteer" pauses, and only an admin resumes', () => {
   });
   test('a hidden volunteer cannot be reported (nothing to report)', async () => {
     await seedEntry(RINA, { showMe: false });
-    await assertFails(report(db(KARIM)));
+    await assertFails(report(KARIM));
+  });
+  test('#442: the pause records who reported, and only an admin can read that', async () => {
+    await seedEntry();
+    await assertSucceeds(pause(KARIM));
+    await assertSucceeds(getDoc(doc(db(ADMIN), 'volunteerPauses', RINA)));
+    await assertFails(getDoc(doc(db(KARIM), 'volunteerPauses', RINA)));
+    await assertFails(getDoc(doc(db(RINA), 'volunteerPauses', RINA)));
+    await assertSucceeds(getDoc(doc(db(KARIM), 'pauseLimits', KARIM)));
+    await assertFails(getDoc(doc(db(SOMEONE), 'pauseLimits', KARIM)));
+  });
+  test('#442: pausedBy must be the caller (no reporting in another person\'s name)', async () => {
+    await seedEntry();
+    await assertFails(pause(KARIM, true, RINA, { by: SOMEONE }));
+    await assertFails(pause(KARIM, true, RINA, { who: { pausedAt: Timestamp.fromMillis(1) } }));
+  });
+  test('#442: a pause without the reporter record or without the counter is refused', async () => {
+    await seedEntry();
+    await assertFails(pause(KARIM, true, RINA, { noWho: true }));
+    await assertFails(pause(KARIM, true, RINA, { noLimit: true }));
+    await assertFails(updateDoc(doc(db(KARIM), 'volunteers', RINA), { paused: true, pausedAt: serverTimestamp() }));
+  });
+  test('#442: the counter cannot be skipped, lowered, moved to another day or written on its own', async () => {
+    await seedEntry(); await seedLimit(KARIM, { count: 3 });
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 1 } }));                    // lowered
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 3 } }));                    // not raised
+    await assertFails(pause(KARIM, true, RINA, { lim: { day: today() - 1, count: 4 } }));  // another day
+    await assertFails(pause(KARIM, true, RINA, { limitUid: SOMEONE }));                    // another person's counter
+    await assertFails(setDoc(doc(db(KARIM), 'pauseLimits', KARIM), { day: today(), count: 4, lastAt: serverTimestamp(), lastPaused: RINA }));   // no pause
+    await assertSucceeds(pause(KARIM, true, RINA, { lim: { count: 4 } }));
+  });
+  test('#442: at most 5 pauses per person per day, however the request is built', async () => {
+    await seedEntry(); await seedLimit(KARIM, { count: 5 });
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 6 } }));
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 5 } }));
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 1 } }));
+    await assertFails(pause(KARIM, true, RINA, { lim: { count: 0 } }));
+  });
+  test('#442: a new day starts again at 1; 30 s must pass between two pauses', async () => {
+    await seedEntry(); await seedLimit(KARIM, { day: today() - 1, count: 5 });
+    await assertSucceeds(pause(KARIM));
+    await seedEntry(SOMEONE); await seedLimit(KARIM, { count: 1, lastAt: new Date(Date.now() - 5000) });
+    await assertFails(pause(KARIM, true, SOMEONE, { lim: { count: 2 } }));
+    await seedLimit(KARIM, { count: 1 });
+    await assertSucceeds(pause(KARIM, true, SOMEONE, { lim: { count: 2 } }));
+  });
+  test('#442: one counter write cannot cover two pauses in the same batch', async () => {
+    await seedEntry(RINA); await seedEntry(KARIM);
+    const f = db(SOMEONE), b = writeBatch(f);
+    for (const t of [RINA, KARIM]) { b.update(doc(f, 'volunteers', t), { paused: true, pausedAt: serverTimestamp() }); b.set(doc(f, 'volunteerPauses', t), { pausedBy: SOMEONE, pausedAt: serverTimestamp() }); }
+    b.set(doc(f, 'pauseLimits', SOMEONE), { day: today(), count: 1, lastAt: serverTimestamp(), lastPaused: RINA });
+    await assertFails(b.commit());
+  });
+  test('#442: six verified accounts cannot be combined into one: each person has their own limit', async () => {
+    await seedShown('v1', 'v2', 'v3', 'v4', 'v5', 'v6');
+    let ok = 0; for (let i = 1; i <= 6; i++) { try { await assertSucceeds(pause(KARIM, true, 'v' + i, { lim: { count: i } })); ok++; } catch { break; } if (i < 6) await seedLimit(KARIM, { count: i }); }
+    assert.equal(ok, 5, 'the sixth pause by one person in a day is refused');
   });
   test('an admin resumes a paused entry with an audit entry', async () => {
     await seedEntry(RINA, { paused: true });

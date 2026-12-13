@@ -984,6 +984,8 @@
       "vlReportAsk": "Report {n}? The entry is hidden until an admin checks it.",
       "vlReported": "Thank you. The entry is hidden until an admin checks it.",
       "vlReportErr": "Could not send the report. Try again in a moment.",
+      "vlReportLimitWait": "Please wait about 30 seconds before sending another report.",
+      "vlReportLimitDay": "You can send up to 5 reports a day. Please try again tomorrow.",
       "vNone": "No applications are waiting.",
       "vApprove": "Approve",
       "vReject": "Do not approve",

@@ -152,6 +152,20 @@ await test('hidden, paused and expired entries are not shown to others', async (
   await ctx.close();
 });
 
+await test('#442: after 5 reports in a day the 6th is refused with a clear message and nothing is paused', async () => {
+  const { vol, viewer } = await people();
+  await seed(`volunteers/${vol.uid}`, entry());
+  await seed(`pauseLimits/${viewer.uid}`, { day: Math.floor(Date.now() / 86400000), count: 5, lastAt: new Date(Date.now() - 600000), lastPaused: 'someone' });
+  const v = await open(viewer);
+  await waitText(v.page, /My activity/, 'signed in');
+  await toArea(v.page);
+  await waitText(v.page, /Report this volunteer/i, 'report link');
+  await click(v.page, 'Report this volunteer');
+  await waitText(v.page, /up to 5 reports a day/, 'limit message');
+  assert.equal((await adminGet(`volunteers/${vol.uid}`)).paused, false, 'the entry was not paused');
+  await v.ctx.close();
+});
+
 await test('reporting a volunteer pauses the entry; the volunteer sees it; an admin resumes it (audited)', async () => {
   const { vol, viewer, admin } = await people();
   await seed(`volunteers/${vol.uid}`, entry());
@@ -163,6 +177,9 @@ await test('reporting a volunteer pauses the entry; the volunteer sees it; an ad
   await until(async () => (await adminGet(`volunteers/${vol.uid}`)).paused === true, 15000, 'paused');
   const e = await adminGet(`volunteers/${vol.uid}`);
   assert.equal(e.name, 'Vera Volunteer', 'a report changes nothing else');
+  // #442: who reported is recorded (admins only read it) and the daily counter was written in the same batch
+  const who = await adminGet(`volunteerPauses/${vol.uid}`), lim = await adminGet(`pauseLimits/${viewer.uid}`);
+  assert.equal(who.pausedBy, viewer.uid, 'pausedBy is the reporter'); assert.equal(lim.count, 1, 'the daily counter went up'); assert.equal(lim.lastPaused, vol.uid);
   await until(async () => await v.page.locator('#volSec').isHidden(), 8000, 'entry disappears for the reporter');
   await v.ctx.close();
   const a = await open(vol);

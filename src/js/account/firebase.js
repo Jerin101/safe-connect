@@ -528,8 +528,23 @@ export async function listVolunteers(district) {
   const now = Date.now();
   return snap.docs.map(asListing).filter((v) => v.expiresAt > now);
 }
-// "Report this volunteer": pauses the entry until an admin looks at it. It never un-pauses.
-export const reportVolunteer = (uid) => updateDoc(doc(db, 'volunteers', uid), { paused: true, pausedAt: serverTimestamp() });
+// "Report this volunteer": pauses the entry until an admin looks at it. It never un-pauses. Three writes in one batch (#442):
+// the pause, who reported (volunteerPauses, admins only read it) and the daily counter (pauseLimits). The rules check all
+// three and allow 5 pauses per person per day, 30 s apart. A limit we can predict gets its own code, so the page can say why.
+export const PAUSE_LIMIT = { perDay: 5, gapMs: 30000 };
+export async function reportVolunteer(uid) {
+  const limRef = doc(db, 'pauseLimits', me().uid);
+  let old = null;
+  try { const snap = await getDoc(limRef); old = snap.exists() ? snap.data() : null; } catch { /* no counter yet */ }
+  const now = Date.now(), today = dayNumber(now);
+  if (old && millis(old.lastAt) && now < millis(old.lastAt) + PAUSE_LIMIT.gapMs) throw Object.assign(new Error('limit-wait'), { code: 'limit-wait' });
+  if (old && old.day === today && old.count >= PAUSE_LIMIT.perDay) throw Object.assign(new Error('limit-day'), { code: 'limit-day' });
+  const batch = writeBatch(db);
+  batch.update(doc(db, 'volunteers', uid), { paused: true, pausedAt: serverTimestamp() });
+  batch.set(doc(db, 'volunteerPauses', uid), { pausedBy: me().uid, pausedAt: serverTimestamp() });
+  batch.set(limRef, { day: today, count: old && old.day === today ? old.count + 1 : 1, lastAt: serverTimestamp(), lastPaused: uid });
+  await batch.commit();
+}
 // Admins: approved applications whose person has the volunteer role and is not on the list yet, and the whole list.
 export async function volunteerListAdmin() {
   const [apps, entries] = await Promise.all([
