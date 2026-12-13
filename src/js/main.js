@@ -520,7 +520,7 @@ async function showVolunteers(p) {
     rep.addEventListener('click', async () => {
       if (!window.confirm(fill(w.vlReportAsk, { n: v.name }))) return;
       try { await auth.reportVolunteer(v.id); row.remove(); showToast(w.vlReported); if (!$('volList').children.length) $('volSec').hidden = true; }
-      catch { showToast(w.vlReportErr); }
+      catch (e) { showToast(e && e.code === 'limit-day' ? w.vlReportLimitDay : e && e.code === 'limit-wait' ? w.vlReportLimitWait : w.vlReportErr); }
     });
     row.append(rep);
     return row;

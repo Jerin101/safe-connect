@@ -575,8 +575,9 @@ service cloud.firestore {
     // that sets paused to true and nothing else (never back to false). Only an admin resumes a paused entry or renews
     // an expired one, each with an audit entry. Nobody but the volunteer deletes an entry.
     match /volunteers/{uid} {
+      // #442: other people read an entry only with a verified e-mail (a throw-away account cannot list the volunteers)
       allow read: if isMe(uid) || isAdmin()
-        || (signedIn() && resource.data.showMe == true && resource.data.paused == false);
+        || (signedIn() && verified() && resource.data.showMe == true && resource.data.paused == false);
       allow create: if isAdmin() && uid != request.auth.uid
         && incoming().keys().hasOnly(['name', 'district', 'upazila', 'about', 'showMe', 'paused', 'createdAt', 'updatedAt', 'expiresAt', 'lastAuditId'])
         && placeText(incoming().name, 2, 60)
@@ -598,11 +599,17 @@ service cloud.firestore {
         && incoming().showMe is bool
         && (incoming().showMe == false
           || (isVolunteer() && resource.data.paused == false && resource.data.expiresAt > request.time));
-      // "Report this volunteer": pause a shown entry, nothing else
+      // "Report this volunteer": pause a shown entry, nothing else (#442). The pause is written in one batch with
+      // volunteerPauses/{uid} (who reported) and pauseLimits/{caller} (the daily counter); each is checked with getAfter,
+      // so a pause without both records, or a second pause in the same batch, is refused.
       allow update: if signedIn() && verified() && !isMe(uid)
         && resource.data.showMe == true && resource.data.paused == false
         && changed().hasOnly(['paused', 'pausedAt'])
-        && incoming().paused == true && incoming().pausedAt == request.time;
+        && incoming().paused == true && incoming().pausedAt == request.time
+        && getAfter(/databases/$(database)/documents/pauseLimits/$(request.auth.uid)).data.lastPaused == uid
+        && getAfter(/databases/$(database)/documents/pauseLimits/$(request.auth.uid)).data.lastAt == request.time
+        && getAfter(/databases/$(database)/documents/volunteerPauses/$(uid)).data.pausedBy == request.auth.uid
+        && getAfter(/databases/$(database)/documents/volunteerPauses/$(uid)).data.pausedAt == request.time;
       // an admin: resume a paused entry, or renew for another year (each audited)
       allow update: if isAdmin() && changed().hasOnly(['paused', 'updatedAt', 'expiresAt', 'lastAuditId']) && now('updatedAt')
         && ((resource.data.paused == true && incoming().paused == false && incoming().expiresAt == resource.data.expiresAt
@@ -610,6 +617,40 @@ service cloud.firestore {
           || (incoming().paused == resource.data.paused && aboutAYear(incoming().expiresAt)
             && audited('volunteers', uid, 'VOLUNTEER_RENEWED')));
       allow delete: if isMe(uid);
+    }
+
+    // volunteerPauses/{volunteerUid}: who paused that entry and when (#442). Only admins read it, so the volunteer and the
+    // public never learn who reported. It is written in the same batch as the pause (see the volunteers rule); pausedBy
+    // must be the caller, so nobody can report in another person's name. An admin who resumes an entry leaves it as it
+    // is; the next pause overwrites it. Nobody deletes it.
+    match /volunteerPauses/{uid} {
+      allow read: if isAdmin();
+      allow create, update: if signedIn() && verified() && !isMe(uid)
+        && incoming().keys().hasOnly(['pausedBy', 'pausedAt'])
+        && incoming().pausedBy == request.auth.uid && incoming().pausedAt == request.time
+        && get(/databases/$(database)/documents/volunteers/$(uid)).data.paused == false
+        && getAfter(/databases/$(database)/documents/volunteers/$(uid)).data.paused == true;
+      allow delete: if false;
+    }
+
+    // pauseLimits/{caller}: at most 5 pauses per person per day (UTC day number), 30 s apart (#442). Same idea as limits/{uid}
+    // for wrong-number reports: the counter and the pause are written together and each checks the other, so the
+    // counter cannot be skipped, lowered, reset or moved to another day. lastPaused names the one entry paused in this batch.
+    match /pauseLimits/{uid} {
+      allow read: if isMe(uid);
+      allow create, update: if isMe(uid) && verified()
+        && incoming().keys().hasOnly(['day', 'count', 'lastAt', 'lastPaused'])
+        && incoming().day == today()
+        && incoming().lastAt == request.time
+        && incoming().count is int && incoming().count <= 5
+        && incoming().lastPaused is string && incoming().lastPaused != uid
+        && get(/databases/$(database)/documents/volunteers/$(incoming().lastPaused)).data.paused == false
+        && getAfter(/databases/$(database)/documents/volunteers/$(incoming().lastPaused)).data.paused == true
+        && (resource == null
+          ? incoming().count == 1
+          : (request.time >= resource.data.lastAt + duration.value(30, 's')
+            && incoming().count == (resource.data.day == today() ? resource.data.count + 1 : 1)));
+      allow delete: if false;
     }
 
     // ---------- volunteer tasks (use cases 17 View Task and 18 Update Task) ----------
