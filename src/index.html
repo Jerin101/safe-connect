@@ -75,7 +75,6 @@
                 <span class="arrow" aria-hidden="true"><svg class="sc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
               </button>
             </div>
-            <ul class="trust" id="trust"></ul>
             <section class="welcome" id="welcome" hidden aria-labelledby="welcomeTitle"></section>
           </div>
         </section>
@@ -83,6 +82,8 @@
         <!-- Home (R2, #267): the area card, live location, the 12 categories, the area's emergency numbers, then the
              national helplines. Filled by js/location/near.js and js/main.js. -->
         <section class="row-sec home-area" id="homeArea" aria-labelledby="homeTitle" data-pages="home"></section>
+        <!-- docs/DESIGN.md §2: trust badges under the area card (filled by js/main.js from lang trust) -->
+        <ul class="trust home-trust" id="trust" data-pages="home"></ul>
         <div class="home-msgs" id="homeMsgs" data-pages="home"><p class="msg" id="locMsg" role="status" hidden></p><div class="demo" id="demo" hidden><p id="demoText"></p><div class="chips" id="demoChips"></div></div></div>
         <section class="row-sec home-live" aria-labelledby="sosBtnTitle" data-pages="home">
           <button class="act glass violet live-big" id="sosBtn" type="button">

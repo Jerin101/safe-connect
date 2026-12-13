@@ -554,6 +554,8 @@
    One calm column (max 900 px), the same cards as the category pages. */
 main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: auto; gap: 18px; }
 .home-area:empty, .home-nums:empty { display: none; }
+.home-trust { margin: 0; padding: 2px 4px; }   /* the trust ticks under the area card (docs/DESIGN.md §2) */
+.home-trust:empty { display: none; }
 .home-msgs:not(:has(> :not([hidden]))) { display: none; }   /* no empty gap when there is no message */
 .home-card, .home-nums { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; min-width: 0; }
 .home-card { background: linear-gradient(160deg, var(--tint), var(--surface) 70%); }
