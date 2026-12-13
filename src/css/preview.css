@@ -210,7 +210,7 @@
   .demo { display: grid; gap: 8px; border: 1px dashed var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
   .demo p { color: var(--muted); font-size: 0.88rem; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.95rem; color: var(--ink); }
+  .chip { min-height: 44px; border: 1px solid var(--line); background: var(--surface-2); border-radius: 999px; padding: 6px 14px; cursor: pointer; font-size: 0.95rem; color: var(--ink); }
   .chip[aria-pressed="true"] { background: var(--brand); color: var(--on-color); border-color: transparent; font-weight: 600; }
   /* ---------- cards (v3): a soft tinted top with one line icon, the text under it ---------- */
   .grid-3 { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
@@ -416,7 +416,7 @@
   .foot-help a { color: var(--link); }
   .foot-bottom { border-top: 1px solid var(--foot-line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 10px 22px; justify-content: space-between; color: var(--foot-muted); font-size: 0.82rem; }
   .foot-bottom nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-  .foot-bottom a, .foot-bottom button { color: var(--foot-muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; font-size: 0.82rem; display: inline-flex; align-items: center; min-height: 44px; }
+  .foot-bottom a, .foot-bottom button { color: var(--foot-muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: none; font-size: 0.82rem; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; }
   .foot-bottom .foot-theme { display: none; }
   @media (max-width: 430px) { .foot-bottom .foot-theme { display: inline-flex; } }
   .credit { flex-basis: 100%; font-size: 0.78rem; color: var(--foot-muted); }
@@ -518,6 +518,7 @@
 .near-where { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .near-picker { display: grid; gap: 8px; }
 .near-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 480px) { .near-selects { grid-template-columns: 1fr; } }   /* two columns cut "Choose district" in half on a 360 px phone */
 .near-selects select { width: 100%; min-height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); padding: 8px 10px; font: inherit; }
 .near-back { justify-self: start; display: inline-flex; align-items: center; gap: 4px; }
 .near-mapcard { padding: 8px; }
@@ -574,6 +575,7 @@ main[data-page="home"] .feed { max-width: 900px; width: 100%; margin-inline: aut
 /* সেবা ডাকুন (R3, #267): the eight services, the form, the live map, the bill. Colours only from css/base.css. */
 #dakun, #provide { display: grid; gap: 14px; max-width: 900px; padding-block: 16px; }
 #provide .card, #provide input, #provide select { min-width: 0; }
+@media (max-width: 600px), (pointer: coarse) { #provide .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; } }   /* map zoom buttons: 44 px to tap */
 #provide .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; gap: 10px; }
 #provide h2 { margin: 0; font-size: 1.15rem; }
 #provide label { font-weight: 600; font-size: 0.92rem; }
